@@ -66,6 +66,7 @@ import { Store } from './game/store'
 import { OrbitGestures } from './input/gestures'
 import { bindKeyboard } from './input/keyboard'
 import { LookGestures } from './input/look'
+import { syncPassport } from './persist/passport'
 import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElsewhere, putInSlot, savedElsewhere, saveCareer } from './persist/autosave'
 import { mostRecentSlot, type SlotNo } from './game/save/slots'
 import { keepStorage } from './persist/safety'
@@ -232,6 +233,7 @@ async function boot(): Promise<void> {
   // browser to keep the storage. keepStorage asks at most once per page load.
   onCareerSaved((s) => {
     if (s.history.length > 0) void keepStorage()
+    syncPassport(s) // the Longlight Passport stamp follows every autosave (persist/passport.ts)
   })
   window.__lombardState = () => store.get()
 

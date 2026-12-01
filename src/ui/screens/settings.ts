@@ -15,6 +15,7 @@ import { t } from '../../data/strings'
 import type { Action } from '../../game/actions'
 import { decodeSaveCode, encodeSaveCode, SaveCodeError } from '../../game/save/code'
 import type { GameState } from '../../game/state'
+import { canOpenPassport, openCareerPassport } from '../../persist/passport'
 import { backupAgeText, keepStorage, lastBackupAt, markBackedUp, readBackupFile, saveBackupFile, storageProtected } from '../../persist/safety'
 import { createButton, el, setText } from '../components/button'
 import { count, rub } from '../format'
@@ -179,7 +180,25 @@ export class SettingsSheet {
       },
     })
     menuSec.append(this.menuText, menuBtn)
-    this.careerSections = [copySec, loadSec, menuSec]
+
+    // --- the Longlight Passport (a studio piece: persist/passport.ts)
+    const passSec = this.section(t('settings.passport'), t('settings.passportText'))
+    const passNote = el('p', 'settings-text')
+    passNote.hidden = true
+    const passBtn = createButton({
+      id: 'passport',
+      label: t('settings.passportBtn'),
+      // Straight from the tap: a browser only opens a new tab from one.
+      onPress: () => {
+        const sent = openCareerPassport(this.deps.getState())
+        passNote.hidden = sent
+        if (!sent) setText(passNote, t('settings.passportEmpty'))
+      },
+    })
+    passBtn.style.borderColor = '#D97757'
+    passSec.append(passBtn, passNote)
+    passSec.hidden = !canOpenPassport()
+    this.careerSections = [copySec, loadSec, menuSec, ...(canOpenPassport() ? [passSec] : [])]
 
     // --- sound
     const soundSec = this.section(t('settings.sound'), '')
@@ -260,7 +279,7 @@ export class SettingsSheet {
     comfort.append(this.motion, sizeLabel, sizeRow)
 
     const foot = el('p', 'settings-foot', t('settings.foot', { version: __GAME_VERSION__, sha: __BUILD_SHA__, date: __BUILD_DATE__ }))
-    sheet.append(head, copySec, loadSec, menuSec, soundSec, gfxSec, comfort, foot)
+    sheet.append(head, copySec, loadSec, menuSec, soundSec, gfxSec, comfort, passSec, foot)
     root.append(sheet)
     this.root = root
     this.sheet = sheet

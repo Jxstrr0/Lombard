@@ -3,7 +3,8 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist/', 'shots/', 'node_modules/', 'public/', '.claude/'] },
+  // src/persist/passportStamp.ts is the Longlight Passport kit, copied in unchanged from Kelbo.Website (passport/kit), so it isn't linted here.
+  { ignores: ['dist/', 'shots/', 'node_modules/', 'public/', '.claude/', 'src/persist/passportStamp.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

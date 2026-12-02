@@ -10,6 +10,12 @@ name: bake
 # branch it ran on, then deploy.yml is dispatched for that branch (a push made
 # with the workflow token doesn't trigger workflows by itself). On main that
 # publishes to GitHub Pages; elsewhere it only runs the checks.
+#
+# Two jobs (security round, 2 Dec 2026). "bake" runs Blender and the npm
+# packages with a read-only token and keeps no token in git, then hands its
+# files on as a run artifact. "commit" holds the write token but runs no
+# package code: it only downloads those files, commits them and starts the
+# deploy. So a package that turned bad could spoil a bake, never push to main.
 on:
   workflow_dispatch:
     inputs:
@@ -19,15 +25,19 @@ on:
         options: [preview, full]
         default: preview
   push:
+    # Work branches bake too (that is how lighting changes are built), so this
+    # leaves out only Dependabot's branches, which never change the bake.
+    branches-ignore:
+      - 'dependabot/**'
     paths:
       - 'bake/**'
       - '!bake/out/**'
       - 'scripts/bake-pack.mjs'
       - 'scripts/bake-hash.sh'
 
+# Read-only by default; only the commit job below can write.
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 concurrency:
   group: bake-${{ github.ref }}
@@ -48,8 +58,14 @@ jobs:
     runs-on: ubuntu-latest
     # A full bake ran just over 2 h (lightmap, props, two preview renders).
     timeout-minutes: 180
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      hash: ${{ steps.plan.outputs.hash }}
+      quality: ${{ steps.plan.outputs.quality }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # this job runs package code, so git keeps no token
 
       - name: Decide whether to bake
         id: plan
@@ -128,20 +144,44 @@ jobs:
             public/assets/shop/
           retention-days: 14
 
+  commit:
+    # No npm, no Blender, no package code here: only git and the gh tool that
+    # comes with the runner. This is the one job with a write token.
+    needs: bake
+    if: needs.bake.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch the bake from the first job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QUALITY: ${{ needs.bake.outputs.quality }}
+        run: |
+          dl=$(mktemp -d)
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "bake-$QUALITY" -D "$dl"
+          # Only the two places the bake writes come across.
+          test -d "$dl/public/assets/shop"
+          ls "$dl"/bake/out/preview*.jpg >/dev/null
+          echo "BAKE_DL=$dl" >> "$GITHUB_ENV"
+
       - name: Commit the bake
-        if: steps.plan.outputs.run == 'true'
         id: commit
         env:
-          HASH: ${{ steps.plan.outputs.hash }}
-          QUALITY: ${{ steps.plan.outputs.quality }}
+          HASH: ${{ needs.bake.outputs.hash }}
+          QUALITY: ${{ needs.bake.outputs.quality }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           # Commit onto the branch as it is *now*, not the commit this run started from
           # (a re-run of an old run, or a bake that finished after someone pushed).
           out=$(mktemp -d)
-          cp -r public/assets/shop "$out/shop"
-          cp bake/out/preview*.jpg "$out/"
+          cp -r "$BAKE_DL/public/assets/shop" "$out/shop"
+          cp "$BAKE_DL"/bake/out/preview*.jpg "$out/"
           for i in 1 2 3 4; do
             git fetch -q origin "$GITHUB_REF_NAME"
             git reset -q --hard FETCH_HEAD

@@ -8,6 +8,10 @@ name: items
 # From the GitHub app: Actions → items → Run workflow → Run.
 # Also runs when a push to main changes the builders. Models are normally
 # built and committed with the change itself; this keeps main reproducible.
+#
+# Two jobs, as in bake.yml (security round, 2 Dec 2026): "items" runs Blender,
+# the npm packages and the test with a read-only token; "commit" holds the
+# write token, runs no package code, and only commits what the first job made.
 on:
   workflow_dispatch:
   push:
@@ -16,9 +20,9 @@ on:
       - 'art/items/**'
       - 'scripts/items-pack.mjs'
 
+# Read-only by default; only the commit job below can write.
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 concurrency:
   group: items-${{ github.ref }}
@@ -36,8 +40,12 @@ jobs:
   items:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      hash: ${{ steps.plan.outputs.hash }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # this job runs package code, so git keeps no token
 
       - name: Inputs
         id: plan
@@ -104,17 +112,39 @@ jobs:
             public/assets/items/
           retention-days: 14
 
+  commit:
+    # No npm, no Blender, no package code here: only git and the gh tool that
+    # comes with the runner. This is the one job with a write token.
+    needs: items
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch the models from the first job
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dl=$(mktemp -d)
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n items -D "$dl"
+          # Only the place the models are packed into comes across.
+          test -d "$dl/public/assets/items"
+          echo "ITEMS_DL=$dl" >> "$GITHUB_ENV"
+
       - name: Commit the models
         id: commit
         env:
-          HASH: ${{ steps.plan.outputs.hash }}
+          HASH: ${{ needs.items.outputs.hash }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           # Same approach as bake.yml: commit onto the branch as it is now, and
           # never over newer builder or item-def changes.
           out=$(mktemp -d)
-          cp -r public/assets/items "$out/items"
+          cp -r "$ITEMS_DL/public/assets/items" "$out/items"
           for i in 1 2 3 4; do
             git fetch -q origin "$GITHUB_REF_NAME"
             git reset -q --hard FETCH_HEAD

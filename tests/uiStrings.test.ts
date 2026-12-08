@@ -19,8 +19,9 @@ const UI = join(ROOT, 'src', 'ui')
 
 /** Literals that look like words but are not player-facing text. Keep this short and explain each. */
 const ALLOWED = new Set<string>([
-  // Not text: the Longlight hub URL and an input accept filter.
+  // Not text: the Longlight hub URL, the studio's tip page and an input accept filter.
   'https://longlight.games/games.html',
+  'https://longlight.games/support.html',
   '.txt,text/plain',
 ])
 

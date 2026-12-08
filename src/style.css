@@ -3339,15 +3339,67 @@ body[data-screen='title'] .build-more {
   margin: 0 10px 10px;
 }
 
-.title-actions > .btn {
-  min-height: 48px;
-  font-size: 0.9375rem;
+/* The row every Longlight game shares on its start screen: Saves, Settings, Help, always in
+   that order, icon over label, 56 px tall. */
+.title-shared {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.title-sharedbtn {
+  position: relative;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 56px;
+  padding: 6px 4px;
+  font-size: 0.8125rem;
+  border: 1px solid rgba(250, 249, 245, 0.16);
+  border-radius: 12px;
+}
+
+.title-sharedbtn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Saves' safety dot: lilac when the careers are kept in two places or more, clay when only on
+   this phone (the Settings Saves badge's colours; the button's label says it in words). */
+.title-dot {
+  position: absolute;
+  top: 8px;
+  right: calc(50% - 18px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--clay-light);
+  box-shadow: 0 0 0 2px rgba(20, 20, 19, 0.9);
+}
+
+.title-dot.is-ok {
+  background: var(--lilac);
 }
 
 .title-foot {
   margin-top: auto;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title-version {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  color: rgba(250, 249, 245, 0.6);
+}
+
+.title-help-steps {
+  margin: 0 0 12px;
+  padding-left: 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  line-height: 1.45;
 }
 
 .title-hub {
@@ -3468,7 +3520,7 @@ body[data-screen='title'] .build-more {
       'brand careers'
       'continue careers'
       'reminder careers'
-      'actions careers'
+      'shared careers'
       'foot careers';
     grid-template-rows: auto auto auto auto 1fr;
     column-gap: 32px;
@@ -3493,8 +3545,8 @@ body[data-screen='title'] .build-more {
     grid-area: careers;
   }
 
-  .title-actions {
-    grid-area: actions;
+  .title-shared {
+    grid-area: shared;
   }
 
   .title-foot {

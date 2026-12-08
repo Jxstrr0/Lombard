@@ -35,6 +35,10 @@ export const icons = {
   receipt: svg('<path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>'),
   walk: svg('<circle cx="13" cy="4.8" r="1.8"/><path d="M10.5 21l2-6.5 3 3V21"/><path d="M8 11.5l2.5-3.5h3l2.5 3 2.5 1"/><path d="M12.5 14.5 13.5 8"/>'),
   doc: svg('<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/><path d="M9.5 12h6M9.5 15.5h6"/>'),
+  // The shared start-screen row (Saves, Settings, Help): the same three icons in every Longlight game.
+  saves: svg('<path d="M4 8h16v11H4z"/><path d="M5 8l2-3h10l2 3"/><path d="M10 12h4"/>'),
+  sliders: svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+  help: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>'),
 } as const
 
 export type IconName = keyof typeof icons

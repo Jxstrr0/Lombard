@@ -44,7 +44,7 @@ import { OfficeSheet } from './screens/office'
 import { OfferScreen } from './screens/offer'
 import { RedeemScreen } from './screens/redeem'
 import { SaleScreen } from './screens/sale'
-import { SettingsSheet, type GraphicsInfo, type GraphicsChoice, type SettingsDeps } from './screens/settings'
+import { SettingsSheet, savePlaces, type GraphicsInfo, type GraphicsChoice, type SettingsDeps } from './screens/settings'
 import { TitleScreen, type TitleDeps } from './screens/title'
 import type { SlotView } from '../game/save/slots'
 import { ShopSheet } from './screens/shop'
@@ -96,7 +96,7 @@ export interface UiDeps {
   setReduceMotion(on: boolean): void
   setTextScale(scale: number): void
   /** Title screen actions (main does the storage work). */
-  title: Omit<TitleDeps, 'openSettings'>
+  title: Omit<TitleDeps, 'openSettings' | 'savePlaces'>
   /** Device sound settings (not part of the career). */
   getSound(): SoundSettings
   setSound(patch: Partial<SoundSettings>): void
@@ -214,7 +214,7 @@ export class Ui {
       mount.appendChild(s.root)
     }
     mount.appendChild(this.hud.root)
-    this.title = new TitleScreen({ ...deps.title, openSettings: () => this.settings.open(undefined, 'title') })
+    this.title = new TitleScreen({ ...deps.title, openSettings: () => this.settings.open(() => this.title.refreshSaves(), 'title'), savePlaces: () => savePlaces(deps.cloud, true) })
     mount.appendChild(this.title.root)
     mount.appendChild(this.shop.root)
     mount.appendChild(this.settings.root)
@@ -326,6 +326,7 @@ export class Ui {
     this._mode = 'game'
     this.hideSavedElsewhere()
     this.title.closeLoad()
+    this.title.closeHelp()
     this.title.root.hidden = true
     this.endingStep = endingStep
     this.render(this.deps.store.get(), null)
@@ -502,6 +503,7 @@ export class Ui {
     if (this.settings.isOpen) return c.kind === 'back' ? (this.settings.close(), true) : false
     if (this._mode === 'title') {
       if (this.title.loadOpen) return c.kind === 'back' ? (this.title.closeLoad(), true) : false
+      if (this.title.helpOpen) return c.kind === 'back' ? (this.title.closeHelp(), true) : false
       return name !== null && pressKey(this.title.root, name)
     }
     if (this.office.isOpen) {

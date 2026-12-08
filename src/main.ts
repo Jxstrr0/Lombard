@@ -67,8 +67,10 @@ import { OrbitGestures } from './input/gestures'
 import { bindKeyboard } from './input/keyboard'
 import { LookGestures } from './input/look'
 import { syncPassport } from './persist/passport'
-import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElsewhere, putInSlot, savedElsewhere, saveCareer } from './persist/autosave'
-import { mostRecentSlot, type SlotNo } from './game/save/slots'
+import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElsewhere, putInSlot, readAllSlots, savedElsewhere, saveCareer } from './persist/autosave'
+import { Cloud } from './persist/cloud'
+import { joinSlots } from './game/save/cloudCopy'
+import { mostRecentSlot, SLOT_NUMBERS, type SlotNo } from './game/save/slots'
 import { keepStorage } from './persist/safety'
 import { CameraRig } from './render/camera'
 import { MIN_FPS, PerfOverlay, TIER_SETTINGS, TierGovernor, initialTier, saveAutoTier, saveChoice, setTextureAnisotropy, type GraphicsChoice, type QualityTier } from './render/perf'
@@ -231,7 +233,14 @@ async function boot(): Promise<void> {
   const store = new Store(initial)
   // Once a career with real progress (a finished day) is safely written, ask the
   // browser to keep the storage. keepStorage asks at most once per page load.
+  // Cloud backup (off until the player switches it on): all three slots, once things go quiet.
+  const cloud = new Cloud({
+    url: 'https://saves.longlight.games/v1/lombard/',
+    key: 'lombard.cloud',
+    backup: async () => (review ? null : joinSlots(await readAllSlots())),
+  })
   onCareerSaved((s) => {
+    cloud.soon()
     if (s.history.length > 0) void keepStorage()
     syncPassport(s) // the Longlight Passport stamp follows every autosave (persist/passport.ts)
   })
@@ -352,14 +361,32 @@ async function boot(): Promise<void> {
       if (choice === 'auto') saveAutoTier(governor.current)
       applyTier(choice === 'auto' ? governor.current : choice)
     },
+    cloud,
+    restoreCloud: async (states, text, savedAt, copy) => {
+      // Leave the career in play without saving it again: the cloud copy replaces every slot.
+      activeSlot = null
+      movedOn = false
+      await flushSaves()
+      for (const slot of SLOT_NUMBERS) {
+        const s = states[slot - 1] ?? null
+        if (s) await putInSlot(s, slot)
+        else await deleteSlot(slot)
+      }
+      cloud.adopt(text, savedAt, copy)
+      void keepStorage()
+      slots = await listSlots()
+      ui.showTitle(slots)
+    },
   })
 
   // --- title screen and slots -------------------------------------------------
   const refreshTitle = async () => {
+    cloud.soon() // a slot was deleted or replaced
     slots = await listSlots()
     if (ui.mode === 'title') ui.showTitle(slots)
   }
   const start = (state: GameState, slot: SlotNo) => {
+    cloud.soon()
     activeSlot = slot
     movedOn = false
     enter(state) // store/replace autosaves it into the slot (and makes it the most recent)

@@ -1982,6 +1982,48 @@ html {
   word-break: break-all;
 }
 
+.settings-sub {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ivory);
+}
+
+.settings-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-badge {
+  font-size: 0.8125rem;
+  color: rgba(250, 249, 245, 0.75);
+  text-align: right;
+}
+
+.cloud-code-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.cloud-code-row[hidden] {
+  display: none;
+}
+
+.code-box.code-line {
+  min-height: 44px;
+  resize: none;
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+}
+
+.cloud-code-row .code-line {
+  flex: 1;
+  min-width: 0;
+}
+
 .code-box:focus {
   outline: 2px solid var(--lilac);
   outline-offset: 1px;

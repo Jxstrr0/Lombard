@@ -180,6 +180,20 @@ export class TitleScreen {
       createButton({ id: 'title-code-file', label: t('common.loadFile'), ariaLabel: t('common.loadFileAria'), icon: 'doc', onPress: () => this.fileInput.click() }),
     )
     sec.append(this.loadInput, this.loadError, row, this.fileInput)
+    // A phone that backed up to the cloud restores from Settings → Cloud backup.
+    const cloudSec = el('div', 'settings-section')
+    cloudSec.append(
+      el('h3', '', t('settings.cloud')),
+      el('p', 'settings-text', t('title.cloudText')),
+      createButton({
+        id: 'title-cloud',
+        label: t('settings.cloudRestore'),
+        onPress: () => {
+          this.closeLoad()
+          this.deps.openSettings()
+        },
+      }),
+    )
 
     this.pick = el('div', 'settings-section title-pick')
     this.pick.hidden = true
@@ -195,7 +209,7 @@ export class TitleScreen {
     )
     this.replace.append(this.replaceText, replaceActions)
     this.pick.append(el('h3', '', t('title.loadInto')), this.pickText, this.pickSlots, this.replace)
-    sheet.append(head, sec, this.pick)
+    sheet.append(head, sec, this.pick, cloudSec)
     loadRoot.append(sheet)
     this.loadRoot = loadRoot
     this.loadSheet = sheet

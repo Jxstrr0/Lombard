@@ -208,7 +208,7 @@ Authored multi-week arcs triggered by conditions. Launch target: 8 arcs.
 
 One career per slot, three slots. Autosave after every customer and at day end, to the browser (IndexedDB).
 
-**Save code (moving between devices):** Settings → "Copy save code" produces one text string (compressed, versioned) the player can paste into Notes, a message, or email. Settings → "Load save code" on another device restores the career into a slot, and autosave continues from there. Same idea as PEW's save code. No accounts, no cloud, no backend. The title screen shows a small reminder if the player hasn't copied a code in 14 in-game days.
+**Save code (moving between devices):** Settings → "Copy save code" produces one text string (compressed, versioned) the player can paste into Notes, a message, or email. Settings → "Load save code" on another device restores the career into a slot, and autosave continues from there. Same idea as PEW's save code. No accounts or backend of our own. Since Dec 8, 2026 there is also an opt-in Cloud backup in Settings: the three slots go to Longlight's shared saves Worker under a private cloud code, and Restore from cloud brings them back on a new phone. The title screen shows a small reminder if the player hasn't copied a code in 14 in-game days.
 
 ### 12. Retirement and endings
 

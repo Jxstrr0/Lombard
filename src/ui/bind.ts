@@ -44,7 +44,7 @@ import { OfficeSheet } from './screens/office'
 import { OfferScreen } from './screens/offer'
 import { RedeemScreen } from './screens/redeem'
 import { SaleScreen } from './screens/sale'
-import { SettingsSheet, type GraphicsInfo, type GraphicsChoice } from './screens/settings'
+import { SettingsSheet, type GraphicsInfo, type GraphicsChoice, type SettingsDeps } from './screens/settings'
 import { TitleScreen, type TitleDeps } from './screens/title'
 import type { SlotView } from '../game/save/slots'
 import { ShopSheet } from './screens/shop'
@@ -103,6 +103,9 @@ export interface UiDeps {
   /** Device graphics quality (localStorage, not the career). */
   getGraphics(): GraphicsInfo
   setGraphics(choice: GraphicsChoice): void
+  /** Cloud backup of the slots, and its restore (main does the storage work). */
+  cloud: SettingsDeps['cloud']
+  restoreCloud: SettingsDeps['restoreCloud']
   /** `?lull=0`: a Next customer button instead of the lull between visitors. */
   manualNext: boolean
 }
@@ -191,6 +194,8 @@ export class Ui {
       setSound: deps.setSound,
       getGraphics: deps.getGraphics,
       setGraphics: deps.setGraphics,
+      cloud: deps.cloud,
+      restoreCloud: deps.restoreCloud,
     })
     this.screens = {
       counter: this.counter,

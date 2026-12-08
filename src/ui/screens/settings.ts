@@ -1,11 +1,13 @@
 /**
- * Settings sheet (Longlight palette): save code copy/load, backup files,
- * main menu, sound and ambience level, graphics quality, reduce motion, text
+ * Settings sheet (Longlight palette): the saves (On this phone, Backup code
+ * with copy, file and load, Cloud backup), main menu, sound and ambience level, graphics quality, reduce motion, text
  * size. Loading a code (pasted or from a file) asks for confirmation inline (no
  * browser dialogs).
  *
  * From the title screen (M4) it opens in 'title' mode: only the device
- * settings (sound, graphics, comfort); the save code and main menu need a career.
+ * settings (sound, graphics, comfort) and Cloud backup, whose Restore from
+ * cloud is how a new phone gets its careers back; the backup code and main
+ * menu need a career.
  * New careers start from a slot on the title screen.
  */
 import type { SoundSettings } from '../../audio/settings'
@@ -14,6 +16,9 @@ import type { PlainKey } from '../../data/strings'
 import { t } from '../../data/strings'
 import type { Action } from '../../game/actions'
 import { decodeSaveCode, encodeSaveCode, SaveCodeError } from '../../game/save/code'
+import { readSlots } from '../../game/save/cloudCopy'
+import { readAllSlots } from '../../persist/autosave'
+import { showCloudCode, type Cloud } from '../../persist/cloud'
 import type { GameState } from '../../game/state'
 import { canOpenPassport, openCareerPassport } from '../../persist/passport'
 import { backupAgeText, keepStorage, lastBackupAt, markBackedUp, readBackupFile, saveBackupFile, storageProtected } from '../../persist/safety'
@@ -40,6 +45,10 @@ export interface SettingsDeps {
   /** Device graphics quality (render/perf.ts). */
   getGraphics(): GraphicsInfo
   setGraphics(choice: GraphicsChoice): void
+  /** Cloud backup of the three slots (persist/cloud.ts). */
+  cloud: Cloud
+  /** Replace every slot with a checked cloud copy (null empties a slot), then show the title screen. */
+  restoreCloud(states: (GameState | null)[], text: string, savedAt: number, copy: string): Promise<void>
 }
 
 export type GraphicsChoice = 'auto' | 'low' | 'mid' | 'high'
@@ -91,6 +100,19 @@ export class SettingsSheet {
   private graphicsNote: HTMLElement
   private sizes: HTMLButtonElement[] = []
   private onClose: (() => void) | null = null
+  private phoneText: HTMLElement
+  private cloudStatus: HTMLElement
+  private cloudInfo: HTMLElement
+  private cloudSwitch: HTMLButtonElement[] = []
+  private cloudCodeRow: HTMLElement
+  private cloudCode: HTMLInputElement
+  private cloudNow: HTMLButtonElement
+  private cloudNote: HTMLElement
+  private cloudFind: HTMLInputElement
+  private cloudError: HTMLElement
+  private cloudConfirm: HTMLElement
+  private cloudConfirmText: HTMLElement
+  private cloudPending: { states: (GameState | null)[]; text: string; savedAt: number; copy: string } | null = null
 
   constructor(private readonly deps: SettingsDeps) {
     const root = el('div', 'overlay settings-overlay')
@@ -110,7 +132,11 @@ export class SettingsSheet {
       createButton({ id: 'settings-close', label: '', icon: 'close', variant: 'ghost', ariaLabel: t('settings.closeAria'), onPress: () => this.close() }),
     )
 
-    // --- save code: copy
+    // --- saves: on this phone
+    const phoneSec = this.section(t('settings.phone'), '')
+    this.phoneText = el('p', 'settings-text')
+
+    // --- saves: backup code (copy, file, load)
     const copySec = this.section(t('settings.saveCode'), t('settings.saveCodeText'))
     const copyBtn = createButton({ id: 'copy-code', label: t('settings.copy'), icon: 'copy', variant: 'primary', onPress: () => void this.copy() })
     const fileBtn = createButton({ id: 'save-file', label: t('settings.saveFile'), icon: 'doc', onPress: () => void this.saveFile() })
@@ -130,12 +156,14 @@ export class SettingsSheet {
     this.storageLine = el('p', 'settings-text settings-small')
     this.storageLine.dataset.id = 'storage-status'
     this.storageLine.hidden = true
-    const copyActions = el('div', 'actions actions-stack')
+    const copyActions = el('div', 'actions')
     copyActions.append(copyBtn, fileBtn)
-    copySec.append(copyActions, this.copyStatus, this.manual, this.backupLine, this.storageLine)
+    copySec.append(copyActions, this.copyStatus, this.manual)
+    phoneSec.append(this.phoneText, this.backupLine, this.storageLine)
 
-    // --- save code: load
-    const loadSec = this.section(t('settings.loadCode'), '')
+    // --- load a code (same section as the copy)
+    const loadSec = copySec
+    loadSec.append(el('h4', 'settings-sub', t('settings.loadHead')))
     this.loadText = el('p', 'settings-text')
     loadSec.append(this.loadText)
     this.loadInput = el('textarea', 'code-box')
@@ -199,7 +227,76 @@ export class SettingsSheet {
     passBtn.style.borderColor = '#D97757'
     passSec.append(passBtn, passNote)
     passSec.hidden = !canOpenPassport()
-    this.careerSections = [copySec, loadSec, menuSec, ...(canOpenPassport() ? [passSec] : [])]
+    this.careerSections = [phoneSec, copySec, menuSec, ...(canOpenPassport() ? [passSec] : [])]
+
+    // --- saves: cloud backup (also on the title screen: a new phone restores from here)
+    const cloudSec = el('div', 'settings-section')
+    cloudSec.dataset.id = 'cloud'
+    const cloudHead = el('div', 'settings-head-row')
+    this.cloudStatus = el('span', 'settings-badge')
+    this.cloudStatus.dataset.id = 'cloud-status'
+    cloudHead.append(el('h3', '', t('settings.cloud')), this.cloudStatus)
+    this.cloudInfo = el('p', 'settings-text')
+    this.cloudInfo.dataset.id = 'cloud-info'
+    const cloudRow = el('div', 'segmented')
+    cloudRow.setAttribute('role', 'radiogroup')
+    cloudRow.setAttribute('aria-label', t('settings.cloud'))
+    for (const on of [true, false]) {
+      const b = el('button', 'segment', t(on ? 'settings.cloudOn' : 'settings.cloudOff'))
+      b.type = 'button'
+      b.dataset.id = on ? 'cloud-on' : 'cloud-off'
+      b.setAttribute('role', 'radio')
+      b.addEventListener('click', () => this.deps.cloud.setOn(on))
+      this.cloudSwitch.push(b)
+      cloudRow.append(b)
+    }
+    this.cloudCodeRow = el('div', 'cloud-code-row')
+    this.cloudCode = el('input', 'code-box code-line')
+    this.cloudCode.readOnly = true
+    this.cloudCode.dataset.id = 'cloud-code'
+    this.cloudCode.setAttribute('aria-label', t('settings.cloudCodeLabel'))
+    this.cloudCode.addEventListener('focus', () => this.cloudCode.select())
+    this.cloudCodeRow.append(
+      this.cloudCode,
+      createButton({ id: 'cloud-copy', label: t('settings.cloudCopy'), icon: 'copy', onPress: () => void this.copyCloudCode() }),
+    )
+    this.cloudNow = createButton({ id: 'cloud-now', label: t('settings.cloudNow'), onPress: () => this.deps.cloud.now() })
+    this.cloudNote = el('p', 'settings-status')
+    this.cloudNote.setAttribute('role', 'status')
+    this.cloudFind = el('input', 'code-box code-line')
+    this.cloudFind.dataset.id = 'cloud-find'
+    this.cloudFind.placeholder = 'K7QF-2MXP-9WCD-HT4R'
+    this.cloudFind.autocapitalize = 'characters'
+    this.cloudFind.spellcheck = false
+    this.cloudFind.setAttribute('aria-label', t('settings.cloudFind'))
+    this.cloudError = el('p', 'settings-error')
+    this.cloudError.setAttribute('role', 'alert')
+    const findBtn = createButton({ id: 'cloud-restore', label: t('settings.cloudRestore'), onPress: () => void this.findCloud() })
+    this.cloudConfirm = el('div', 'confirm')
+    this.cloudConfirm.hidden = true
+    this.cloudConfirmText = el('p', '')
+    const cloudActions = el('div', 'actions')
+    cloudActions.append(
+      createButton({ id: 'cloud-cancel', label: t('common.cancel'), onPress: () => this.cancelCloud() }),
+      createButton({ id: 'cloud-confirm', label: t('settings.replace'), variant: 'danger', onPress: () => void this.confirmCloud() }),
+    )
+    this.cloudConfirm.append(this.cloudConfirmText, cloudActions)
+    cloudSec.append(
+      cloudHead,
+      this.cloudInfo,
+      cloudRow,
+      this.cloudCodeRow,
+      this.cloudNow,
+      this.cloudNote,
+      el('h4', 'settings-sub', t('settings.cloudRestore')),
+      el('label', 'settings-label', t('settings.cloudFind')),
+      this.cloudFind,
+      this.cloudError,
+      findBtn,
+      this.cloudConfirm,
+    )
+    this.cloudFind.id = 'cloud-find-input'
+    cloudSec.querySelector('label')!.htmlFor = 'cloud-find-input'
 
     // --- sound
     const soundSec = this.section(t('settings.sound'), '')
@@ -280,7 +377,7 @@ export class SettingsSheet {
     comfort.append(this.motion, sizeLabel, sizeRow)
 
     const foot = el('p', 'settings-foot', t('settings.foot', { version: __GAME_VERSION__, sha: __BUILD_SHA__, date: __BUILD_DATE__ }))
-    sheet.append(head, copySec, loadSec, menuSec, soundSec, gfxSec, comfort, passSec, foot, supportLink('settings-support'))
+    sheet.append(head, phoneSec, copySec, cloudSec, menuSec, soundSec, gfxSec, comfort, passSec, foot, supportLink('settings-support'))
     root.append(sheet)
     this.root = root
     this.sheet = sheet
@@ -298,6 +395,12 @@ export class SettingsSheet {
       this.loadText,
       slot ? t('settings.loadTextSlot', { slot }) : t('settings.loadTextTest'),
     )
+    setText(this.phoneText, slot ? t('settings.phoneSlot', { slot }) : t('settings.phoneTest'))
+    this.cloudNote.textContent = ''
+    this.cloudError.textContent = ''
+    this.cancelCloud()
+    this.deps.cloud.onChange = () => this.renderCloud()
+    this.renderCloud()
     setText(
       this.menuText,
       slot ? t('settings.menuTextSlot', { slot }) : t('settings.menuTextTest'),
@@ -316,6 +419,7 @@ export class SettingsSheet {
   close(): void {
     if (this.root.hidden) return
     this.root.hidden = true
+    this.deps.cloud.onChange = null
     this.onClose?.()
   }
 
@@ -355,6 +459,74 @@ export class SettingsSheet {
       b.classList.toggle('is-selected', on)
       b.setAttribute('aria-checked', String(on))
     }
+  }
+
+  private renderCloud(): void {
+    const cloud = this.deps.cloud
+    const c = cloud.state
+    setText(this.cloudStatus, cloud.status())
+    setText(this.cloudInfo, cloud.info())
+    for (const [i, b] of this.cloudSwitch.entries()) {
+      const on = (i === 0) === c.on
+      b.classList.toggle('is-selected', on)
+      b.setAttribute('aria-checked', String(on))
+    }
+    this.cloudCodeRow.hidden = !c.code
+    this.cloudCode.value = c.code ? showCloudCode(c.code) : ''
+    this.cloudNow.hidden = !c.on
+  }
+
+  private async copyCloudCode(): Promise<void> {
+    const code = this.deps.cloud.state.code
+    if (!code) return
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('no clipboard')
+      await navigator.clipboard.writeText(showCloudCode(code))
+      this.cloudNote.textContent = t('settings.cloudCopied')
+    } catch {
+      this.cloudCode.focus()
+      this.cloudCode.select()
+    }
+  }
+
+  /** Fetch the copy, check every slot in it (readSlots), then ask before replacing anything. */
+  private async findCloud(): Promise<void> {
+    this.cancelCloud()
+    this.cloudError.textContent = ''
+    this.cloudNote.textContent = t('settings.cloudLooking')
+    const text = this.cloudFind.value
+    const found = await this.deps.cloud.find(text)
+    this.cloudNote.textContent = ''
+    if (!found.ok) {
+      this.cloudError.textContent = found.reason
+      return
+    }
+    let states: (GameState | null)[]
+    try {
+      states = readSlots(found.backup)
+    } catch (err) {
+      this.cloudError.textContent = err instanceof SaveCodeError ? err.message : t('cloud.unreadable')
+      return
+    }
+    this.cloudPending = { states, text, savedAt: found.savedAt, copy: found.backup }
+    const here = (await readAllSlots()).some((s) => s !== null)
+    if (!here) return this.confirmCloud()
+    setText(this.cloudConfirmText, t('settings.cloudHolds', { count: states.filter((s) => s !== null).length }))
+    this.cloudConfirm.hidden = false
+  }
+
+  private cancelCloud(): void {
+    this.cloudPending = null
+    this.cloudConfirm.hidden = true
+  }
+
+  private async confirmCloud(): Promise<void> {
+    const p = this.cloudPending
+    if (!p) return
+    this.cancelCloud()
+    this.cloudFind.value = ''
+    await this.deps.restoreCloud(p.states, p.text, p.savedAt, p.copy)
+    this.close()
   }
 
   private section(title: string, text: string): HTMLElement {

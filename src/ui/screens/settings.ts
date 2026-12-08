@@ -1,4 +1,12 @@
 /**
+ * Shared Longlight layout (1.8.0.0, Kelbo 8 Dec 2026: the same layout in every
+ * game, each keeping its own look): the sheet opens on Main menu and a Saves
+ * card (On this phone, Backup code, Cloud backup, each with its state, and a
+ * "Safe in N places" or "Only on this phone" badge). A row opens the Saves
+ * view (the three save sections below) with a ‹ Settings button back. Under the
+ * card, folds Sound, Display and Help and about, one open at a time; a closed
+ * fold says what is set.
+ *
  * Settings sheet (Longlight palette): the saves (On this phone, Backup code
  * with copy, file and load, Cloud backup), main menu, sound and ambience level, graphics quality, reduce motion, text
  * size. Loading a code (pasted or from a file) asks for confirmation inline (no
@@ -113,6 +121,14 @@ export class SettingsSheet {
   private cloudConfirm: HTMLElement
   private cloudConfirmText: HTMLElement
   private cloudPending: { states: (GameState | null)[]; text: string; savedAt: number; copy: string } | null = null
+  private mainView!: HTMLElement
+  private savesView!: HTMLElement
+  private backBtn!: HTMLButtonElement
+  private headTitle!: HTMLElement
+  private badge!: HTMLElement
+  private rowState: Record<'phone' | 'code' | 'cloud', HTMLElement> = {} as Record<'phone' | 'code' | 'cloud', HTMLElement>
+  private foldSum: Record<'sound' | 'display' | 'help', HTMLElement> = {} as Record<'sound' | 'display' | 'help', HTMLElement>
+  private sections: { phone: HTMLElement; code: HTMLElement; cloud: HTMLElement } | null = null
 
   constructor(private readonly deps: SettingsDeps) {
     const root = el('div', 'overlay settings-overlay')
@@ -377,7 +393,69 @@ export class SettingsSheet {
     comfort.append(this.motion, sizeLabel, sizeRow)
 
     const foot = el('p', 'settings-foot', t('settings.foot', { version: __GAME_VERSION__, sha: __BUILD_SHA__, date: __BUILD_DATE__ }))
-    sheet.append(head, phoneSec, copySec, cloudSec, menuSec, soundSec, gfxSec, comfort, passSec, foot, supportLink('settings-support'), supporterLine('settings-supporter'))
+
+    // --- the shared layout: a ‹ Settings button for the Saves view, the Saves card, the folds
+    this.headTitle = head.querySelector('h2')!
+    this.backBtn = createButton({ id: 'settings-back', label: t('settings.backTo'), icon: 'back', variant: 'ghost', onPress: () => this.showSaves(false) })
+    this.backBtn.hidden = true
+    head.prepend(this.backBtn)
+    this.sections = { phone: phoneSec, code: copySec, cloud: cloudSec }
+    const card = el('div', 'msaves')
+    card.dataset.id = 'saves-card'
+    const cardHead = el('div', 'mhd')
+    this.badge = el('span', 'mbadge')
+    this.badge.dataset.id = 'saves-badge'
+    cardHead.append(el('h3', '', t('settings.savesHead')), this.badge)
+    card.append(cardHead)
+    const rows: HTMLElement[] = []
+    for (const [part, name] of [['phone', t('settings.phone')], ['code', t('settings.saveCode')], ['cloud', t('settings.cloud')]] as const) {
+      const row = el('button', 'mrow')
+      row.type = 'button'
+      row.dataset.id = `saves-${part}`
+      const text = el('span', '')
+      this.rowState[part] = el('small', '')
+      text.append(el('strong', '', name), this.rowState[part])
+      row.append(text)
+      row.addEventListener('click', () => this.showSaves(true, part))
+      card.append(row)
+      rows.push(row)
+    }
+    // The phone and code rows need a career (hidden on the title screen, like their sections).
+    this.careerSections.push(rows[0]!, rows[1]!)
+    const fold = (id: 'sound' | 'display' | 'help', name: string, ...body: HTMLElement[]) => {
+      const d = el('details', 'mfold')
+      d.dataset.fold = id
+      const sum = el('summary', '')
+      sum.dataset.id = `fold-${id}`
+      this.foldSum[id] = el('span', 'msum')
+      sum.append(el('strong', '', name), this.foldSum[id])
+      d.append(sum, ...body)
+      return d
+    }
+    this.mainView = el('div', 'mview')
+    this.mainView.append(
+      menuSec,
+      card,
+      fold('sound', t('settings.sound'), soundSec),
+      fold('display', t('settings.display'), gfxSec, comfort),
+      fold('help', t('settings.helpAbout'), passSec, foot),
+      supportLink('settings-support'),
+      supporterLine('settings-supporter'),
+    )
+    this.savesView = el('div', 'sview')
+    this.savesView.hidden = true
+    this.savesView.append(phoneSec, copySec, cloudSec)
+    // One fold open at a time ("toggle" doesn't bubble, so listen on the way down).
+    sheet.addEventListener(
+      'toggle',
+      (e) => {
+        const d = e.target as HTMLElement
+        if (!(d instanceof HTMLDetailsElement) || !d.open || !d.classList.contains('mfold')) return
+        for (const x of sheet.querySelectorAll<HTMLDetailsElement>('details.mfold[open]')) if (x !== d) x.open = false
+      },
+      true,
+    )
+    sheet.append(head, this.mainView, this.savesView)
     root.append(sheet)
     this.root = root
     this.sheet = sheet
@@ -411,6 +489,7 @@ export class SettingsSheet {
     this.cancelLoad()
     this.render(this.deps.getState())
     this.refreshSafety()
+    this.showSaves(false)
     this.root.hidden = false
     this.sheet.scrollTop = 0
     this.sheet.querySelector<HTMLButtonElement>('[data-id="settings-close"]')?.focus()
@@ -459,11 +538,49 @@ export class SettingsSheet {
       b.classList.toggle('is-selected', on)
       b.setAttribute('aria-checked', String(on))
     }
+
+    // The folds' one-line summaries.
+    const amb = AMBIENCE_LEVELS.find((l) => l.value === snd.ambience)
+    setText(this.foldSum.sound, snd.enabled ? `${t('common.on')} · ${amb ? amb.label : ''}` : t('common.off'))
+    const size = TEXT_SCALES.find((x) => Math.abs(x.value - scale) < 0.01)
+    setText(this.foldSum.display, `${label(gfx.choice)} · ${size ? t(size.label) : ''}${rm ? ` · ${t('settings.motionShort')}` : ''}`)
+    setText(this.foldSum.help, t('settings.helpSum'))
+  }
+
+  /** The Saves view (true, opened at a part) or the main Settings view (false). */
+  private showSaves(on: boolean, part?: 'phone' | 'code' | 'cloud'): void {
+    this.mainView.hidden = on
+    this.savesView.hidden = !on
+    this.backBtn.hidden = !on
+    setText(this.headTitle, on ? t('settings.savesHead') : t('common.settings'))
+    const at = on && part ? this.sections?.[part] : null
+    this.sheet.scrollTop = at ? Math.max(0, at.offsetTop - 8) : 0
+    if (!on) this.renderSaves()
+  }
+
+  /** The Saves card's rows and badge: how many places the careers are kept. */
+  private renderSaves(): void {
+    const cloud = this.deps.cloud
+    const c = cloud.state
+    const slot = this.deps.slotLabel()
+    const last = lastBackupAt()
+    const recent = last !== null && Date.now() - last < 30 * 24 * 3600 * 1000
+    const cloudOk = c.on && !cloud.error
+    const cloudKept = cloudOk && !!c.code && !!c.last
+    const places = 1 + (recent && slot ? 1 : 0) + (cloudKept ? 1 : 0)
+    setText(this.badge, places > 1 ? t('settings.safeIn', { count: places }) : t('settings.onlyPhone'))
+    this.badge.classList.toggle('is-ok', places > 1)
+    setText(this.rowState.phone, slot ? t('settings.phoneRow', { slot }) : t('settings.phoneTest'))
+    setText(this.rowState.code, t('settings.codeRow', { age: backupAgeText(last, Date.now()) }))
+    this.rowState.code.classList.toggle('is-warn', last === null)
+    setText(this.rowState.cloud, c.on ? cloud.status() : t('settings.cloudRowOff'))
+    this.rowState.cloud.classList.toggle('is-warn', !cloudOk)
   }
 
   private renderCloud(): void {
     const cloud = this.deps.cloud
     const c = cloud.state
+    this.renderSaves()
     setText(this.cloudStatus, cloud.status())
     setText(this.cloudInfo, cloud.info())
     for (const [i, b] of this.cloudSwitch.entries()) {

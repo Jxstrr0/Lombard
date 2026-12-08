@@ -26,6 +26,21 @@ import { icons } from '../icons'
 import { lastPlayedText, rub } from '../format'
 
 export const HUB_URL = 'https://longlight.games/games.html'
+/** The studio's tip page: the Support Longlight link on the career's final ledger and in Settings. */
+export const SUPPORT_URL = 'https://longlight.games/support.html'
+
+/**
+ * The quiet Support Longlight link (a studio piece, in the Longlight lilac like the hub link).
+ * It opens the studio's tip page in a new tab, so the game stays where it is.
+ */
+export function supportLink(id: string): HTMLAnchorElement {
+  const a = el('a', 'support-link', t('common.support'))
+  a.href = SUPPORT_URL
+  a.target = '_blank'
+  a.rel = 'noopener'
+  a.dataset.id = id
+  return a
+}
 
 export interface TitleDeps {
   play(slot: SlotNo): void

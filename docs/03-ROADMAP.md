@@ -113,3 +113,4 @@ More categories, a second shop district, Steam build via Electron/Tauri, achieve
 - Three new items (1.4.0.0, built Nov 10): 141 → 144 defs, each with a scripted Blender model: army 8×30 field binoculars (militaria), a Mostpribor ship's aneroid barometer (antiques) and a Priboy PM-61 programmable calculator (electronics). Two fake profiles each.
 - Playtest fixes (1.4.1.0, Nov 10): dealer price shown with a confirm tap, tool costs in shop-clock minutes plus an intro card on queue patience, the shop sheet holds the door, a reference-book nudge on the estimate pad, portrait face framing. See 05.
 - Longlight Passport stamp (1.5.0.0, Dec 1): Settings → Add to Longlight Passport; the stamp is kept under `lombard.passport` on every save for the studio's Passport page.
+- Support Longlight link (1.5.1.0, Dec 8): a quiet link to the studio's tip page under the career's final ledger and at the foot of Settings.

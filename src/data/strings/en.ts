@@ -446,6 +446,7 @@ export const en = {
   'title.continue': 'Continue',
   'title.careers': 'Careers',
   'title.hub': 'More from Longlight',
+  'common.support': 'Support Longlight',
   'title.loadText': 'Paste a save code from another device (or choose a backup file), then pick a slot for it.',
   'title.replace': 'Replace',
   'title.loadInto': 'Load into',

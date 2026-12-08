@@ -5,7 +5,8 @@
  *               with the title's lead story;
  *   2. cards:   "what became of them", one card at a time (Next / Skip);
  *   3. summary: the career's final ledger (days run, best deal, worst mistake, people helped
- *               and hurt, the title), with "Read it again" (the epilogue) and Main menu.
+ *               and hurt, the title), with "Read it again" (the epilogue) and Main menu,
+ *               and under the receipt a quiet Support Longlight link to the studio's tip page.
  *
  * Shop feel (newsprint, index cards, a receipt), like the paper and the ledger. Content
  * comes from src/game/endings/epilogue.ts; the screen only keeps which step is showing.
@@ -18,6 +19,7 @@ import { epilogueOf, type Epilogue, type EpilogueCardView, type EpilogueStory } 
 import type { CareerEndKind, GameState } from '../../game/state'
 import { createButton, el, setButtonLabel, setText } from '../components/button'
 import { count, fullDate, longDate, rub, signedRub } from '../format'
+import { supportLink } from './title'
 
 export type EndingStep = 'paper' | 'cards' | 'summary'
 
@@ -181,6 +183,6 @@ export class EndingScreen {
     ]
     const dl = el('dl', 'receipt-summary career-rows')
     for (const [k, v, cls] of rows) dl.append(el('dt', cls ?? '', k), el('dd', cls ?? '', v))
-    this.summary.replaceChildren(head, title, dl, el('div', 'receipt-foot', t('ending.foot')))
+    this.summary.replaceChildren(head, title, dl, el('div', 'receipt-foot', t('ending.foot')), supportLink('ending-support'))
   }
 }

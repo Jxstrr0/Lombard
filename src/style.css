@@ -1918,6 +1918,45 @@ html {
   max-height: 88dvh;
 }
 
+/* The shared Longlight layout (1.8.0.0): the Saves card, rows and folds, in Lombard's own palette.
+   Rows are at least 56 px tall for a thumb. */
+.settings .sheet-head [data-id='settings-back'] { margin-right: auto; }
+.settings .sheet-head [data-id='settings-back'] + h2 { flex: 1; }
+.msaves,
+.mfold {
+  margin: 12px 0 0;
+  border: 1px solid var(--plastic-edge);
+  border-radius: 12px;
+  background: var(--card);
+  overflow: hidden;
+}
+.mhd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 8px; }
+.mhd h3 { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--clay-light); }
+.mbadge { font-family: var(--mono); font-size: 0.75rem; padding: 3px 9px; border-radius: 99px; border: 1px solid currentColor; color: var(--clay-light); }
+.mbadge.is-ok { color: var(--lilac); }
+.mrow {
+  display: flex; align-items: center; width: 100%; min-height: 56px; padding: 8px 14px;
+  border: 0; border-top: 1px solid var(--strip-edge); background: none; color: var(--ivory);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.mrow > span { flex: 1; display: grid; gap: 2px; }
+.mrow small { font-size: 0.8125rem; color: rgba(250, 249, 245, 0.7); }
+.mrow small.is-warn { color: var(--clay-light); }
+.mrow::after,
+.mfold > summary::after { content: '›'; font-size: 1.4rem; color: var(--muted); padding-left: 8px; transition: transform 0.15s; }
+.mrow:active { background: rgba(250, 249, 245, 0.05); }
+.mfold > summary { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 14px; cursor: pointer; list-style: none; }
+.mfold > summary::-webkit-details-marker { display: none; }
+.mfold > summary .msum { flex: 1; text-align: right; font-size: 0.8125rem; color: rgba(250, 249, 245, 0.7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mfold[open] > summary .msum { visibility: hidden; }
+.mfold[open] > summary::after { transform: rotate(90deg); }
+.mfold > .settings-section,
+.mfold > .settings-foot { padding-left: 14px; padding-right: 14px; border-top: 1px solid var(--strip-edge); border-bottom: 0; }
+.mfold[data-fold='sound'] > .settings-section > h3 { display: none; }
+.mrow:focus-visible,
+.mfold > summary:focus-visible { outline: 2px solid var(--lilac); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .mrow::after, .mfold > summary::after { transition: none; } }
+
 .settings-section {
   padding: 12px 0 14px;
   border-bottom: 1px solid var(--strip-edge);

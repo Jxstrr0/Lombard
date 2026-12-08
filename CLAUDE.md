@@ -9,7 +9,7 @@ Repo settings are documented in `docs/00-REPO-SETUP.md`; don't change them from 
 - TypeScript, Vite, Three.js (latest stable). No framework for the game loop; plain classes and modules.
 - UI overlay: plain HTML/CSS (no React). Game state drives DOM via a small render function per screen.
 - Physics: none. Item inspection is an orbit camera on a single mesh, not a physics object.
-- Save: IndexedDB via `idb` for autosave (localStorage fallback for settings only), plus a copy-paste **save code** for moving careers between devices. No cloud sync, ever.
+- Save: IndexedDB via `idb` for autosave (localStorage fallback for settings only), plus a copy-paste **save code** for moving careers between devices, plus an opt-in **cloud backup** (Kelbo, Dec 8, 2026: free cloud saves in every game). It is off until the player turns it on in Settings → Cloud backup; then the three slots' codes, joined by `$` (`src/game/save/cloudCopy.ts`), go to Longlight's shared saves Worker at `https://saves.longlight.games/v1/lombard/` (source and tests in `Jxstrr0/Kelbo.Website` `.github/worker/saves.js`), and Restore from cloud runs every slot through `decodeSaveCode`. The cloud code lives in `lombard.cloud` on this phone only: never in a save, a code or a request body (`src/persist/cloud.ts`). No accounts, no other sync.
 - Assets: glTF (.glb) with Draco compression; textures KTX2 (Basis) where possible, otherwise WebP. HDRI environment from Poly Haven (small 1k version).
 - Hosting: GitHub Pages at `https://lombard.longlight.games/` (the custom domain; the old `https://jxstrr0.github.io/Lombard/` address forwards there; Vite `base: './'`, relative, so the build works at any address), deployed by a GitHub Actions workflow using the official Pages deploy actions (Pages source = GitHub Actions). Static. No server, no API keys, no backend. All dialogue and content is authored data in `src/data/`.
 - Tests: Vitest for pure logic (appraisal, haggling, economy, RNG). No tests for rendering.
@@ -83,7 +83,7 @@ In-game UI should feel like the shop (paper tags, receipt fonts, worn plastic), 
 
 ## Things not to do
 
-- Do not add a backend, ads, payments, accounts, or external API calls. Lombard is free forever. The one exception is Cloudflare Web Analytics (Kelbo, Nov 12, 2026): the cookieless beacon at the end of `index.html` counts visits and load speed. Add no other analytics.
+- Do not add a backend, ads, payments, accounts, or external API calls. Lombard is free forever. The exceptions are Cloudflare Web Analytics (Kelbo, Nov 12, 2026): the cookieless beacon at the end of `index.html` counts visits and load speed, and the opt-in cloud backup above (Kelbo, Dec 8, 2026). Add no other analytics.
 - Do not introduce a UI framework.
 - Do not use real-time shadows or post-processing on the phone path without a perf measurement showing it's affordable.
 - Do not invent item values or probabilities inline; add them to data/tuning files.

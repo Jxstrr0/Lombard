@@ -351,6 +351,33 @@ export async function loadSlot(slot: SlotNo): Promise<GameState | null> {
 }
 
 /**
+ * The career in each slot (null for an empty or unreadable one), read only:
+ * for the cloud copy. Unlike `loadSlot` it does not mark the careers as read
+ * by this tab (the two-tab guard above), and unlike `listSlots` it writes
+ * nothing. Records without a slot yet are left out. Never throws.
+ */
+export async function readAllSlots(): Promise<(GameState | null)[]> {
+  const out: (GameState | null)[] = SLOT_NUMBERS.map(() => null)
+  try {
+    await flushSaves()
+    const records = await (await getDb()).getAll(STORE)
+    for (const slot of SLOT_NUMBERS) {
+      const mine = records.filter((r) => r.slot === slot).sort((a, b) => b.savedAt - a.savedAt)
+      for (const rec of mine) {
+        const state = readRecord(rec)
+        if (state) {
+          out[slot - 1] = state
+          break
+        }
+      }
+    }
+  } catch (err) {
+    warn('slot read', err)
+  }
+  return out
+}
+
+/**
  * Put a career into a slot, replacing whatever career was there (a new career,
  * or a loaded save code). The old career's record is deleted in the same
  * transaction. If the career's id is already used by a career in another slot

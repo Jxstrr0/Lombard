@@ -15,6 +15,10 @@ Repo settings are documented in `docs/00-REPO-SETUP.md`; don't change them from 
 - Tests: Vitest for pure logic (appraisal, haggling, economy, RNG). No tests for rendering.
 - Shop lighting: Blender (headless, Python-scripted) bakes a Cycles lightmap in GitHub Actions. No one opens the Blender UI as part of the pipeline. See `docs/04-ASSETS.md` § Bake pipeline.
 
+## Longlight Supporter perks (Kelbo, Dec 8, 2026)
+
+`src/persist/supporter.ts` is the studio's Supporter check: it asks `https://account.longlight.games/api/me`, which answers only yes or no (never an email), and keeps a yes in `lombard.supporter` on this phone so the perks show offline (60 days while signed out, because Safari may end the sign-in after about a week; a signed-in "no" clears it). Never in a save, a code or the cloud copy. Supporters see a December wall calendar on the pier between the window and the door, a round "Спасибо! Thank you" sticker on the window and a brass service bell on the counter (`src/render/supporterProps.ts`, real-time objects over the bake, so the bake stays the same for everyone), plus a thank-you line on the title and in Settings (`supporterLine` in `src/ui/screens/title.ts`). Everyone sees "Thanks to everyone who supports Longlight." Looks only: never gate anything that is free.
+
 ## Target devices (priority order)
 
 1. Phone, portrait, touch. Must run at 30+ fps on a mid-range Android (2021-era) in Chrome. This is the primary target.
@@ -83,7 +87,7 @@ In-game UI should feel like the shop (paper tags, receipt fonts, worn plastic), 
 
 ## Things not to do
 
-- Do not add a backend, ads, payments, accounts, or external API calls. Lombard is free forever. The exceptions are Cloudflare Web Analytics (Kelbo, Nov 12, 2026): the cookieless beacon at the end of `index.html` counts visits and load speed, and the opt-in cloud backup above (Kelbo, Dec 8, 2026). Add no other analytics.
+- Do not add a backend, ads, payments, accounts, or external API calls. Lombard is free forever. The exceptions are Cloudflare Web Analytics (Kelbo, Nov 12, 2026): the cookieless beacon at the end of `index.html` counts visits and load speed, the opt-in cloud backup above (Kelbo, Dec 8, 2026), and the Longlight Supporter check below (Kelbo, Dec 8, 2026). Add no other analytics.
 - Do not introduce a UI framework.
 - Do not use real-time shadows or post-processing on the phone path without a perf measurement showing it's affordable.
 - Do not invent item values or probabilities inline; add them to data/tuning files.

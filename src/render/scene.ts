@@ -15,6 +15,7 @@ import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js'
 import type { GameState } from '../game/state'
 import { loadCanalBackdrop, type CanalBackdrop } from './backdrop'
 import { loadBakedShop, type BakedProgress, type BakedShop, type ShopManifest } from './bakedShop'
+import { buildSupporterProps } from './supporterProps'
 import type { OnBytes } from './loadProgress'
 import { INSPECT_POINT } from './camera'
 import { lookFor } from '../game/customers/look'
@@ -112,6 +113,8 @@ export class ShopScene {
   private staffLook: string | null = null
   private staffLoading = false
   private levHere = false
+  /** The Longlight Supporter thank-yous (supporterProps.ts), while the player is one. */
+  private supporterProps: ReturnType<typeof buildSupporterProps> | null = null
 
   constructor() {
     this.scene.background = new THREE.Color('#0d0c0b')
@@ -431,7 +434,20 @@ export class ShopScene {
     return false
   }
 
+  /** Show or take away the Longlight Supporter props (calendar, window sticker, counter bell). */
+  setSupporter(on: boolean): void {
+    if (on && !this.supporterProps) {
+      this.supporterProps = buildSupporterProps()
+      this.scene.add(this.supporterProps.group)
+    } else if (!on && this.supporterProps) {
+      this.scene.remove(this.supporterProps.group)
+      this.supporterProps.dispose()
+      this.supporterProps = null
+    }
+  }
+
   dispose(): void {
+    this.setSupporter(false)
     this.model?.root.removeFromParent()
     this.cast?.dispose()
     if (this.baked) {

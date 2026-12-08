@@ -83,6 +83,7 @@ import { clockForTime } from './render/life/timeOfDay'
 import { Ui, screenFor, type ScreenId } from './ui/bind'
 import { bindLoadingScreen } from './ui/loading'
 import { LoadProgress } from './render/loadProgress'
+import { checkSupporter, isSupporter, onSupporter } from './persist/supporter'
 
 const REDUCE_MOTION_KEY = 'lombard.reduceMotion'
 /** Text size is a device setting (M4), like reduce motion: the title screen has no career to hold it. */
@@ -296,6 +297,10 @@ async function boot(): Promise<void> {
   }
 
   const shop = new ShopScene()
+  // Longlight Supporter thank-yous in the shop (persist/supporter.ts): shown from the phone's saved answer, then checked.
+  shop.setSupporter(isSupporter())
+  onSupporter((yes) => shop.setSupporter(yes))
+  void checkSupporter()
   const rig = new CameraRig()
   const look = lookParam(params)
   if (look) rig.setHeadOffset(look.yaw, look.pitch)

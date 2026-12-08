@@ -3351,6 +3351,26 @@ body[data-screen='title'] .build-more {
   border-radius: 8px;
 }
 
+/* The Longlight Supporter line (title foot and Settings): a badge or a sign-in link, and a thanks line. */
+.supporter-line {
+  text-align: center;
+  pointer-events: auto;
+}
+.supporter-badge {
+  margin: 10px 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--lilac);
+}
+.supporter-signin {
+  margin-top: 0;
+}
+.supporter-thanks {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
 /* On the paper receipt lilac is too pale to read, so the link takes the receipt's ink. */
 .career-receipt .support-link {
   color: var(--ink);

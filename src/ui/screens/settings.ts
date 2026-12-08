@@ -19,6 +19,7 @@ import { canOpenPassport, openCareerPassport } from '../../persist/passport'
 import { backupAgeText, keepStorage, lastBackupAt, markBackedUp, readBackupFile, saveBackupFile, storageProtected } from '../../persist/safety'
 import { createButton, el, setText } from '../components/button'
 import { count, rub } from '../format'
+import { supportLink } from './title'
 
 export interface SettingsDeps {
   getState(): GameState
@@ -279,7 +280,7 @@ export class SettingsSheet {
     comfort.append(this.motion, sizeLabel, sizeRow)
 
     const foot = el('p', 'settings-foot', t('settings.foot', { version: __GAME_VERSION__, sha: __BUILD_SHA__, date: __BUILD_DATE__ }))
-    sheet.append(head, copySec, loadSec, menuSec, soundSec, gfxSec, comfort, passSec, foot)
+    sheet.append(head, copySec, loadSec, menuSec, soundSec, gfxSec, comfort, passSec, foot, supportLink('settings-support'))
     root.append(sheet)
     this.root = root
     this.sheet = sheet

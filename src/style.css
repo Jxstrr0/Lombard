@@ -3290,6 +3290,30 @@ body[data-screen='title'] .build-more {
   border-radius: 8px;
 }
 
+/* The Support Longlight link under the career's final ledger and at the foot of Settings
+   (a studio piece, like the hub link): quiet, underlined, a full 44 px tall. */
+.support-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  color: var(--lilac);
+  text-decoration: underline;
+  pointer-events: auto;
+}
+
+.support-link:focus-visible {
+  outline: 2px solid var(--lilac);
+  border-radius: 8px;
+}
+
+/* On the paper receipt lilac is too pale to read, so the link takes the receipt's ink. */
+.career-receipt .support-link {
+  color: var(--ink);
+}
+
 .title-pick h3 {
   margin: 0;
 }

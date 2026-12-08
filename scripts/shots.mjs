@@ -539,7 +539,11 @@ async function copyCode(page, h) {
  */
 async function playTitle(page, h) {
   await h.screen('title')
-  await h.shot('title-empty', 'title screen at first launch: Longlight brand, three empty slots, Load save code, Settings, hub link, build number')
+  await h.shot('title-empty', 'title screen at first launch: Longlight brand, Open the shop, three empty slots, Saves · Settings · Help, studio foot, build number')
+  await h.click('title-help')
+  await page.waitForTimeout(150)
+  await h.shot('title-help', 'Help from the title: how the shop works in four steps')
+  await h.click('title-help-close')
   await h.click('title-settings')
   await page.waitForTimeout(200)
   await h.shot('title-settings', 'settings from the title: device settings only (sound, graphics, motion, text size)')
@@ -564,7 +568,7 @@ async function playTitle(page, h) {
   await h.click('main-menu')
   await h.screen('title')
   await h.shot('title-one', 'title after day 1 in slot 1: Continue, slot card (shop, day, cash, last played), empty slots')
-  await h.click('title-load')
+  await h.click('title-saves')
   await page.locator('[data-id="title-code-input"]').fill(code)
   await h.click('title-code-read')
   await page.waitForTimeout(150)

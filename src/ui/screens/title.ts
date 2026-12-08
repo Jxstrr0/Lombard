@@ -10,6 +10,12 @@
  * The screen holds no career state of its own: main passes the slot list in
  * and does the storage work behind the callbacks.
  *
+ * One start screen layout in every Longlight game (1.9.0.0, Kelbo, 8 Dec 2026): the brand,
+ * one big button (Continue with where you are, or Open the shop on a first visit), the career
+ * slots as Lombard's own part, then the row every game shares, Saves (with a dot for how safe
+ * the careers are), Settings and Help, in that order, and the studio foot. Saves opens the
+ * load sheet (save code, backup file, cloud); Help is a short how-the-shop-works sheet.
+ *
  * M5: a slot whose career has ended shows its ending title; tapping it opens the
  * summary (main loads it; the ending screen takes over). It offers New career
  * (confirm, then the slot is overwritten) as well as Delete. Continue skips it.
@@ -73,6 +79,11 @@ export interface TitleDeps {
   deleteSlot(slot: SlotNo): void
   loadCode(state: GameState, slot: SlotNo): void
   openSettings(): void
+  /**
+   * How many places the careers are kept, the same count as Settings' Saves card: this phone,
+   * a backup code in the last 30 days, a working cloud copy. Drives the dot on Saves.
+   */
+  savePlaces(): number
 }
 
 const END_LABEL: Record<CareerEndKind, PlainKey> = {
@@ -90,7 +101,11 @@ export class TitleScreen {
   readonly root: HTMLElement
   private slots: SlotView[] = []
   private readonly continueBtn: HTMLButtonElement
+  private readonly continueLabel: HTMLElement
   private readonly continueSub: HTMLElement
+  private readonly savesBtn: HTMLButtonElement
+  private readonly savesDot: HTMLElement
+  private readonly helpRoot: HTMLElement
   private readonly reminder: HTMLElement
   private readonly list: HTMLElement
   private readonly busy = new Set<SlotNo>()
@@ -129,12 +144,15 @@ export class TitleScreen {
     const cont = el('button', 'btn btn-primary title-continue')
     cont.type = 'button'
     cont.dataset.id = 'title-continue'
-    const contLabel = el('span', 'title-continue-label', t('title.continue'))
+    this.continueLabel = el('span', 'title-continue-label', t('title.continue'))
     this.continueSub = el('span', 'title-continue-sub')
-    cont.append(contLabel, this.continueSub)
+    cont.append(this.continueLabel, this.continueSub)
     cont.addEventListener('click', () => {
       const s = mostRecentSlot(this.slots, true)
-      if (s) this.deps.play(s.slot)
+      if (s) return this.deps.play(s.slot)
+      // A first visit (or only ended careers): a new career in the first empty slot.
+      const free = this.slots.find((v) => !v.career && !v.damaged)
+      if (free) this.once(free.slot, () => this.deps.newCareer(free.slot))
     })
     this.continueBtn = cont
 
@@ -148,11 +166,18 @@ export class TitleScreen {
     this.list = el('ul', 'title-slots')
     careers.append(this.list)
 
-    // --- actions
-    const actions = el('div', 'actions title-actions')
-    actions.append(
-      createButton({ id: 'title-load', label: t('settings.loadCode'), icon: 'doc', onPress: () => this.openLoad() }),
-      createButton({ id: 'title-settings', label: t('common.settings'), icon: 'gear', onPress: () => this.deps.openSettings() }),
+    // --- the row every Longlight game shares: Saves, Settings, Help, always in that order
+    const shared = el('nav', 'title-shared')
+    shared.setAttribute('aria-label', t('title.saves') + ', ' + t('common.settings') + ', ' + t('title.help'))
+    this.savesBtn = createButton({ id: 'title-saves', label: t('title.saves'), icon: 'saves', variant: 'ghost', className: 'title-sharedbtn', onPress: () => this.openLoad() })
+    this.savesDot = el('span', 'title-dot')
+    this.savesDot.hidden = true
+    this.savesDot.setAttribute('aria-hidden', 'true')
+    this.savesBtn.append(this.savesDot)
+    shared.append(
+      this.savesBtn,
+      createButton({ id: 'title-settings', label: t('common.settings'), icon: 'sliders', variant: 'ghost', className: 'title-sharedbtn', onPress: () => this.deps.openSettings() }),
+      createButton({ id: 'title-help', label: t('title.help'), icon: 'help', variant: 'ghost', className: 'title-sharedbtn', onPress: () => this.openHelp() }),
     )
 
     const foot = el('footer', 'title-foot')
@@ -161,11 +186,38 @@ export class TitleScreen {
     hub.target = '_blank'
     hub.rel = 'noopener'
     hub.dataset.id = 'title-hub'
-    foot.append(hub, supporterLine('title-supporter'))
+    const ver = el('p', 'title-version', t('title.version', { version: __GAME_VERSION__ }))
+    ver.dataset.id = 'title-version'
+    foot.append(supporterLine('title-supporter'), ver, hub)
 
-    inner.append(brand, cont, this.reminder, careers, actions, foot)
+    inner.append(brand, cont, this.reminder, careers, shared, foot)
     scroll.append(inner)
     root.append(scroll)
+
+    // --- help sheet: four steps of how the shop works
+    const helpRoot = el('div', 'overlay title-load-overlay')
+    helpRoot.hidden = true
+    helpRoot.addEventListener('click', (e) => {
+      if (e.target === helpRoot) helpRoot.hidden = true
+    })
+    const helpSheet = el('section', 'sheet menu settings title-help')
+    helpSheet.dataset.id = 'title-help-sheet'
+    helpSheet.setAttribute('role', 'dialog')
+    helpSheet.setAttribute('aria-modal', 'true')
+    helpSheet.setAttribute('aria-label', t('title.helpHead'))
+    const helpHead = el('div', 'sheet-head')
+    helpHead.append(
+      el('h2', '', t('title.helpHead')),
+      createButton({ id: 'title-help-close', label: '', icon: 'close', variant: 'ghost', ariaLabel: t('common.close'), onPress: () => (helpRoot.hidden = true) }),
+    )
+    const steps = el('ol', 'title-help-steps')
+    for (const k of ['title.help1', 'title.help2', 'title.help3', 'title.help4'] as const) steps.append(el('li', '', t(k)))
+    const helpSec = el('div', 'settings-section')
+    helpSec.append(steps, el('p', 'settings-text', t('title.helpMore')))
+    helpSheet.append(helpHead, helpSec)
+    helpRoot.append(helpSheet)
+    this.helpRoot = helpRoot
+    root.append(helpRoot)
 
     // --- load save code sheet
     const loadRoot = el('div', 'overlay title-load-overlay')
@@ -177,14 +229,14 @@ export class TitleScreen {
     sheet.dataset.id = 'title-load-sheet'
     sheet.setAttribute('role', 'dialog')
     sheet.setAttribute('aria-modal', 'true')
-    sheet.setAttribute('aria-label', t('settings.loadCode'))
+    sheet.setAttribute('aria-label', t('title.saves'))
     const head = el('div', 'sheet-head')
     head.append(
-      el('h2', '', t('settings.loadCode')),
+      el('h2', '', t('title.saves')),
       createButton({ id: 'title-load-close', label: '', icon: 'close', variant: 'ghost', ariaLabel: t('common.close'), onPress: () => this.closeLoad() }),
     )
     const sec = el('div', 'settings-section')
-    sec.append(el('p', 'settings-text', t('title.loadText')))
+    sec.append(el('h3', '', t('title.loadHead')), el('p', 'settings-text', t('title.loadText')))
     this.loadInput = el('textarea', 'code-box')
     this.loadInput.dataset.id = 'title-code-input'
     this.loadInput.rows = 3
@@ -246,13 +298,40 @@ export class TitleScreen {
     return !this.loadRoot.hidden
   }
 
+  get helpOpen(): boolean {
+    return !this.helpRoot.hidden
+  }
+
+  closeHelp(): void {
+    this.helpRoot.hidden = true
+  }
+
+  /** The dot on Saves: hidden with no career; otherwise the Settings Saves card's count. */
+  refreshSaves(): void {
+    const any = this.slots.some((v) => v.career)
+    const places = any ? this.deps.savePlaces() : 0
+    this.savesDot.hidden = !any
+    this.savesDot.classList.toggle('is-ok', places > 1)
+    this.savesBtn.setAttribute('aria-label', !any ? t('title.saves') : places > 1 ? t('title.savesOk', { count: places }) : t('title.savesWarn'))
+  }
+
+  private openHelp(): void {
+    this.helpRoot.hidden = false
+    this.helpRoot.querySelector<HTMLButtonElement>('[data-id="title-help-close"]')?.focus()
+  }
+
   /** Show the current slots. `now` is for the backup reminder. */
   render(slots: SlotView[], now = Date.now()): void {
     this.slots = slots
     this.busy.clear()
     const recent = mostRecentSlot(slots, true)
-    this.continueBtn.hidden = !recent
+    const free = slots.find((v) => !v.career && !v.damaged)
+    this.continueBtn.hidden = !recent && !free
+    setText(this.continueLabel, recent ? t('title.continue') : t('title.start'))
     if (recent?.career) setText(this.continueSub, t('title.continueSub', { slot: recent.slot, shop: shopLabel(recent.career), day: recent.career.day }))
+    else if (free) setText(this.continueSub, t('title.startSub', { slot: free.slot }))
+
+    this.refreshSaves()
 
     const last = lastBackupAt()
     const due = backupReminderDue(slots.some((s) => s.career?.progress), last, now)

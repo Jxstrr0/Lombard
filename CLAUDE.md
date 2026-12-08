@@ -19,6 +19,10 @@ Repo settings are documented in `docs/00-REPO-SETUP.md`; don't change them from 
 
 `src/persist/supporter.ts` is the studio's Supporter check: it asks `https://account.longlight.games/api/me`, which answers only yes or no (never an email), and keeps a yes in `lombard.supporter` on this phone so the perks show offline (60 days while signed out, because Safari may end the sign-in after about a week; a signed-in "no" clears it). Never in a save, a code or the cloud copy. Supporters see a December wall calendar on the pier between the window and the door, a round "Спасибо! Thank you" sticker on the window and a brass service bell on the counter (`src/render/supporterProps.ts`, real-time objects over the bake, so the bake stays the same for everyone), plus a thank-you line on the title and in Settings (`supporterLine` in `src/ui/screens/title.ts`). Everyone sees "Thanks to everyone who supports Longlight." Looks only: never gate anything that is free.
 
+## Start screen (Kelbo, Dec 8, 2026: one start screen layout in every Longlight game, each keeping its own look)
+
+`src/ui/screens/title.ts`: the brand, one big button (Continue with slot, shop and day, or Open the shop on a first visit, which starts a career in the first empty slot), the three career slots (Lombard's own part), then the row every game shares, **Saves** (opens the title's Saves sheet: load a save code or backup file, cloud restore; a dot shows how safe the careers are, the same count as Settings' Saves badge, `savePlaces` in `settings.ts`), **Settings** and **Help** (how the shop works in four steps), in that order, and the studio foot (Supporter line, "A Longlight Interactive game · v…", the hub link). Keep new title buttons out of the shared row.
+
 ## Target devices (priority order)
 
 1. Phone, portrait, touch. Must run at 30+ fps on a mid-range Android (2021-era) in Chrome. This is the primary target.

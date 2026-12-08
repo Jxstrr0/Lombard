@@ -85,6 +85,19 @@ export const TEXT_SCALES = [
   { value: 1.3, label: 'text.larger' },
 ] as const satisfies readonly { value: number; label: PlainKey }[]
 
+/**
+ * How many places the careers are kept: this phone, a backup code in the last 30 days (only
+ * counted with a career to back up) and a working cloud copy. The Saves card's badge and the
+ * dot on the title's Saves button both read this, so they always agree.
+ */
+export function savePlaces(cloud: Cloud, hasCareer: boolean): number {
+  const c = cloud.state
+  const last = lastBackupAt()
+  const recent = last !== null && Date.now() - last < 30 * 24 * 3600 * 1000
+  const cloudKept = c.on && !cloud.error && !!c.code && !!c.last
+  return 1 + (recent && hasCareer ? 1 : 0) + (cloudKept ? 1 : 0)
+}
+
 export class SettingsSheet {
   readonly root: HTMLElement
   private sheet: HTMLElement
@@ -564,10 +577,8 @@ export class SettingsSheet {
     const c = cloud.state
     const slot = this.deps.slotLabel()
     const last = lastBackupAt()
-    const recent = last !== null && Date.now() - last < 30 * 24 * 3600 * 1000
     const cloudOk = c.on && !cloud.error
-    const cloudKept = cloudOk && !!c.code && !!c.last
-    const places = 1 + (recent && slot ? 1 : 0) + (cloudKept ? 1 : 0)
+    const places = savePlaces(cloud, !!slot)
     setText(this.badge, places > 1 ? t('settings.safeIn', { count: places }) : t('settings.onlyPhone'))
     this.badge.classList.toggle('is-ok', places > 1)
     setText(this.rowState.phone, slot ? t('settings.phoneRow', { slot }) : t('settings.phoneTest'))

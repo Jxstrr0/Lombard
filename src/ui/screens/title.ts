@@ -24,6 +24,7 @@ import { backupAgeText, backupReminderDue, lastBackupAt, readBackupFile } from '
 import { createButton, el, setText } from '../components/button'
 import { icons } from '../icons'
 import { lastPlayedText, rub } from '../format'
+import { SIGN_IN_URL, isSupporter, onSupporter } from '../../persist/supporter'
 
 export const HUB_URL = 'https://longlight.games/games.html'
 /** The studio's tip page: the Support Longlight link on the career's final ledger and in Settings. */
@@ -40,6 +41,30 @@ export function supportLink(id: string): HTMLAnchorElement {
   a.rel = 'noopener'
   a.dataset.id = id
   return a
+}
+
+/**
+ * The Longlight Supporter line (a studio piece, persist/supporter.ts): a thank-you badge for a
+ * Supporter, or a quiet sign-in link, over a thanks line for everyone. Keeps itself up to date.
+ * Self-contained, so it can move into a shared menu later.
+ */
+export function supporterLine(id: string): HTMLElement {
+  const box = el('div', 'supporter-line')
+  box.dataset.id = id
+  const badge = el('p', 'supporter-badge', t('supporter.badge'))
+  const link = el('a', 'support-link supporter-signin', t('supporter.signIn'))
+  link.href = SIGN_IN_URL
+  link.target = '_blank'
+  link.rel = 'noopener'
+  const thanks = el('p', 'supporter-thanks', t('supporter.thanks'))
+  const show = (yes: boolean): void => {
+    badge.hidden = !yes
+    link.hidden = yes
+  }
+  show(isSupporter())
+  onSupporter(show)
+  box.append(badge, link, thanks)
+  return box
 }
 
 export interface TitleDeps {
@@ -136,7 +161,7 @@ export class TitleScreen {
     hub.target = '_blank'
     hub.rel = 'noopener'
     hub.dataset.id = 'title-hub'
-    foot.append(hub)
+    foot.append(hub, supporterLine('title-supporter'))
 
     inner.append(brand, cont, this.reminder, careers, actions, foot)
     scroll.append(inner)

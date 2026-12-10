@@ -50,7 +50,8 @@ export interface CloudOptions {
 export type CloudFind = { ok: true; backup: string; savedAt: number } | { ok: false; reason: string }
 
 export function cleanCloudCode(text: unknown): string | null {
-  const c = String(text ?? '').toUpperCase().replace(/[^0-9A-Z]/g, '')
+  // Only text can be a code: String() on an object with a broken toString threw, and a forged key stopped every launch (1.9.0.1).
+  const c = (typeof text === 'string' ? text : '').toUpperCase().replace(/[^0-9A-Z]/g, '')
   return c.length === 16 && [...c].every((ch) => ABC.includes(ch)) ? c : null
 }
 

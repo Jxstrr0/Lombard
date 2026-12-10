@@ -413,6 +413,42 @@ describe('migrations', () => {
     expect(() => migrate(broken)).toThrow(SaveFormatError)
   })
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a save bent on purpose
+  type Bendable = Record<string, any>
+  it('refuses the shapes that used to stop the next launch (1.9.0.1)', () => {
+    const good = () => norm(playCareer(2, POLICY).state) as unknown as Bendable
+    expect(() => migrate(good())).not.toThrow()
+    const bends: [string, (s: Bendable) => void][] = [
+      ['an ending kind the game does not have', (s) => (s.career.end = { kind: 'closed', day: 3 })],
+      ['an ending named __proto__', (s) => (s.career.end = { kind: '__proto__', day: 3 })],
+      ['an empty ending', (s) => (s.career.end = {})],
+      ['no story flags', (s) => delete s.story.flags],
+      ['story flags null', (s) => (s.story.flags = null)],
+      ['story flags a number', (s) => (s.story.flags = 5)],
+      ['an empty story', (s) => (s.story = {})],
+      ['an arc that is null', (s) => (s.story.arcs = { medals: null })],
+      ['a null day in the history', (s) => (s.history = [null])],
+      ['a null crime event', (s) => (s.crime.events = [null])],
+      ['a visit in the line with no customer', (s) => (s.queue = [{ visitId: 'v1', kind: 'scene' }])],
+      ['a visit in the line whose customer is a list', (s) => (s.queue = [{ visitId: 'v1', kind: 'scene', customer: [] }])],
+      ['a visit at the counter with no customer', (s) => (s.current = { visitId: 'v1', kind: 'scene', phase: 'scene' })],
+      ['a visit at the counter whose customer is null', (s) => (s.current = { visitId: 'v1', kind: 'scene', phase: 'scene', customer: null })],
+      [
+        'a sale whose offer is text',
+        (s) => (s.current = { visitId: 'v1', kind: 'scene', phase: 'scene', customer: { id: 'c', name: 'C' }, sale: { tag: 1, offer: 'a lot', ceiling: 1 } }),
+      ],
+      [
+        'a sale with no offer',
+        (s) => (s.current = { visitId: 'v1', kind: 'scene', phase: 'scene', customer: { id: 'c', name: 'C' }, sale: { tag: 1, ceiling: 1 } }),
+      ],
+    ]
+    for (const [name, bend] of bends) {
+      const s = good()
+      bend(s)
+      expect(() => migrate(s), name).toThrow(SaveFormatError)
+    }
+  })
+
   it('throws a "future" SaveFormatError for newer versions', () => {
     const future = { ...norm(createInitialState(1, 'a')), meta: { ...createInitialState(1, 'a').meta, version: CURRENT_VERSION + 1 } }
     try {

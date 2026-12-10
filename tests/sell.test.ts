@@ -229,6 +229,16 @@ describe('selling through the reducer', () => {
     throw new Error('no buyer in 40 seeds')
   }
 
+  it('an offer that is not a real number is refused, so the cash can never become NaN (1.9.0.1)', () => {
+    const s = findBuyer()
+    for (const offer of [undefined, 'a lot', NaN, Infinity]) {
+      const bent = { ...s, current: { ...s.current!, sale: { ...s.current!.sale!, offer: offer as number } } }
+      const after = run(bent, { type: 'sale/accept' })
+      expect(after.cash).toBe(s.cash)
+      expect(after.current?.outcome).toBeUndefined()
+    }
+  })
+
   it('accepting their offer updates cash, inventory, slot, prices, paid, stats and the log', () => {
     const s = findBuyer()
     const c = s.current!

@@ -127,6 +127,24 @@ function showFatal(message: string): void {
   loading.fail(message)
 }
 
+/**
+ * Safe title (1.9.0.1). The title draws the last played career's shop behind it. If that launch fails, a
+ * one-time flag makes the next one open the title over the empty shop instead, so a save that will not draw
+ * can never keep the player from the title, Saves and Settings. The save itself stays stored.
+ */
+const SAFE_TITLE_KEY = 'lombard.safeTitle'
+let safeTitle = false
+let careerBehindTitle = false
+function takeSafeTitle(): boolean {
+  try {
+    const on = sessionStorage.getItem(SAFE_TITLE_KEY) === '1'
+    sessionStorage.removeItem(SAFE_TITLE_KEY)
+    return on
+  } catch {
+    return false
+  }
+}
+
 /** Explicit reduce-motion choice from Settings (overrides the OS setting), or null. */
 function storedReduceMotion(): boolean | null {
   try {
@@ -224,8 +242,10 @@ async function boot(): Promise<void> {
       initial = reviewCareer(params, seedParam, initial)
     }
   } else {
+    safeTitle = takeSafeTitle()
     const recent = mostRecentSlot(slots)
-    if (recent) initial = await loadSlot(recent.slot)
+    if (recent && !safeTitle) initial = await loadSlot(recent.slot)
+    careerBehindTitle = initial !== null
     // Before M4 the text size lived in the career: carry the player's choice over once.
     if (initial && storedTextScale() === null && initial.settings.textScale !== 1) saveTextScale(initial.settings.textScale)
   }
@@ -664,5 +684,15 @@ async function boot(): Promise<void> {
 
 boot().catch((err) => {
   console.error('[boot] failed', err)
+  if (careerBehindTitle && !safeTitle) {
+    // Try once more without the saved career behind the title (see SAFE_TITLE_KEY).
+    try {
+      sessionStorage.setItem(SAFE_TITLE_KEY, '1')
+      location.reload()
+      return
+    } catch {
+      // no session storage: fall through to the message
+    }
+  }
   showFatal(t('fatal.boot'))
 })

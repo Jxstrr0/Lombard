@@ -68,6 +68,9 @@ describe('cloud code', () => {
     expect(cleanCloudCode(showCloudCode(c).toLowerCase())).toBe(c)
     expect(cleanCloudCode('K7QF-2MXP-9WCD-HT4')).toBeNull()
     expect(cleanCloudCode('O0I1-2MXP-9WCD-HT4R')).toBeNull()
+    // only text can be a code: an object with a broken toString used to throw and stop the launch (1.9.0.1)
+    for (const odd of [{ toString: 'x' }, { toString: 1 }, [], 5, null, undefined, true]) expect(cleanCloudCode(odd)).toBeNull()
+    expect(readCloudState('{"on":true,"code":{"toString":"x"}}')).toEqual({ code: null, on: true, last: 0, fp: '' })
   })
 
   it('reads odd stored settings as off with no code', () => {

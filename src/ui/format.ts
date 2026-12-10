@@ -118,6 +118,7 @@ export function count(n: number): string {
 
 /** "Today, 14:05", "Yesterday, 09:12" or "3 Nov 2026" (real time, the player's time zone). */
 export function lastPlayedText(savedAt: number, now = Date.now()): string {
+  if (typeof savedAt !== 'number' || !Number.isFinite(savedAt) || Math.abs(savedAt) > 8e15) return '?' // a bent record: Intl throws on an invalid date
   const d = new Date(savedAt)
   const time = clockFmt.format(d)
   const day = (ms: number) => new Date(ms).toDateString()

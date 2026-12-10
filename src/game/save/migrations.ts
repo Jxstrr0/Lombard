@@ -274,6 +274,15 @@ const itemLike = z.looseObject({ id: z.string(), defId: z.string() })
 /** Every visit brings an item except a story scene (M4, v4+), which brings none. */
 const missingItem = { message: 'Invalid input: a visit needs its item', path: ['item'] }
 const hasItemUnlessScene = (v: { kind: string; item?: unknown }) => v.kind === 'scene' || v.item !== undefined
+/**
+ * Whoever is in the line or at the counter (1.9.0.1). The title draws the last career behind it, so a
+ * visit with no customer stopped every launch at "The shop could not open".
+ */
+const walkIn = z.looseObject({ id: z.string(), name: z.string() })
+/** A buyer's haggle: the money in it has to be real numbers, or one Accept turned the cash into NaN. */
+const saleLike = z.looseObject({ tag: num, offer: num, ceiling: num })
+/** How a career ended: one of the four kinds the title and the ending screens have words for. */
+const endLike = z.looseObject({ kind: z.enum(['retired', 'evicted', 'raided', 'pushedOut']), day: num })
 
 /** Light structural check of the current shape: top-level keys and meta, not every leaf. */
 export const GameStateShape = z.looseObject({
@@ -301,19 +310,33 @@ export const GameStateShape = z.looseObject({
   specialists: rec,
   market: z.looseObject({ drift: rec, news: z.array(z.unknown()) }),
   customers: rec,
-  queue: z.array(z.looseObject({ visitId: z.string(), kind: z.string(), item: itemLike.optional() }).refine(hasItemUnlessScene, missingItem)),
+  queue: z.array(
+    z.looseObject({ visitId: z.string(), kind: z.string(), customer: walkIn, item: itemLike.optional() }).refine(hasItemUnlessScene, missingItem),
+  ),
   current: z
-    .looseObject({ visitId: z.string(), kind: z.string(), phase: z.string(), item: itemLike.optional() })
+    .looseObject({
+      visitId: z.string(),
+      kind: z.string(),
+      phase: z.string(),
+      customer: walkIn,
+      item: itemLike.optional(),
+      sale: saleLike.nullish(),
+    })
     .refine(hasItemUnlessScene, missingItem)
     .nullable(),
   inspect: z.looseObject({ findings: z.array(z.unknown()) }).nullable(),
   haggle: z.looseObject({ ask: num, floor: num }).nullable(),
   day: z.looseObject({ phase: z.enum(['open', 'closed']), clock: num, openingCash: num, log: z.array(z.unknown()) }),
-  history: z.array(z.unknown()),
-  crime: z.looseObject({ heat: num, pressure: num, bulletin: z.array(z.unknown()), volkova: rec, fence: rec, events: z.array(z.unknown()) }),
-  career: z.looseObject({ axes: z.looseObject({ clean: num, heart: num }), end: rec.nullable() }),
+  history: z.array(rec),
+  crime: z.looseObject({ heat: num, pressure: num, bulletin: z.array(rec), volkova: rec, fence: rec, events: z.array(rec) }),
+  career: z.looseObject({ axes: z.looseObject({ clean: num, heart: num }), end: endLike.nullable() }),
   staff: z.looseObject({ hired: z.boolean(), sinceDay: num, mode: z.string(), categories: z.array(z.string()), record: rec }),
-  story: rec,
+  story: z.looseObject({
+    arcs: z.record(z.string(), z.looseObject({ beats: rec })),
+    pendingEvents: z.array(z.unknown()),
+    flags: z.array(z.string()),
+    boosts: z.array(z.unknown()),
+  }),
   reputation: rec,
   stats: z.looseObject({ customersSeen: num }),
   settings: rec,

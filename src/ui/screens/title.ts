@@ -340,8 +340,21 @@ export class TitleScreen {
       setText(this.reminder, last === null ? t('title.reminderNever') : t('title.reminderLast', { age: backupAgeText(last, now) }))
     }
 
-    this.list.replaceChildren(...slots.map((s) => this.card(s, now)))
+    this.list.replaceChildren(...slots.map((s) => this.safeCard(s, now)))
     if (this.loadOpen && this.pending) this.renderPick()
+  }
+
+  /**
+   * A career whose card will not draw shows as a save that can't be read, with Delete, and the title still
+   * opens (1.9.0.1: one bent save used to stop every launch at "The shop could not open").
+   */
+  private safeCard(view: SlotView, now: number): HTMLElement {
+    try {
+      return this.card(view, now)
+    } catch (err) {
+      console.warn(`Lombard: slot ${view.slot} would not draw`, err)
+      return this.card({ slot: view.slot, career: null, damaged: true }, now)
+    }
   }
 
   private card(view: SlotView, now: number): HTMLElement {
@@ -359,7 +372,7 @@ export class TitleScreen {
         no,
         el('span', 'slot-shop', shopLabel(career)),
         el('span', 'slot-title', career.end.title),
-        el('span', 'slot-when', t('title.ended', { count: career.end.daysRun, how: t(END_LABEL[career.end.kind]) })),
+        el('span', 'slot-when', t('title.ended', { count: career.end.daysRun, how: t(Object.hasOwn(END_LABEL, career.end.kind) ? END_LABEL[career.end.kind] : 'title.end.retired') })),
       )
       main.addEventListener('click', () => this.once(slot, () => this.deps.play(slot)))
     } else if (career) {
@@ -386,7 +399,7 @@ export class TitleScreen {
       main.addEventListener('click', () => this.once(slot, () => this.deps.newCareer(slot)))
     }
     li.append(main)
-    const redraw = () => this.list.replaceChildren(...this.slots.map((s) => this.card(s, now)))
+    const redraw = () => this.list.replaceChildren(...this.slots.map((s) => this.safeCard(s, now)))
     const ask = (what: 'delete' | 'new') => {
       this.confirm = { slot, what }
       redraw()

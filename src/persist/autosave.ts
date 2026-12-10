@@ -214,6 +214,8 @@ async function drain(): Promise<void> {
  * calls coalesce: at most one write is in flight and one waiting per career.
  */
 export function saveCareer(state: GameState, slot?: SlotNo): Promise<void> {
+  // A career whose cash is not a real number could not be read back: keep the last good save instead (1.9.0.1).
+  if (typeof state.cash !== 'number' || !Number.isFinite(state.cash)) return writer ?? Promise.resolve()
   queued.set(state.meta.careerId, { state, slot })
   writer ??= drain()
   return writer
@@ -319,8 +321,16 @@ export async function listSlots(): Promise<SlotView[]> {
       }
       if (!slot) continue
       const view = views[slot - 1]!
-      if (state) view.career = summarizeCareer(state, rec.savedAt)
-      else view.damaged = true
+      // A record's time can be bent too (text, NaN, 1e308): the card would throw on the date (1.9.0.1).
+      const at = typeof rec.savedAt === 'number' && Number.isFinite(rec.savedAt) && Math.abs(rec.savedAt) < 8e15 ? rec.savedAt : 0
+      try {
+        if (state) view.career = summarizeCareer(state, at)
+        else view.damaged = true
+      } catch (err) {
+        warn('slot summary', err)
+        view.career = null
+        view.damaged = true
+      }
     }
     await Promise.all(writes)
     await tx.done

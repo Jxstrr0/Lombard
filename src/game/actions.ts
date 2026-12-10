@@ -181,6 +181,8 @@ export function reducer(state: GameState, action: Action): GameState {
     case 'sale/accept': {
       const c = state.current
       if (!c || c.kind !== 'buyer' || c.phase !== 'present' || !c.sale || c.sale.status !== 'open') return state
+      // An offer that is not a real number would turn the cash into NaN (a bent save, 1.9.0.1).
+      if (typeof c.sale.offer !== 'number' || !Number.isFinite(c.sale.offer)) return state
       return sellToBuyer(state, c.sale.offer)
     }
     case 'sale/counter':

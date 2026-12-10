@@ -50,7 +50,8 @@ export function holesOf(text: string): string[] {
 export function makeT(table: Translation, locale: string) {
   const rules = new Intl.PluralRules(locale)
   return function t<K extends StringKey>(key: K, ...args: Args<K>): string {
-    const entry = table[key] as Entry
+    const entry = table[key] as Entry | undefined
+    if (entry === undefined) return String(key) // a key the table lacks (a save naming something the game doesn't have): never throw
     const params = (args[0] ?? {}) as Record<string, string | number>
     if (typeof entry === 'string') return interpolate(entry, params)
     const count = Number(params.count ?? 0)

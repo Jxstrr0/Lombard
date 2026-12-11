@@ -29,6 +29,7 @@ import { readAllSlots } from '../../persist/autosave'
 import { showCloudCode, type Cloud } from '../../persist/cloud'
 import type { GameState } from '../../game/state'
 import { canOpenPassport, openCareerPassport } from '../../persist/passport'
+import { PRIVACY_URL, playCountsOn, playCountsShown, setPlayCounts } from '../../persist/analytics'
 import { backupAgeText, keepStorage, lastBackupAt, markBackedUp, readBackupFile, saveBackupFile, storageProtected } from '../../persist/safety'
 import { createButton, el, setText } from '../components/button'
 import { count, rub } from '../format'
@@ -116,6 +117,7 @@ export class SettingsSheet {
   private loadText: HTMLElement
   private motion: HTMLButtonElement
   private sound: HTMLButtonElement
+  private playCounts: HTMLButtonElement
   private ambience: HTMLButtonElement[] = []
   private graphics: HTMLButtonElement[] = []
   private graphicsNote: HTMLElement
@@ -405,6 +407,28 @@ export class SettingsSheet {
     }
     comfort.append(this.motion, sizeLabel, sizeRow)
 
+    // --- play counts (persist/analytics.ts): anonymous, On by default, hidden on itch.io
+    const countsSec = this.section(t('settings.playCounts'), '')
+    countsSec.dataset.id = 'play-counts'
+    countsSec.hidden = !playCountsShown()
+    this.playCounts = el('button', 'switch')
+    this.playCounts.type = 'button'
+    this.playCounts.dataset.id = 'play-counts-switch'
+    this.playCounts.setAttribute('role', 'switch')
+    this.playCounts.innerHTML = '<span class="switch-label"></span><span class="switch-track"><span class="switch-thumb"></span></span><span class="switch-state"></span>'
+    setText(this.playCounts.querySelector<HTMLElement>('.switch-label')!, t('settings.playCounts'))
+    this.playCounts.addEventListener('click', () => {
+      setPlayCounts(!playCountsOn())
+      this.render(this.deps.getState())
+    })
+    const countsText = el('p', 'settings-text settings-small', `${t('settings.playCountsText')} `)
+    const privacy = el('a', '', t('settings.privacy'))
+    privacy.href = PRIVACY_URL
+    privacy.target = '_blank'
+    privacy.rel = 'noopener'
+    countsText.append(privacy)
+    countsSec.append(this.playCounts, countsText)
+
     const foot = el('p', 'settings-foot', t('settings.foot', { version: __GAME_VERSION__, sha: __BUILD_SHA__, date: __BUILD_DATE__ }))
 
     // --- the shared layout: a ‹ Settings button for the Saves view, the Saves card, the folds
@@ -451,7 +475,7 @@ export class SettingsSheet {
       card,
       fold('sound', t('settings.sound'), soundSec),
       fold('display', t('settings.display'), gfxSec, comfort),
-      fold('help', t('settings.helpAbout'), passSec, foot),
+      fold('help', t('settings.helpAbout'), passSec, countsSec, foot),
       supportLink('settings-support'),
       supporterLine('settings-supporter'),
     )
@@ -530,6 +554,10 @@ export class SettingsSheet {
       b.setAttribute('aria-checked', String(on))
       b.disabled = !snd.enabled
     }
+    const counts = playCountsOn()
+    this.playCounts.setAttribute('aria-checked', String(counts))
+    this.playCounts.classList.toggle('is-on', counts)
+    setText(this.playCounts.querySelector<HTMLElement>('.switch-state')!, t(counts ? 'common.on' : 'common.off'))
     const gfx = this.deps.getGraphics()
     for (const [i, b] of this.graphics.entries()) {
       const on = GRAPHICS_CHOICES[i]!.value === gfx.choice

@@ -2331,6 +2331,12 @@ html {
   font-size: 0.8125rem;
 }
 
+/* A link inside a settings line (Play counts › Privacy): the quiet Longlight lilac. */
+.settings-text a {
+  color: var(--lilac);
+  text-decoration: underline;
+}
+
 .actions-stack {
   flex-direction: column;
 }

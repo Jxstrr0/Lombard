@@ -84,6 +84,7 @@ import { Ui, screenFor, type ScreenId } from './ui/bind'
 import { bindLoadingScreen } from './ui/loading'
 import { LoadProgress } from './render/loadProgress'
 import { checkSupporter, isSupporter, onSupporter } from './persist/supporter'
+import { startAnalytics, track } from './persist/analytics'
 
 const REDUCE_MOTION_KEY = 'lombard.reduceMotion'
 /** Text size is a device setting (M4), like reduce motion: the title screen has no career to hold it. */
@@ -193,6 +194,8 @@ function createRenderer(antialias: boolean, pixelRatioCap: number): THREE.WebGLR
 }
 
 async function boot(): Promise<void> {
+  // Anonymous play counts (persist/analytics.ts): only from lombard.longlight.games, never on itch, off from Settings.
+  startAnalytics()
   const params = new URLSearchParams(location.search)
   const app = document.getElementById('app')!
   const canvasHost = document.getElementById('scene')!
@@ -417,20 +420,26 @@ async function boot(): Promise<void> {
     enter(state) // store/replace autosaves it into the slot (and makes it the most recent)
     ui.showGame()
   }
+  /** Play counts: leaving the title for the counter. `how`: continue, new or code; `first`: no career was saved before. */
+  const started = (how: 'continue' | 'new' | 'code') => track('game_started', { how, first: !slots.some((v) => v.career || v.damaged) })
   const play = async (slot: SlotNo) => {
     const s = await loadSlot(slot)
-    if (s) start(s, slot)
-    else await refreshTitle()
+    if (s) {
+      started('continue')
+      start(s, slot)
+    } else await refreshTitle()
   }
   const newCareerIn = async (slot: SlotNo) => {
     const seed = newSeed()
     const fresh = createInitialState(seed, newCareerId(seed))
     // Written before play starts so the slot is claimed; the intro (name the shop) comes next.
+    started('new')
     start((await putInSlot(fresh, slot)) ?? fresh, slot)
   }
   const loadCodeInto = async (state: GameState, slot: SlotNo) => {
     const stored = await putInSlot(state, slot)
     void keepStorage()
+    started('code')
     start(stored ?? state, slot)
   }
   // --- two tabs: never write this tab's older copy over a newer save ---------------
@@ -521,6 +530,12 @@ async function boot(): Promise<void> {
       stage.playTool(action.tool, state)
     }
     if (activeSlot && !movedOn && (action.type === 'store/replace' || AUTOSAVE_ACTIONS.has(action.type))) autosave(state, activeSlot)
+    // Play counts: a finished day, and a career that just ended (plain numbers and words only).
+    if (action.type === 'day/close' && state.history.length > prev.history.length) {
+      const d = state.history[state.history.length - 1]!
+      track('day_closed', { day: d.day, in_profit: d.closingCash > d.openingCash })
+    }
+    if (action.type !== 'store/replace' && state.career.end && !prev.career.end) track('career_ended', { how: state.career.end.kind })
   })
 
   resize()
@@ -666,6 +681,7 @@ async function boot(): Promise<void> {
       window.__lombardReady = true
       document.body.classList.add('ready')
       loading.done()
+      track('game_ready', { load_s: Math.round(performance.now() / 100) / 10 })
       markReady()
       // Shop life comes after the shop is up, as its own chunk (?life=0 leaves it out).
       if (params.get('life') !== '0') {

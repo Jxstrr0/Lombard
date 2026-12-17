@@ -186,7 +186,9 @@ export class TitleScreen {
     hub.target = '_blank'
     hub.rel = 'noopener'
     hub.dataset.id = 'title-hub'
-    const ver = el('p', 'title-version', t('title.version', { version: __GAME_VERSION__ }))
+    // Made in Canada (Kelbo, 17 Dec 2026): the same maple leaf as longlight.games, in the line's own colour.
+    const ver = el('p', 'title-version')
+    ver.append(t('title.made'), mapleLeaf(), ' · ', t('title.version', { version: __GAME_VERSION__ }))
     ver.dataset.id = 'title-version'
     foot.append(supporterLine('title-supporter'), ver, hub)
 
@@ -569,4 +571,19 @@ export class TitleScreen {
     this.closeLoad()
     this.deps.loadCode(s, slot)
   }
+}
+
+/** The studio's single-colour maple leaf (the same path as longlight.games), built as SVG nodes, never as markup. */
+const LEAF_PATH = 'm11.46 24 0.27-5.14a0.57 0.57 0 0 0-0.66-0.58l-5.12 0.9 0.69-1.91a0.39 0.39 0 0 0-0.12-0.43l-5.6-4.54 1.26-0.59a0.39 0.39 0 0 0 0.2-0.47l-1.11-3.41 3.23 0.68a0.39 0.39 0 0 0 0.43-0.23l0.63-1.47 2.52 2.7a0.39 0.39 0 0 0 0.66-0.34l-1.21-6.27 1.95 1.13a0.39 0.39 0 0 0 0.54-0.16l1.98-3.88 1.98 3.88a0.39 0.39 0 0 0 0.54 0.16l1.95-1.13-1.21 6.27a0.39 0.39 0 0 0 0.66 0.34l2.52-2.7 0.63 1.47a0.39 0.39 0 0 0 0.43 0.23l3.23-0.68-1.11 3.41a0.39 0.39 0 0 0 0.2 0.47l1.26 0.59-5.6 4.54a0.39 0.39 0 0 0-0.12 0.43l0.69 1.91-5.12-0.9a0.57 0.57 0 0 0-0.66 0.58l0.27 5.14z'
+function mapleLeaf(): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  svg.setAttribute('class', 'title-leaf')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('focusable', 'false')
+  const path = document.createElementNS(ns, 'path')
+  path.setAttribute('d', LEAF_PATH)
+  svg.append(path)
+  return svg
 }

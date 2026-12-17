@@ -23,6 +23,8 @@ const ALLOWED = new Set<string>([
   'https://longlight.games/games.html',
   'https://longlight.games/support.html',
   '.txt,text/plain',
+  // Not text: the SVG namespace for the title's maple leaf.
+  'http://www.w3.org/2000/svg',
 ])
 
 /** Calls whose string arguments are never shown (by argument index; -1 = all). */

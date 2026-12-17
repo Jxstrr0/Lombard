@@ -3399,6 +3399,14 @@ body[data-screen='title'] .build-more {
   color: rgba(250, 249, 245, 0.6);
 }
 
+.title-leaf {
+  width: 1.05em;
+  height: 1.05em;
+  fill: currentColor;
+  vertical-align: -0.16em;
+  margin-left: 0.3em;
+}
+
 .title-help-steps {
   margin: 0 0 12px;
   padding-left: 1.4em;

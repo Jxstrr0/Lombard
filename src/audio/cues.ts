@@ -9,9 +9,11 @@
  *   an inspect tool is used            → that tool's sound
  *   inspecting a watch / a camera      → winding / a shutter, once per inspect
  *   money changes hands at the counter → cash drawer and coins (bought, pawned, sold, redeemed);
- *                                        a pawn stamps its ticket first
+ *                                        a deal is stamped first
  *   an item goes into a display slot   → set down
  *   the dealer pays, an upgrade is paid → coins
+ *   a flaw or a fake is found          → a low knock just after the tool's sound
+ *   their counter / a walk-out         → a tick / a dull drop
  *   the day opens / closes             → the shutter goes up (then the paper) / down
  *
  * bedsFor says which ambience beds (rain, flood water) should be playing, and
@@ -23,6 +25,7 @@ import type { Action } from '../game/actions'
 import { floodView } from '../game/city/flood'
 import type { GameState } from '../game/state'
 import type { VisitOutcome } from '../game/types'
+import { feelFor } from '../game/moments'
 
 export interface Cue {
   sound: SoundId
@@ -79,10 +82,17 @@ export function cuesFor(prev: GameState, next: GameState, action: Action | { typ
   }
 
   if (c && c.visitId === p?.visitId && c.outcome && c.outcome !== p.outcome && PAID.has(c.outcome)) {
-    // A pawn: the ticket is stamped and torn off, then the drawer runs out.
-    if (c.outcome === 'pawned') cues.push({ sound: 'stamp' }, { sound: 'cash', delay: AUDIO_MIX.pawnCashDelay, gain: AUDIO_MIX.pawnCashGain })
+    // The deal is stamped (a pawn: its ticket), then the drawer runs out.
+    if (c.outcome !== 'redeemed') cues.push({ sound: 'stamp' }, { sound: 'cash', delay: AUDIO_MIX.pawnCashDelay, gain: AUDIO_MIX.pawnCashGain })
     else cues.push({ sound: 'cash' })
   }
+
+  // How it landed: the same moments ui/feel.ts shakes and buzzes.
+  const feel = feelFor(prev, next, action)
+  if (feel?.kind === 'fake') cues.push({ sound: 'find_fake', delay: AUDIO_MIX.findDelay })
+  else if (feel?.kind === 'flaw') cues.push({ sound: 'find_flaw', delay: AUDIO_MIX.findDelay })
+  else if (feel?.kind === 'counter') cues.push({ sound: 'counter_tick' })
+  else if (feel?.kind === 'walkout') cues.push({ sound: 'walk_out' })
 
   if (action.type === 'shop/place' && action.slotId !== null && next.shop.slots !== prev.shop.slots) {
     cues.push({ sound: 'set_down', gain: 0.8 })

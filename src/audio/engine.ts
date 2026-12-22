@@ -26,12 +26,15 @@ import {
   BEDS,
   LAZY_DIR,
   LAZY_SOUND_IDS,
+  MADE_SOUND_IDS,
   SOUND_DETUNE,
   SOUND_GAIN,
   SOUND_IDS,
   type BedId,
   type SoundId,
 } from '../data/audio'
+import { makeSamples } from './made'
+import { fetchSound } from './soundCache'
 import type { Cue } from './cues'
 import { VOICE_DIR, VOICE_MIX } from '../data/voice'
 import type { VoiceCue } from './voice'
@@ -294,9 +297,7 @@ export class AudioEngine {
     const ctx = this.ctx
     if (!ctx) return null
     try {
-      const res = await fetch(`${this.base}${AUDIO_DIR}${file}`)
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return await decode(ctx, await res.arrayBuffer())
+      return await decode(ctx, await fetchSound(`${this.base}${AUDIO_DIR}${file}`))
     } catch (err) {
       console.warn(`[audio] could not load ${file}`, err)
       return null
@@ -310,11 +311,7 @@ export class AudioEngine {
     const asked = ctx.currentTime
     let p = this.voices.get(cue.file)
     if (!p) {
-      p = fetch(`${this.base}${VOICE_DIR}${cue.file}`)
-        .then((res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`)
-          return res.arrayBuffer()
-        })
+      p = fetchSound(`${this.base}${VOICE_DIR}${cue.file}`)
         .then((data) => decode(ctx, data))
         .catch((err: unknown) => {
           console.warn(`[audio] could not load ${cue.file}`, err)
@@ -353,6 +350,12 @@ export class AudioEngine {
     this.loading = true
     const ctx = this.ctx
     const bus = this.ambienceBus
+    for (const id of MADE_SOUND_IDS) {
+      const samples = makeSamples(id, ctx.sampleRate)
+      const b = ctx.createBuffer(1, samples.length, ctx.sampleRate)
+      b.copyToChannel(samples, 0)
+      this.buffers.set(id, b)
+    }
     // Small one-shots first (about 70 KB in all), then the ambience. The lazy sounds wait.
     await Promise.all(
       SOUND_IDS.map(async (id) => {

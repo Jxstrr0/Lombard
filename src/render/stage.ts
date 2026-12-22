@@ -74,6 +74,14 @@ export class ItemStage {
   private dragging = false
   private zoom = 1
   private anim: ToolAnim | null = null
+  /** Where a tapped marker is turning the item to. */
+  private turn: { yaw: number; pitch: number } | null = null
+  /** Which markers are in view, as last tested, and how far the round of tests has got. */
+  private seen: boolean[] = []
+  private seenPose = ''
+  private seenLeft = 0
+  private seenNext = 0
+  private seenTick = false
   reduceMotion = false
 
   private readonly shadow: THREE.Mesh
@@ -135,6 +143,7 @@ export class ItemStage {
       this.pitch = this.upright ? UPRIGHT_PITCH : DEFAULT_PITCH
       this.zoom = 1
       this.velYaw = this.velPitch = 0
+      this.turn = null
       this.exit = null
     }
     this.present = true
@@ -179,6 +188,7 @@ export class ItemStage {
 
   setDragging(on: boolean): void {
     this.dragging = on
+    if (on) this.turn = null
     if (on || this.reduceMotion) this.velYaw = this.velPitch = 0
   }
 
@@ -221,6 +231,14 @@ export class ItemStage {
       this.pitch = THREE.MathUtils.clamp(this.pitch + this.velPitch * dt * 0.25, -PITCH_LIMIT, PITCH_LIMIT)
     }
 
+    // Turning a tapped marker into view
+    if (this.turn) {
+      const k = this.reduceMotion ? 1 : 1 - Math.exp(-dt * 9)
+      this.yaw += (this.turn.yaw - this.yaw) * k
+      this.pitch += (this.turn.pitch - this.pitch) * k
+      if (Math.abs(this.turn.yaw - this.yaw) + Math.abs(this.turn.pitch - this.pitch) < 0.01) this.turn = null
+    }
+
     const b = rig.inspectBlend
     // Counter pose
     const counterPos = this.vTmp.copy(this.matPoint)
@@ -233,10 +251,7 @@ export class ItemStage {
       exitK = k * k
       counterPos.z += 0.35 * exitK
     }
-    // Inspect pose: turntable yaw (world Y) then pitch (world X), front facing the camera
-    const qYaw = this.qTmp.setFromAxisAngle(Y_AXIS, this.yaw)
-    const qPitch = this.qTmp2.setFromAxisAngle(X_AXIS, this.pitch)
-    const qInspect = qPitch.multiply(qYaw).multiply(this.qFront)
+    const qInspect = this.inspectPose(this.yaw, this.pitch)
 
     this.pivot.position.copy(counterPos).lerp(INSPECT_POINT, b)
     // Upright items stand on the mat as modelled, front towards the player: the inspect pose, unturned.
@@ -291,38 +306,85 @@ export class ItemStage {
     return Math.hypot(x - c.x, y - c.y) <= radius + TAP_SLOP_PX
   }
 
-  /** Screen positions of the current item's hotspots (CSS px), with an occlusion test. */
+  /**
+   * Screen positions of the current item's hotspots (CSS px), with an occlusion test.
+   * A real model can be 50,000 triangles, so the tests take turns: one marker every
+   * other frame, and none once the item has stopped turning.
+   */
   hotspotScreen(camera: THREE.Camera, width: number, height: number): HotspotScreen[] {
     const model = this.model
     const def = this.def
     if (!model || !def || !this.pivot.visible) return []
     this.pivot.updateMatrixWorld(true)
-    const out: HotspotScreen[] = []
+    const spots = def.model.hotspots
     const camPos = camera.getWorldPosition(new THREE.Vector3())
-    for (const h of def.model.hotspots) {
-      const world = new THREE.Vector3(...h.position)
-      model.localToWorld(world)
-      const dist = world.distanceTo(camPos)
-      const ndc = world.clone().project(camera)
-      let visible = ndc.z > -1 && ndc.z < 1
-      if (visible) {
-        this.raycaster.set(camPos, world.clone().sub(camPos).normalize())
-        this.raycaster.near = 0
-        this.raycaster.far = dist
-        const hits = this.raycaster.intersectObject(proxyOf(model), true)
-        const first = hits[0]
-        // Slack for the proxy's rough shape, capped so a mark behind a thin wall (a laptop lid) is hidden.
-        if (first && first.distance < dist - Math.min(this.size * 0.06, OCCLUDE_SLACK_MAX)) visible = false
-      }
-      out.push({
+    const pose = `${this.yaw.toFixed(3)} ${this.pitch.toFixed(3)} ${camPos.z.toFixed(3)}`
+    if (pose !== this.seenPose) {
+      this.seenPose = pose
+      this.seenLeft = spots.length
+    }
+    if (this.seen.length !== spots.length) this.seen = spots.map((h) => this.inView(h, camPos))
+    else if (this.seenLeft > 0 && (this.seenTick = !this.seenTick)) {
+      this.seenLeft--
+      this.seenNext = (this.seenNext + 1) % spots.length
+      this.seen[this.seenNext] = this.inView(spots[this.seenNext]!, camPos)
+    }
+    return spots.map((h, i) => {
+      const ndc = model.localToWorld(new THREE.Vector3(...h.position)).project(camera)
+      return {
         id: h.id,
         label: h.label,
         x: ((ndc.x + 1) / 2) * width,
         y: ((1 - ndc.y) / 2) * height,
-        visible,
-      })
+        visible: this.seen[i]! && ndc.z > -1 && ndc.z < 1,
+      }
+    })
+  }
+
+  /** Is nothing in the way between the camera and this mark, as the item is turned now? */
+  private inView(h: Hotspot, camPos: THREE.Vector3): boolean {
+    const model = this.model!
+    const world = model.localToWorld(new THREE.Vector3(...h.position))
+    const dist = world.distanceTo(camPos)
+    this.raycaster.set(camPos, world.sub(camPos).normalize())
+    this.raycaster.near = 0
+    this.raycaster.far = dist
+    const first = this.raycaster.intersectObject(proxyOf(model), true)[0]
+    // Slack for the proxy's rough shape, capped so a mark behind a thin wall (a laptop lid) is hidden.
+    return !first || first.distance >= dist - Math.min(this.size * 0.06, OCCLUDE_SLACK_MAX)
+  }
+
+  /** Turn the item by the shortest way that brings a hidden mark into view (a tap on a faint marker). */
+  turnTo(id: string, camera: THREE.Camera): void {
+    const h = this.hotspots.find((s) => s.id === id)
+    if (!h || !this.model || !this.inspecting) return
+    const { yaw, pitch } = this
+    const camPos = camera.getWorldPosition(new THREE.Vector3())
+    const poses: { yaw: number; pitch: number; cost: number }[] = []
+    for (let i = -6; i <= 6; i++) {
+      for (const p of [DEFAULT_PITCH, 0.4, -0.7, 1.1, -1.2]) {
+        const y = yaw + (i * Math.PI) / 6
+        poses.push({ yaw: y, pitch: p, cost: Math.abs(y - yaw) + Math.abs(p - pitch) })
+      }
     }
-    return out
+    poses.sort((a, b) => a.cost - b.cost)
+    const q = this.pivot.quaternion.clone()
+    const found = poses.find((p) => {
+      this.pivot.quaternion.copy(this.inspectPose(p.yaw, p.pitch))
+      this.pivot.updateMatrixWorld(true)
+      return this.inView(h, camPos)
+    })
+    this.pivot.quaternion.copy(q)
+    this.pivot.updateMatrixWorld(true)
+    if (!found) return
+    this.velYaw = this.velPitch = 0
+    this.turn = { yaw: found.yaw, pitch: found.pitch }
+  }
+
+  /** Turntable yaw (world Y) then pitch (world X), front facing the camera. */
+  private inspectPose(yaw: number, pitch: number): THREE.Quaternion {
+    const qYaw = this.qTmp.setFromAxisAngle(Y_AXIS, yaw)
+    return this.qTmp2.setFromAxisAngle(X_AXIS, pitch).multiply(qYaw).multiply(this.qFront)
   }
 
   private setItem(defId: string | null): void {
@@ -352,6 +414,7 @@ export class ItemStage {
   private fit(): void {
     const model = this.model
     if (!model) return
+    this.seen = []
     // Measure in the model's own frame (it sits at the pivot's origin; its scale is `model.scale`).
     const parent = model.parent
     parent?.remove(model)

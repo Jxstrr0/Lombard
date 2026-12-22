@@ -216,12 +216,13 @@ export function reducer(state: GameState, action: Action): GameState {
       if (!c || c.phase !== 'resolved') return state
       const served = state.day.served + 1
       const rng = lullRng(state, c.visitId)
+      const lull = state.calendar.day === 1 ? tuning.day.firstDayLullSeconds : tuning.day.lullSeconds
       return {
         ...state,
         current: null,
         inspect: null,
         haggle: null,
-        day: { ...state.day, served, nextArrival: state.day.clock + rng.range(...tuning.day.lullSeconds) },
+        day: { ...state.day, served, nextArrival: state.day.clock + rng.range(...lull) },
         narration: state.queue.length > 0 ? rng.pick(visitLines.lull) : 'That’s everyone for today. Time to close up.',
       }
     }

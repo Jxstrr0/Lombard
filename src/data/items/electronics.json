@@ -279,7 +279,7 @@
       "hotspots": [
         {"id": "panel", "label": "Front panel", "position": [0.02, 0.006, 0.08]},
         {"id": "top", "label": "Top sticker", "position": [0.03, 0.0265, -0.03]},
-        {"id": "back", "label": "Back", "position": [0, 0, -0.08]}
+        {"id": "back", "label": "Back", "position": [0, 0.007, -0.085]}
       ]
     }
   },

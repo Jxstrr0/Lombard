@@ -712,8 +712,7 @@ html {
 }
 
 .hotspot.is-occluded {
-  opacity: 0.22;
-  pointer-events: none;
+  opacity: 0.4;
 }
 
 .hotspot.is-occluded .hotspot-label {
@@ -1491,7 +1490,8 @@ html {
 }
 
 .offer-actions .btn:first-child {
-  flex-grow: 0.9;
+  flex: 0 0 auto;
+  padding-inline: 10px;
 }
 
 .is-estimating .numpad .key {

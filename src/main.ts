@@ -55,6 +55,8 @@ import { bedsFor, cuesFor, prefetchFor } from './audio/cues'
 import { TramSchedule } from './audio/tram'
 import { AUDIO_MIX } from './data/audio'
 import { voiceFor } from './audio/voice'
+import { feelFor } from './game/moments'
+import { Feel } from './ui/feel'
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from './audio/settings'
 import { t } from './data/strings'
 import { AUTOSAVE_ACTIONS } from './game/actions'
@@ -509,6 +511,7 @@ async function boot(): Promise<void> {
   sync(store.get(), null)
   if (review) ui.showGame(ENDING_STEPS.find((x) => x === params.get('step')) ?? 'paper')
   else ui.showTitle(slots)
+  const feel = new Feel(app)
   store.subscribe((state, prev, action) => {
     sync(state, prev)
     const cues = cuesFor(prev, state, action)
@@ -523,6 +526,7 @@ async function boot(): Promise<void> {
     }
     // Lazy sounds wait for the game screen (the title stays at the preload).
     audio.prefetch(ui.mode === 'game' ? prefetchFor(state) : [])
+    feel.play(feelFor(prev, state, action), { sound: sound.enabled, reduceMotion: state.settings.reduceMotion })
     audio.say(voiceFor(prev, state, action))
     if (action.type === 'inspect/useTool' && (state.inspect?.findings.length ?? 0) > (prev.inspect?.findings.length ?? 0)) {
       stage.playTool(action.tool, state)
@@ -547,6 +551,7 @@ async function boot(): Promise<void> {
     zoom: (f) => stage.zoomBy(f),
     dragging: (on) => stage.setDragging(on),
   })
+  ui.inspect.onTurnTo = (id) => stage.turnTo(id, rig.camera)
   // Head look in the counter view: drag the 3D view to turn, tap the item to inspect, double-tap to recentre.
   new LookGestures(renderer.domElement, {
     enabled: () => ui.mode === 'game' && rig.canLook && LOOK_SCREENS.has(screenFor(store.get())),
@@ -567,6 +572,8 @@ async function boot(): Promise<void> {
   // --- time pressure: one in-game tick per real second at the counter --------
   window.setInterval(() => {
     if (document.hidden || ui.mode !== 'game' || movedOn) return
+    // A tip is up: the customer waits while the player reads.
+    if (ui.guide.holding) return
     const s = store.get()
     if (s.day.phase !== 'open') return
     // At the counter the clock runs until the visit is resolved; with the counter

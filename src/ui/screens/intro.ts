@@ -1,7 +1,7 @@
 /**
  * Career start (owner: content worker): name your shop (default from tuning),
- * three short cards (GDD § Setting: a failing shop bought cheap, an owner who left
- * in a hurry, what's in the safe), then Begin → career/begin. Shown while meta.intro is true.
+ * two short cards (GDD § Setting: a failing shop bought cheap, an owner who left
+ * in a hurry; the first-deal guide teaches the rest), then Begin → career/begin. Shown while meta.intro is true.
  *
  * Longlight palette. Tap the card or Next to go on; Skip jumps straight to Begin.
  * The step is UI state only (like an unsent draft): it resets for every new career.

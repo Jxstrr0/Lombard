@@ -16,14 +16,15 @@
  */
 import { tuning } from '../../data/tuning'
 import { NO_PASSPORT_TELL, PASSPORT_TELL } from '../crime/ledger'
-import { referenceBook } from '../../data/upgrades'
+import { getItemDef } from '../../data/items'
+import { REFERENCE_BOOKS, referenceBook } from '../../data/upgrades'
 import { getSpecialist } from '../../data/specialists'
 import { chargeExpense } from '../economy/charge'
 import { callsLeft, coversCategory, specialistFor } from '../economy/specialists'
 import { hasUpgrade, refTier, toolUpgrade } from '../economy/upgrades'
 import { M1_TOOLS, type ItemDef, type ToolId } from '../schema/item'
 import type { GameState } from '../state'
-import { specialistCallSeconds, type ToolExtras } from './tools'
+import { referenceRange, specialistCallSeconds, type ToolExtras } from './tools'
 
 export interface ToolAvailability {
   tool: ToolId
@@ -100,4 +101,17 @@ export function toolExtras(state: GameState, def: ItemDef): ToolExtras {
   const extras: ToolExtras = { refTier: refTier(state) }
   if (id) extras.specialist = { id, relationship: state.specialists[id]!.relationship, mods: state.specialists[id]!.mods }
   return extras
+}
+
+/**
+ * The price range to show beside the player's estimate: what their reference book said, once they
+ * have opened it. The very first price would be a blind guess, so until the first buy on day 1 it is
+ * free, and from the newest book when the shop's old one predates the item (phones, electronics).
+ */
+export function estimateRange(s: GameState): { lo: number; hi: number } | null {
+  if (!s.current?.item || !s.inspect) return null
+  const def = getItemDef(s.current.item.defId)
+  if (s.inspect.findings.some((f) => f.tool === 'reference')) return referenceRange(def, refTier(s))
+  if (s.calendar.day !== 1 || s.stats.itemsBought > 0) return null
+  return referenceRange(def, refTier(s)) ?? referenceRange(def, REFERENCE_BOOKS.length)
 }

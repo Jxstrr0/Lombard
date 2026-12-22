@@ -87,6 +87,8 @@ export const tuning = {
      * rather than more customers; this is most of a day's length.
      */
     lullSeconds: [15, 35] as [number, number],
+    /** The same on a career's first day, so a new player isn't left waiting (Kelbo, Dec 22). */
+    firstDayLullSeconds: [5, 10] as [number, number],
   },
 
   customers: {
@@ -1507,6 +1509,8 @@ export const tuning = {
     maxInflatedBytes: 8_000_000,
     /** Days after the last backup (code copied or file saved) before the quiet reminder shows again. */
     backupReminderDays: 14,
+    /** Closed days before the first reminder, so it doesn't cover a new player's first ledger. */
+    backupReminderFromDays: 3,
   },
 } as const
 

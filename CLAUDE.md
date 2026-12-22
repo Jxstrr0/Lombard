@@ -17,7 +17,7 @@ Repo settings are documented in `docs/00-REPO-SETUP.md`; don't change them from 
 
 ## Longlight Supporter perks (Kelbo, Dec 8, 2026)
 
-`src/persist/supporter.ts` is the studio's Supporter check: it asks `https://account.longlight.games/api/me`, which answers only yes or no (never an email), and keeps a yes in `lombard.supporter` on this phone so the perks show offline (60 days while signed out, because Safari may end the sign-in after about a week; a signed-in "no" clears it). Never in a save, a code or the cloud copy. Supporters see a December wall calendar on the pier between the window and the door, a round "Спасибо! Thank you" sticker on the window and a brass service bell on the counter (`src/render/supporterProps.ts`, real-time objects over the bake, so the bake stays the same for everyone), plus a thank-you line on the title and in Settings (`supporterLine` in `src/ui/screens/title.ts`). Everyone sees "Thanks to everyone who supports Longlight." Looks only: never gate anything that is free.
+`src/persist/supporter.ts` is the studio's Supporter check: it asks `https://account.longlight.games/api/me`, which answers only yes or no (never an email), and keeps a yes in `lombard.supporter` on this phone so the perks show offline (60 days while signed out, because Safari may end the sign-in after about a week; a signed-in "no" clears it). Never in a save, a code or the cloud copy. Supporters see a December wall calendar on the pier between the window and the door, a round "Спасибо! Thank you" sticker on the window and a brass service bell on the counter (`src/render/supporterProps.ts`, real-time objects over the bake, so the bake stays the same for everyone), plus a thank-you badge on the title and in Settings (`supporterBadge` and `supporterLine` in `src/ui/screens/title.ts`; the sign-in link is in Settings only). Everyone sees "Thanks to everyone who supports Longlight." Looks only: never gate anything that is free.
 
 ## Anonymous play counts (1.10.0.0, Kelbo, Dec 11, 2026: PostHog play counts in every Longlight game, the way Prairie Engine Works does it)
 
@@ -25,7 +25,7 @@ Repo settings are documented in `docs/00-REPO-SETUP.md`; don't change them from 
 
 ## Start screen (Kelbo, Dec 8, 2026: one start screen layout in every Longlight game, each keeping its own look)
 
-`src/ui/screens/title.ts`: the brand, one big button (Continue with slot, shop and day, or Open the shop on a first visit, which starts a career in the first empty slot), the three career slots (Lombard's own part), then the row every game shares, **Saves** (opens the title's Saves sheet: load a save code or backup file, cloud restore; a dot shows how safe the careers are, the same count as Settings' Saves badge, `savePlaces` in `settings.ts`), **Settings** and **Help** (how the shop works in four steps), in that order, and the studio foot (Supporter line, "A Longlight Interactive game · v…", the hub link). Keep new title buttons out of the shared row.
+`src/ui/screens/title.ts`: the brand, one big button (Continue with slot, shop and day, or Open the shop on a first visit, which starts a career in the first empty slot), the three career slots (Lombard's own part), then the row every game shares, **Saves** (opens the title's Saves sheet: load a save code or backup file, cloud restore; a dot shows how safe the careers are, the same count as Settings' Saves badge, `savePlaces` in `settings.ts`), **Settings** and **Help** (how the shop works in four steps), in that order, and one studio line that links to longlight.games (with the Supporter badge above it for Supporters). Keep new title buttons out of the shared row.
 
 ## Target devices (priority order)
 
@@ -61,14 +61,17 @@ Design every screen portrait-first. Landscape and desktop adapt from the portrai
 - `.github/workflows/publish-release.yml` publishes a GitHub Release (`v<version>`) whenever `VERSION` changes on `main`; the studio site reads that release for this game's version number and "what's new" line. Free, no keys, and it doesn't touch the deploy.
 - `package.json` keeps a three-part semver (`0.1.0`, npm requires it); it isn't shown to players and doesn't need to track `VERSION`.
 
-## Branding
+## Look (1.12.0.0, Kelbo, Dec 22, 2026: he picked "Pawn ticket" of three mock-ups)
 
-Longlight Interactive palette (match Kelbo.Website `style.css`):
-- Clay `#D97757`, purple `#7B3FC4`, slate `#141413`, ivory `#FAF9F5`, lilac `#B48CE8`.
-- Dark mode surface `#1C1B19`, card `#1F1E1B`, light clay text `#E8967A`.
-- Font: Space Grotesk (self-host, do not load from Google Fonts at runtime).
+Every menu, sheet and button is the shop's own paperwork: ticket paper, red stamp ink, ruled lines, square corners. Every colour is a variable at the top of `src/style.css`:
 
-In-game UI should feel like the shop (paper tags, receipt fonts, worn plastic), but menus, title screen, and the hub link use the Longlight palette.
+- **On paper:** `--paper` `#FBF7EC` (cards, buttons, fields), `--stock` `#EFE7D4` (sheets and the start screen's ticket), `--manila`, `--rule` (hairlines), `--ink` `#2A241C` (text), `--ink-soft` (quiet text), `--ink-red` `#9E2B1F` (main buttons, section labels, warnings), `--ink-green` (safe, sold).
+- **Straight on the 3D shop:** `--on-scene`, `--on-scene-soft`, `--on-scene-warn`. Never ink text on the scene, and never on-scene text on paper.
+- **Fonts, self-hosted from Fontsource:** Bitter 800 (`--slab`: the name, sheet headings, main buttons), PT Sans (`--font`: everything else) and PT Mono (`--mono`: tickets, prices, codes). All three have Cyrillic.
+- Corners are 3 px; no pills, gradients or glows on paper. One red button per screen.
+- **Longlight's own colours** (clay `#D97757`, purple `#7B3FC4`, `--studio`) are for studio pieces only: the Supporter badge and sign-in, the Support Longlight link and the logo.
+- The app icon (`public/icons/icon.svg`, then `node scripts/make-icons.mjs`) is the ticket with the pawnbroker's three balls.
+- Write player text plainly and short, without em-dashes.
 
 ## Content rules
 

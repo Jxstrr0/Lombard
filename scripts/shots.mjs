@@ -539,7 +539,7 @@ async function copyCode(page, h) {
  */
 async function playTitle(page, h) {
   await h.screen('title')
-  await h.shot('title-empty', 'title screen at first launch: Longlight brand, Open the shop, three empty slots, Saves · Settings · Help, studio foot, build number')
+  await h.shot('title-empty', 'title screen at first launch: the pawn ticket, Open the shop, three empty slots, Saves · Settings · Help, one studio line')
   await h.click('title-help')
   await page.waitForTimeout(150)
   await h.shot('title-help', 'Help from the title: how the shop works in four steps')
@@ -665,11 +665,16 @@ async function main() {
       hasTouch: o.hasTouch,
       reducedMotion: 'reduce', // stable camera for comparable shots
     })
+    // The game only: no visit counts or account checks from a screenshot run.
+    await context.route((url) => url.hostname !== 'localhost', (route) => route.abort())
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {})
     const page = await context.newPage()
     page.on('pageerror', (e) => errors.push(`[${name}] ${e.message}`))
     page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(`[${name}] console: ${m.text()}`)
+      if (m.type() !== 'error') return
+      const from = m.location().url
+      if (from && !from.startsWith(base)) return // an outside address, blocked above
+      errors.push(`[${name}] console: ${m.text()}`)
     })
     // Pin the quality tier (Auto would step down on a slow headless GPU mid-run)
     // skip the lull between customers (a Next customer button calls each one), and no walk from the door.

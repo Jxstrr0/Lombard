@@ -158,7 +158,7 @@ function dialTexture(): THREE.CanvasTexture {
     else ctx.fillRect(-1, -r * 0.94, 2, r * 0.05)
     ctx.restore()
   }
-  ctx.font = `600 ${Math.round(r * 0.2)}px "Space Grotesk", Arial, sans-serif`
+  ctx.font = `600 ${Math.round(r * 0.2)}px "PT Sans", Arial, sans-serif`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   for (let h = 1; h <= 12; h++) {

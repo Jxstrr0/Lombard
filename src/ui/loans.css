@@ -5,22 +5,22 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(180, 140, 232, 0.16);
-  border: 1px solid rgba(180, 140, 232, 0.45);
-  color: var(--lilac);
+  border-radius: 3px;
+  background: rgba(158, 43, 31, 0.16);
+  border: 1px solid rgba(158, 43, 31, 0.45);
+  color: var(--ink-brown);
 }
 
 /* Offer screen, pawn mode: a pawn-ticket strip under the price tag */
 .loan-terms {
   margin-top: -2px;
   padding: 5px 12px;
-  border: 1px dashed rgba(239, 231, 212, 0.35);
+  border: 1px dashed rgba(42, 36, 28, 0.35);
   border-radius: 6px;
   font-family: var(--mono);
   font-size: 0.75rem;
   line-height: 1.35;
-  color: var(--paper);
+  color: var(--ink);
 }
 
 /* Redeem: the pawn ticket */

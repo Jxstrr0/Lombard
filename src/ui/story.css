@@ -1,15 +1,15 @@
 /* M4 story: the regular badge on the speaker line and a scene's choices. */
 
-/* M4 specialists: "specialist" and "on the phone" share the regular badge's shape, in lilac. */
+/* M4 specialists: "specialist" and "on the phone" share the regular badge's shape. */
 .specialist-badge {
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(180, 140, 232, 0.14);
-  border: 1px solid rgba(180, 140, 232, 0.5);
-  color: var(--lilac, #b48ce8);
+  border-radius: 3px;
+  background: rgba(158, 43, 31, 0.14);
+  border: 1px solid var(--rule);
+  color: var(--ink-brown);
 }
 
 .regular-badge {
@@ -17,10 +17,10 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(217, 119, 87, 0.14);
-  border: 1px solid rgba(217, 119, 87, 0.45);
-  color: var(--clay-light, #e8967a);
+  border-radius: 3px;
+  background: rgba(158, 43, 31, 0.14);
+  border: 1px solid rgba(158, 43, 31, 0.45);
+  color: var(--ink-red);
 }
 
 .scene-choices {
@@ -36,12 +36,12 @@
   min-height: 48px;
   padding: 0 14px;
   border-style: dashed;
-  border-color: rgba(239, 231, 212, 0.35);
-  background: rgba(239, 231, 212, 0.06);
+  border-color: rgba(42, 36, 28, 0.35);
+  background: rgba(42, 36, 28, 0.06);
 }
 
 .scene-choices > .btn-choice::before {
   content: '—';
   margin-right: 8px;
-  color: var(--clay-light, #e8967a);
+  color: var(--ink-red);
 }

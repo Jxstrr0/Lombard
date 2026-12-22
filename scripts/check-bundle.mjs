@@ -64,7 +64,7 @@ const parts = {
   env: await sum(await files(a('env'))),
   decoders: await sum([...(await files(a('decoders/draco'))), ...(await files(a('decoders/basis')))]),
   'backdrop + street': (await sum(await files(a('backdrop')))) + (await sum(await files(a('street'), /^(?!people_)/))) + (await largest(await files(a('street'), /^people_/))),
-  fonts: await sum(await files(a(''), /-latin-(ext-)?\d+-normal-.*\.woff2$/)),
+  fonts: await sum(await files(a(''), /-(latin|cyrillic)-(\d+|wght)-normal-.*\.woff2$/)),
   audio: await sum(await files(a('audio'), /\.mp3$/)),
   'two avatars': 2 * (await median(await files(a('customers'), /\.glb$/))),
   'first item': await median(await files(a('items'), /\.glb$/)),

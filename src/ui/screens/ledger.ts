@@ -2,7 +2,7 @@
  * Ledger (day closed, after at least one day): the day's receipt with a
  * summary, today's log with signed amounts, the word on the street (reputation
  * by group as vague lines, never numbers), stock with what you paid and a
- * "Dealer pays X" button per item (tap once to ask, again to sell), then "Open shop — Day N".
+ * "Dealer pays X" button per item (tap once to ask, again to sell), then "Open shop, day N".
  *
  * M5: while the landlord's final notice stands, a line under the summary says so. From
  * tuning.endings.retireDay a "Hand back the keys" section closes the receipt: Retire asks

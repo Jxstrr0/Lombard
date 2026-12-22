@@ -25,7 +25,7 @@ Goal: as realistic as free-and-open content allows, on a phone. The strategy is 
 | Freesound (freesound.org), filter CC0 | ambience, foley | per asset, verify |
 | OpenGameArt (opengameart.org) | sounds, textures, some models | per asset, verify |
 | Wikimedia Commons | reference photos for authoring Blender materials and fake tells (reference only, not shipped) | n/a |
-| Google Fonts / Fontsource | Space Grotesk (OFL), a receipt/mono font (OFL) | OFL |
+| Google Fonts / Fontsource | Bitter, PT Sans and PT Mono (OFL) | OFL |
 
 ## Shop scene
 
@@ -333,7 +333,7 @@ Freesound and kenney.nl were not reachable from the build container (403), so ev
 
 ## UI
 
-Space Grotesk for menus (Longlight brand). A receipt-style mono font for tags and ledger. Paper/plastic textures from ambientCG for tag and card backgrounds. Icons: Kenney game icons or Lucide (ISC license, fine).
+Bitter for headings and main buttons, PT Sans for text, PT Mono for tags, tickets and the ledger (the "Pawn ticket" look, 1.12.0.0; see CLAUDE.md, Look). Paper/plastic textures from ambientCG for tag and card backgrounds. Icons: Kenney game icons or Lucide (ISC license, fine).
 
 ## Pipeline commands (to add in M3)
 

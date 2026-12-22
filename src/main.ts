@@ -44,12 +44,10 @@
  * Street outside the window (render/street): ?street=0 off, ?street=busy, ?weather=clear|rain|snow,
  * ?season=<season> (the street's weather and dusk only).
  */
-import '@fontsource/space-grotesk/400.css'
-import '@fontsource/space-grotesk/500.css'
-import '@fontsource/space-grotesk/700.css'
-import '@fontsource/ibm-plex-mono/400.css'
-import '@fontsource/ibm-plex-mono/500.css'
-import '@fontsource/ibm-plex-mono/600.css'
+import '@fontsource-variable/bitter'
+import '@fontsource/pt-sans/400.css'
+import '@fontsource/pt-sans/700.css'
+import '@fontsource/pt-mono/400.css'
 import './style.css'
 import * as THREE from 'three'
 import { AudioEngine } from './audio/engine'

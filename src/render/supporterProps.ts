@@ -14,7 +14,7 @@ const PURPLE = '#7B3FC4'
 const SLATE = '#141413'
 const IVORY = '#FAF9F5'
 const LILAC = '#B48CE8'
-const FONT = "'Space Grotesk', system-ui, sans-serif"
+const FONT = "'PT Sans', system-ui, sans-serif"
 
 function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
   const c = document.createElement('canvas')

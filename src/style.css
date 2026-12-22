@@ -2696,7 +2696,8 @@ html {
     gap: 5px;
   }
 
-  .offer-actions .btn {
+  .offer-actions .btn,
+  .offer-actions .btn:first-child {
     min-height: 42px;
     padding: 0 6px;
     gap: 4px;

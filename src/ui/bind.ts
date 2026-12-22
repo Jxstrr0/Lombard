@@ -24,6 +24,7 @@
  */
 import type { SoundSettings } from '../audio/settings'
 import { t } from '../data/strings'
+import { tuning } from '../data/tuning'
 import type { Action } from '../game/actions'
 import type { GameState } from '../game/state'
 import type { Store } from '../game/store'
@@ -31,9 +32,11 @@ import { KEY_ORBIT, KEY_ZOOM } from '../input/gestures'
 import { BUTTON_KEY_NAMES, type Command } from '../input/keymap'
 import { applyKeyHints, pressKey } from './keys'
 import './desktop.css'
+import './feel.css'
 import { backupAgeText, backupReminderDue, lastBackupAt } from '../persist/safety'
 import { createButton, el } from './components/button'
 import { Hud } from './components/hud'
+import { Guide } from './guide'
 import { CounterScreen } from './screens/counter'
 import { EndingScreen, type EndingStep } from './screens/ending'
 import { InspectScreen, type HotspotView } from './screens/inspect'
@@ -139,6 +142,8 @@ export class Ui {
   private readonly screens: Record<ScreenId, { root: HTMLElement }>
   private current: ScreenId | null = null
   readonly title: TitleScreen
+  /** The first-deal guide (guide.ts). */
+  readonly guide: Guide
   private _mode: 'title' | 'game' = 'title'
   private lastLayout: UiLayout | null = null
   private buildMore!: HTMLElement
@@ -194,6 +199,7 @@ export class Ui {
       setSound: deps.setSound,
       getGraphics: deps.getGraphics,
       setGraphics: deps.setGraphics,
+      showTips: () => this.guide.again(),
       cloud: deps.cloud,
       restoreCloud: deps.restoreCloud,
     })
@@ -214,6 +220,8 @@ export class Ui {
       mount.appendChild(s.root)
     }
     mount.appendChild(this.hud.root)
+    this.guide = new Guide(mount)
+    mount.appendChild(this.guide.root)
     this.title = new TitleScreen({ ...deps.title, openSettings: () => this.settings.open(() => this.title.refreshSaves(), 'title'), savePlaces: () => savePlaces(deps.cloud, true) })
     mount.appendChild(this.title.root)
     mount.appendChild(this.shop.root)
@@ -311,6 +319,7 @@ export class Ui {
     this.office.close()
     this.settings.close()
     this.reminder.hidden = true
+    this.guide.hide()
     this.title.render(slots)
     this.title.root.hidden = false
     applyKeyHints(this.title.root)
@@ -407,6 +416,7 @@ export class Ui {
       if (id === 'ledger') this.office.render(state)
       else this.office.close()
     }
+    this.guide.render(state, this.arrived)
     this.updateReminder(state, id)
     applyKeyHints(this.mount)
     if (changed) this.onScreenChange?.(id)
@@ -421,7 +431,7 @@ export class Ui {
     if (this.reminderDone || this.settings.isOpen) return
     const last = lastBackupAt()
     const now = Date.now()
-    if (!backupReminderDue(state.history.length > 0, last, now)) {
+    if (!backupReminderDue(state.history.length >= tuning.save.backupReminderFromDays, last, now)) {
       // Backed up from Settings while the banner was up: it has done its job.
       if (!this.reminder.hidden) this.hideReminder()
       return

@@ -18,8 +18,7 @@ import { archetypeLabel, itemNameOf, percent, rub } from '../format'
 import type { IconName } from '../icons'
 import { dayLabel, monthlyRateLabel } from '../loanFormat'
 import { loanTerms } from '../../game/loans/loans'
-import { refTier } from '../../game/economy/upgrades'
-import { referenceRange } from '../../game/inspect/tools'
+import { estimateRange } from '../../game/inspect/available'
 import '../loans.css'
 
 const CHIPS = [0.25, 0.4, 0.6] as const
@@ -210,10 +209,8 @@ export class OfferScreen {
     // No reference-book look yet: point at the one tool that gives a price range.
     const noRef = !s.inspect.findings.some((f) => f.tool === 'reference')
     // After the book has been read, keep its range on screen while you type (playtest: people forgot it).
-    // Playtest: the very first price is a blind guess, so until the first buy on day 1 the range is free.
-    const firstFree = noRef && s.calendar.day === 1 && s.stats.itemsBought === 0
-    const range = (!noRef || firstFree) && s.current.item ? referenceRange(getItemDef(s.current.item.defId), refTier(s)) : null
-    if (estimating && range && firstFree) setText(this.tagNote, t('offer.estimateNoteFree', { lo: rub(range.lo), hi: rub(range.hi) }))
+    const range = estimateRange(s)
+    if (estimating && range && noRef) setText(this.tagNote, t('offer.estimateNoteFree', { lo: rub(range.lo), hi: rub(range.hi) }))
     else if (estimating && range) setText(this.tagNote, t('offer.estimateNoteRange', { lo: rub(range.lo), hi: rub(range.hi) }))
     else if (estimating) setText(this.tagNote, t(noRef ? 'offer.estimateNoteRef' : 'offer.estimateNote'))
     else if (over) setText(this.tagNote, t('offer.overCash', { cash: rub(s.cash) }))
@@ -234,7 +231,11 @@ export class OfferScreen {
 
     // Side keys: chips in step 2, clear in step 1
     if (estimating) {
-      this.pad.setSideKeys([null, null, null, { id: 'key-clear', label: t('common.clear'), onPress: () => this.pad.set(0) }])
+      const quick = (id: string, label: string, val: number) => ({ id, label, sub: rub(val), onPress: () => this.pad.set(val) })
+      const picks = range
+        ? [quick('est-low', t('offer.low'), range.lo), quick('est-mid', t('offer.middle'), Math.round((range.lo + range.hi) / 200) * 100), quick('est-high', t('offer.high'), range.hi)]
+        : [null, null, null]
+      this.pad.setSideKeys([...picks, { id: 'key-clear', label: t('common.clear'), onPress: () => this.pad.set(0) }])
     } else {
       this.pad.setSideKeys([
         ...CHIPS.map((p) => {

@@ -42,7 +42,11 @@ export const LAZY_SOUND_IDS = [
   'tram_bell',
 ] as const
 export type LazySoundId = (typeof LAZY_SOUND_IDS)[number]
-export type SoundId = (typeof SOUND_IDS)[number] | LazySoundId
+
+/** Made in code (src/audio/made.ts): nothing to download. */
+export const MADE_SOUND_IDS = ['find_flaw', 'find_fake', 'counter_tick', 'walk_out'] as const
+export type MadeSoundId = (typeof MADE_SOUND_IDS)[number]
+export type SoundId = (typeof SOUND_IDS)[number] | LazySoundId | MadeSoundId
 
 /** Folder under the site base. Each one-shot is `<id>.mp3`. */
 export const AUDIO_DIR = 'assets/audio/'
@@ -77,6 +81,10 @@ export const SOUND_GAIN: Record<SoundId, number> = {
   camera_shutter: 0.45,
   // Far off, through the glass.
   tram_bell: 0.22,
+  find_flaw: 0.4,
+  find_fake: 0.6,
+  counter_tick: 0.3,
+  walk_out: 0.6,
 }
 
 /** Random pitch spread per play, in cents (±), so repeats don't sound stamped. */
@@ -145,13 +153,15 @@ export const AUDIO_MIX = {
   ambienceCrossfade: 2.5,
   /** Seconds after the door bell before the customer's item is set down. */
   setDownDelay: 0.9,
-  /** A pawn: the ticket is stamped first, the cash drawer this much later (and a little softer). */
-  pawnCashDelay: 0.6,
+  /** The deal is stamped first, the cash drawer this much later (and a little softer). */
+  pawnCashDelay: 0.45,
   pawnCashGain: 0.8,
   /** Seconds after the item is picked up before its inspect sound (the camera is moving in). */
   inspectSoundDelay: 0.45,
   /** The paper is unfolded this long after the shutter starts going up. */
   newspaperDelay: 1.6,
+  /** A flaw's knock comes just after the tool's own sound starts. */
+  findDelay: 0.35,
   /** Seconds a bed takes to fade in or out (time constant × 3 ≈ this). */
   bedFade: 2.5,
   /** A lazily loaded cue that arrives later than this after it was asked for is dropped. */

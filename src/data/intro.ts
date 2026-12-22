@@ -30,18 +30,6 @@ export const INTRO_CARDS: readonly IntroCard[] = [
     title: 'He left in a hurry',
     body: 'One night, one suitcase, no forwarding address. He left unpaid bills, a phone that rings at odd hours, and regulars who still think the shop owes them something. One of them wears a leather jacket and has not said yet what he wants.',
   },
-  {
-    id: 'safe',
-    kicker: 'Behind the counter',
-    title: "What's in the safe",
-    body: 'The safe opened on the third try. Inside: a few things he never sold. Some may be worth something. Some certainly are not. He was not a careful man, so look closely before you price them.',
-  },
-  {
-    id: 'queue',
-    kicker: 'Opening hours',
-    title: 'Nobody waits forever',
-    body: 'The shop opens at ten. People queue for an hour or two by the shop clock, then give up and go, and they tell their friends. Every look with the loupe or the scale costs minutes, and the tool says how many.',
-  },
 ]
 
 /** The story leftover items carry (shown nowhere yet; kept for the item's record). */

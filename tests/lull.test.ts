@@ -33,13 +33,14 @@ describe('the lull between customers', () => {
     expect(seconds).toBeLessThanOrEqual(Math.ceil(hi))
   })
 
-  it('after a visit, the next one comes after a lull; the clock runs, the queue does not lose patience', () => {
+  it.each([1, 2])('after a visit on day %i, the next one comes after a lull; the clock runs, the queue does not lose patience', (day) => {
     let s = openDay(7)
+    s = { ...s, calendar: { ...s.calendar, day } }
     s = tickUntilCustomer(s).s
     s = run(s, { type: 'counter/pass' }, { type: 'counter/dismiss' })
     expect(s.current).toBeNull()
     expect(visitLines.lull).toContain(s.narration)
-    const [lo, hi] = tuning.day.lullSeconds
+    const [lo, hi] = day === 1 ? tuning.day.firstDayLullSeconds : tuning.day.lullSeconds
     const wait = s.day.nextArrival! - s.day.clock
     expect(wait).toBeGreaterThanOrEqual(lo)
     expect(wait).toBeLessThanOrEqual(hi)

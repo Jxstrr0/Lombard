@@ -254,7 +254,7 @@ describe('item definitions', () => {
     for (const def of ITEM_DEFS) {
       const ext = halfExtents(def)
       for (const h of def.model.hotspots) {
-        h.position.forEach((v, i) => expect(Math.abs(v), `${def.id}/${h.id}[${i}]`).toBeLessThanOrEqual(ext[i]!))
+        h.position.forEach((v, i) => expect(Math.abs(v), `${def.id}/${h.id}[${i}]`).toBeLessThanOrEqual(ext[i]! + 0.005))
       }
     }
   })

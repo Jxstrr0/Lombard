@@ -8,6 +8,7 @@ import type { Action } from '../../game/actions'
 import type { GameState } from '../../game/state'
 import type { VisitOutcome } from '../../game/types'
 import { createButton, el, setButtonLabel, setText } from '../components/button'
+import { aftermath } from '../aftermath'
 import { archetypeLabel, itemNameOf, rub } from '../format'
 import type { IconName } from '../icons'
 import '../story.css'
@@ -53,6 +54,8 @@ export class CounterScreen {
   private itemName: HTMLElement
   private line: HTMLElement
   private stamp: HTMLElement
+  /** What the deal leaves you, or what would have helped (ui/aftermath.ts). */
+  private readonly after: HTMLElement
   private primary: HTMLButtonElement
   private secondary: HTMLButtonElement
   private primaryAction: Primary = 'counter/next'
@@ -92,7 +95,10 @@ export class CounterScreen {
     this.line.dataset.id = 'counter-line'
     this.stamp = el('div', 'outcome-stamp')
     this.stamp.dataset.id = 'outcome'
-    dialogue.append(this.speaker, this.itemName, this.line, this.stamp)
+    this.after = el('p', 'after-line')
+    this.after.dataset.id = 'after'
+    this.after.hidden = true
+    dialogue.append(this.speaker, this.itemName, this.line, this.stamp, this.after)
 
     this.choices = el('div', 'scene-choices')
     this.choices.dataset.id = 'scene-choices'
@@ -165,6 +171,13 @@ export class CounterScreen {
       const text = priced ? t('counter.stampPriced', { outcome: t(OUTCOME[c.outcome]), price: rub(c.price!) }) : t(OUTCOME[c.outcome])
       setText(this.stamp, text)
       this.stamp.dataset.outcome = c.outcome
+    }
+
+    const after = resolved ? aftermath(state) : null
+    this.after.hidden = !after
+    if (after) {
+      setText(this.after, after.text)
+      this.after.classList.toggle('is-bad', after.tone === 'bad')
     }
 
     this.secondary.hidden = !c || c.phase !== 'present'

@@ -43,6 +43,8 @@ export class InspectScreen {
   readonly panel: HTMLElement
   readonly header: HTMLElement
   readonly findings = new FindingStack()
+  /** A marker on the far side was tapped (main turns the item to it). */
+  onTurnTo: ((hotspot: string) => void) | null = null
   private itemName: HTMLElement
   private claim: HTMLElement
   /** M5: the passport book, a pill under the claim (crime/ledger.ts); not on the toolbar. */
@@ -273,7 +275,9 @@ export class InspectScreen {
         b.innerHTML = `<span class="hotspot-ring">${icons.loupe}</span><span class="hotspot-label"></span>`
         b.querySelector('.hotspot-label')!.textContent = h.label
         const id = h.id
-        b.addEventListener('click', () => this.useTool('loupe', id))
+        const btn = b
+        // A faint marker is on the far side: the tap turns the item to it, and costs no time.
+        b.addEventListener('click', () => (btn.classList.contains('is-occluded') ? this.onTurnTo?.(id) : this.useTool('loupe', id)))
         this.hotspotLayer.append(b)
         this.hotspotEls.set(h.id, b)
       }

@@ -54,6 +54,8 @@ export interface SettingsDeps {
   /** Device graphics quality (render/perf.ts). */
   getGraphics(): GraphicsInfo
   setGraphics(choice: GraphicsChoice): void
+  /** The first-deal guide comes back with the next seller (ui/guide.ts). */
+  showTips?(): void
   /** Cloud backup of the three slots (persist/cloud.ts). */
   cloud: Cloud
   /** Replace every slot with a checked cloud copy (null empties a slot), then show the title screen. */
@@ -469,13 +471,22 @@ export class SettingsSheet {
       d.append(sum, ...body)
       return d
     }
+    const tipsBtn = createButton({
+      id: 'show-tips',
+      label: t('settings.showTips'),
+      variant: 'ghost',
+      onPress: () => {
+        deps.showTips?.()
+        tipsBtn.textContent = t('settings.tipsOn')
+      },
+    })
     this.mainView = el('div', 'mview')
     this.mainView.append(
       menuSec,
       card,
       fold('sound', t('settings.sound'), soundSec),
       fold('display', t('settings.display'), gfxSec, comfort),
-      fold('help', t('settings.helpAbout'), passSec, countsSec, foot),
+      fold('help', t('settings.helpAbout'), tipsBtn, passSec, countsSec, foot),
       supportLink('settings-support'),
       supporterLine('settings-supporter'),
     )

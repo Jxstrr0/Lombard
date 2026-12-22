@@ -232,8 +232,9 @@ export class ItemModels {
  * instead of the glb's tens of thousands.
  */
 export function swapInGlb(model: THREE.Group, scene: THREE.Group): void {
-  if (model.name === 'placeholder:block') {
-    // M6: a CC0 model (a few thousand triangles) over a stand-in box: it is its own raycast proxy.
+  if (model.name === 'placeholder:block' || model.name === 'placeholder:box') {
+    // A stand-in box says nothing about the shape inside it (a skate, a goalie mask), so its walls would
+    // hide every marker from every side: the model is its own raycast proxy.
     for (const c of [...model.children]) {
       c.removeFromParent()
       disposeObject(c)

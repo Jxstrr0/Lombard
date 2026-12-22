@@ -64,7 +64,7 @@ describe('audio cues', () => {
     const s = reducer(atCounter(), { type: 'counter/next' })
     const c = s.current!
     const paid: GameState = { ...s, current: { ...c, phase: 'resolved', outcome: 'bought', price: 1000 } }
-    expect(cuesFor(s, paid, { type: 'offer/acceptAsk' }).map((q) => q.sound)).toEqual(['cash'])
+    expect(cuesFor(s, paid, { type: 'offer/acceptAsk' }).map((q) => q.sound)).toEqual(['stamp', 'cash'])
     expect(cuesFor(paid, { ...paid }, { type: 'time/tick', seconds: 1 })).toEqual([])
     const passed: GameState = { ...s, current: { ...c, phase: 'resolved', outcome: 'passed' } }
     expect(cuesFor(s, passed, { type: 'counter/pass' })).toEqual([])

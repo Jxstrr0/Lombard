@@ -37,7 +37,7 @@ export const HUB_URL = 'https://longlight.games/games.html'
 export const SUPPORT_URL = 'https://longlight.games/support.html'
 
 /**
- * The quiet Support Longlight link (a studio piece, in the Longlight lilac like the hub link).
+ * The quiet Support Longlight link (a studio piece, in Longlight's purple).
  * It opens the studio's tip page in a new tab, so the game stays where it is.
  */
 export function supportLink(id: string): HTMLAnchorElement {
@@ -49,6 +49,17 @@ export function supportLink(id: string): HTMLAnchorElement {
   return a
 }
 
+/** The thank-you badge, there only for a Longlight Supporter (the title's foot and the line below). */
+function supporterBadge(): HTMLElement {
+  const badge = el('p', 'supporter-badge', t('supporter.badge'))
+  const show = (yes: boolean): void => {
+    badge.hidden = !yes
+  }
+  show(isSupporter())
+  onSupporter(show)
+  return badge
+}
+
 /**
  * The Longlight Supporter line (a studio piece, persist/supporter.ts): a thank-you badge for a
  * Supporter, or a quiet sign-in link, over a thanks line for everyone. Keeps itself up to date.
@@ -57,19 +68,17 @@ export function supportLink(id: string): HTMLAnchorElement {
 export function supporterLine(id: string): HTMLElement {
   const box = el('div', 'supporter-line')
   box.dataset.id = id
-  const badge = el('p', 'supporter-badge', t('supporter.badge'))
   const link = el('a', 'support-link supporter-signin', t('supporter.signIn'))
   link.href = SIGN_IN_URL
   link.target = '_blank'
   link.rel = 'noopener'
   const thanks = el('p', 'supporter-thanks', t('supporter.thanks'))
   const show = (yes: boolean): void => {
-    badge.hidden = !yes
     link.hidden = yes
   }
   show(isSupporter())
   onSupporter(show)
-  box.append(badge, link, thanks)
+  box.append(supporterBadge(), link, thanks)
   return box
 }
 
@@ -134,7 +143,6 @@ export class TitleScreen {
     // --- brand
     const brand = el('header', 'title-brand')
     brand.append(
-      el('span', 'title-studio', t('title.studio')),
       el('h1', 'title-name', t('title.name')),
       el('span', 'title-cyr', t('common.cyrCity')),
       el('p', 'title-tag', t('title.tag')),
@@ -181,16 +189,14 @@ export class TitleScreen {
     )
 
     const foot = el('footer', 'title-foot')
-    const hub = el('a', 'title-hub', t('title.hub'))
+    // One studio line: the whole of it is the link to longlight.games. Made in Canada (Kelbo, 17 Dec 2026).
+    const hub = el('a', 'title-hub')
     hub.href = HUB_URL
     hub.target = '_blank'
     hub.rel = 'noopener'
     hub.dataset.id = 'title-hub'
-    // Made in Canada (Kelbo, 17 Dec 2026): the same maple leaf as longlight.games, in the line's own colour.
-    const ver = el('p', 'title-version')
-    ver.append(t('title.made'), mapleLeaf(), ' · ', t('title.version', { version: __GAME_VERSION__ }))
-    ver.dataset.id = 'title-version'
-    foot.append(supporterLine('title-supporter'), ver, hub)
+    hub.append(t('title.made'), mapleLeaf(), t('title.version', { version: __GAME_VERSION__ }))
+    foot.append(supporterBadge(), hub)
 
     inner.append(brand, cont, this.reminder, careers, shared, foot)
     scroll.append(inner)

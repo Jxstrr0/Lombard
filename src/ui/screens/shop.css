@@ -14,7 +14,7 @@
   max-height: calc(100dvh - 16px - var(--safe-top));
   height: calc(100dvh - 16px - var(--safe-top));
   padding-bottom: 0;
-  background: #1b1915;
+  background: var(--stock);
 }
 
 .shop-titles h2 {
@@ -25,7 +25,7 @@
 .shop-summary {
   font-family: var(--mono);
   font-size: 0.6875rem;
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
 .shop-body {
@@ -40,7 +40,7 @@
 .shop-help {
   margin: 0 0 10px;
   font-size: 0.75rem;
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
 .shop-help.is-nudge {
@@ -59,15 +59,15 @@
 .shop-door.is-waiting {
   padding: 8px 10px;
   border-radius: 8px;
-  border-left: 4px solid var(--clay);
-  background: rgba(217, 119, 87, 0.14);
+  border-left: 4px solid var(--ink-red);
+  background: rgba(158, 43, 31, 0.14);
   font-size: 0.8125rem;
 }
 
 .shop-area {
   margin-bottom: 12px;
   padding: 8px 8px 10px;
-  border-radius: 10px;
+  border-radius: 3px;
   /* worn wood */
   background:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 9px),
@@ -100,7 +100,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--paper);
+  color: var(--on-scene);
 }
 
 .shop-area-hint {
@@ -108,7 +108,7 @@
   font-weight: 500;
   text-transform: none;
   letter-spacing: 0.02em;
-  color: var(--muted);
+  color: var(--on-scene-soft);
 }
 
 .slot-grid {
@@ -190,28 +190,28 @@
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.18);
-  border: 1px dashed rgba(250, 249, 245, 0.18);
+  border: 1px dashed rgba(255, 246, 228, 0.28);
   box-shadow: none;
   transform: none;
 }
 
 .slot-num {
   font-size: 0.75rem;
-  color: rgba(250, 249, 245, 0.3);
+  color: rgba(255, 246, 228, 0.6);
 }
 
 .slot.is-target {
-  border-color: var(--clay);
-  background: rgba(217, 119, 87, 0.1);
+  border-color: var(--on-scene-warn);
+  background: rgba(255, 181, 156, 0.16);
 }
 
 .slot.is-target .slot-num {
-  color: var(--clay-light);
+  color: var(--on-scene-warn);
 }
 
 .slot.is-selected,
 .safe-item.is-selected {
-  outline: 3px solid var(--clay);
+  outline: 3px solid var(--on-scene-warn);
   outline-offset: 1px;
 }
 
@@ -261,7 +261,7 @@
 .safe-empty {
   margin: 4px 2px;
   font-size: 0.75rem;
-  color: var(--muted);
+  color: var(--on-scene-soft);
   font-style: italic;
 }
 
@@ -273,8 +273,8 @@
   gap: 8px;
   margin: 0 -16px;
   padding: 10px 16px calc(12px + var(--safe-bottom));
-  background: var(--strip-bg);
-  border-top: 1px solid var(--strip-edge);
+  background: var(--manila);
+  border-top: 1px solid var(--rule);
   box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.4);
 }
 
@@ -298,7 +298,7 @@
 
 .tray-where {
   font-size: 0.6875rem;
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
 .tray-tag {
@@ -358,8 +358,8 @@
   gap: 2px;
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(250, 249, 245, 0.05);
-  border: 1px solid var(--strip-edge);
+  background: rgba(42, 36, 28, 0.05);
+  border: 1px solid var(--rule);
 }
 
 .sale-offer-main {
@@ -395,7 +395,7 @@
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
 .sale-offer-value {
@@ -403,14 +403,14 @@
   font-size: 1.5rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .sale-offer-trail {
   text-align: right;
   font-family: var(--mono);
   font-size: 0.6875rem;
-  color: var(--muted);
+  color: var(--ink-soft);
 }
 
 .sale-pad {
@@ -441,7 +441,7 @@
 }
 
 .outcome-stamp[data-outcome='sold'] {
-  color: #9fd39a;
+  color: var(--ink-green);
 }
 
 /* --- landscape and desktop ------------------------------------------------------------ */

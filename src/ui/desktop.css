@@ -111,7 +111,7 @@
     max-height: none;
   }
 
-  /* a wider tool column: "Done — make an offer" on one line */
+  /* a wider tool column: "Make an offer" on one line */
   .inspect-panel {
     width: 330px;
   }
@@ -138,34 +138,34 @@
   }
 
   .btn:hover:not(:disabled) {
-    border-color: rgba(250, 249, 245, 0.32);
-    background-color: #36322d;
+    border-color: rgba(42, 36, 28, 0.32);
+    background-color: var(--paper-shade);
   }
 
   .btn-primary:hover:not(:disabled) {
-    border-color: var(--clay-light);
-    background-color: var(--clay-light);
+    border-color: #b23526;
+    background-color: #b23526;
   }
 
   .btn-ghost:hover:not(:disabled) {
-    background-color: rgba(250, 249, 245, 0.06);
+    background-color: rgba(42, 36, 28, 0.06);
     border-color: transparent;
-    color: var(--ivory);
+    color: var(--ink);
   }
 
   .btn-danger:hover:not(:disabled) {
-    background-color: rgba(217, 119, 87, 0.14);
-    border-color: var(--clay-light);
+    background-color: rgba(158, 43, 31, 0.14);
+    border-color: var(--ink-red);
   }
 
   .scene-choices > .btn-choice:hover:not(:disabled) {
-    border-color: var(--clay-light);
-    background-color: rgba(239, 231, 212, 0.12);
+    border-color: var(--ink-red);
+    background-color: rgba(42, 36, 28, 0.12);
   }
 
   .tool:hover:not(.is-locked) {
-    border-color: rgba(250, 249, 245, 0.32);
-    background-color: #36322d;
+    border-color: rgba(42, 36, 28, 0.32);
+    background-color: var(--paper-shade);
   }
 
   .tool.is-locked {
@@ -173,7 +173,7 @@
   }
 
   .key:hover:not(:disabled):not([aria-hidden='true']) {
-    background-color: #36322d;
+    background-color: var(--paper-shade);
   }
 
   .key {
@@ -183,7 +183,7 @@
   /* inspect markers: the ring grows and brightens under the mouse, the label comes forward */
   .hotspot:hover .hotspot-ring {
     transform: scale(1.18);
-    border-color: var(--clay-light);
+    border-color: var(--on-scene-warn);
     background: rgba(20, 19, 18, 0.78);
     animation: none;
   }
@@ -194,17 +194,17 @@
 
   .hotspot:hover .hotspot-label {
     background: rgba(20, 19, 18, 0.95);
-    color: var(--clay-light);
+    color: var(--on-scene-warn);
   }
 
   .slot-main:hover:not(:disabled),
   .picker-item:hover,
   .finding-card:hover {
-    border-color: rgba(250, 249, 245, 0.32);
+    border-color: rgba(42, 36, 28, 0.32);
   }
 
   .passport-pill:not([aria-disabled='true']):hover {
-    border-color: var(--clay-light);
+    border-color: var(--ink-red);
   }
 
   .findings-stack:hover {
@@ -243,8 +243,8 @@
   .btn[data-key-hint]::after {
     top: -0.45rem;
     right: 8px;
-    color: #faf9f5;
-    background: #1f1e1b;
+    color: var(--paper);
+    background: var(--ink);
     opacity: 1;
   }
 
@@ -257,6 +257,13 @@
     top: auto;
     right: 10px;
     bottom: 6px;
+  }
+
+  /* an empty slot is one line: the hint sits left of its plus */
+  .is-empty .slot-main[data-key-hint]::after {
+    top: calc(50% - 8px);
+    right: 48px;
+    bottom: auto;
   }
 
   .tool.is-locked[data-key-hint]::after {

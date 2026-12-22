@@ -238,6 +238,41 @@ describe('haggleRound', () => {
     expect(fakeCaught).toBeLessThan(condition)
   })
 
+  it('proof lowers the price at any offer, even one that insults them', () => {
+    // A lowball used to throw the proof away: they repeated the old price, and a finding only counts once.
+    for (let s = 1; s <= 300; s++) {
+      for (const t of TEMPERAMENTS) {
+        const ctx = ctxOf(walkIn(t, (s % 9) / 10 + 0.05, 0.5), { authenticity: 'fake' })
+        const { state } = opening(ctx, s)
+        for (const offer of [10, 500, 1_500, 2_400, 4_000]) {
+          const { response } = haggleRound(state, { offer, approach: 'evidence', evidenceId: negAuth.id }, ctx, new Rng(s))
+          if (response.kind === 'counter') expect(response.price).toBeLessThan(state.ask * 0.75)
+        }
+      }
+    }
+  })
+
+  it('a lowball with proof never beats a serious offer with the same proof, and without proof moves nothing', () => {
+    for (let s = 1; s <= 300; s++) {
+      for (const t of TEMPERAMENTS) {
+        for (const finding of [negAuth, negCondition]) {
+          const ctx = ctxOf(walkIn(t, (s % 9) / 10 + 0.05, 0.5), { authenticity: finding === negAuth ? 'fake' : 'genuine' })
+          const { state } = opening(ctx, s)
+          const cite = (offer: number) => haggleRound(state, { offer, approach: 'evidence', evidenceId: finding.id }, ctx, new Rng(s))
+          const lowball = cite(10)
+          const serious = cite(2_600)
+          if (lowball.response.kind === 'counter' && serious.response.kind === 'counter') {
+            expect(lowball.response.price).toBeGreaterThanOrEqual(serious.response.price)
+            expect(lowball.state.floor).toBe(serious.state.floor)
+            expect(lowball.state.irritation).toBeGreaterThan(serious.state.irritation)
+          }
+          const bare = haggleRound(state, { offer: 10, approach: 'straight' }, ctx, new Rng(s))
+          expect(bare.state.ask).toBe(state.ask)
+        }
+      }
+    }
+  })
+
   it('evidence hits knowledgeable sellers harder', () => {
     const floorAfter = (knowledge: number) => {
       let total = 0

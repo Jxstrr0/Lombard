@@ -24,7 +24,9 @@
  * 2. The offer is judged against the moved ask/floor:
  *    - offer ≥ ask → accepted at the offer, immediately;
  *    - offer under insultRatio × claimedValue (and under the floor) → insult:
- *      irritation jumps; a proud seller may walk on the spot;
+ *      irritation jumps; a proud seller may walk on the spot. If they stay,
+ *      the ask takes no step toward the offer, but keeps what evidence took
+ *      off it (each finding only counts once, so it must not be lost);
  *    - offer ≥ floor → accepted with a chance that grows with the round,
  *      with how close the offer is to the ask, with desperation, and with a
  *      well-fitted approach; certain on the final answer;
@@ -257,6 +259,14 @@ export function haggleRound(
     return `accept.${t}`
   }
 
+  /** The tidy price they name: never below the floor, always above the offer, never above the last ask. */
+  const settle = (raw: number): number => {
+    let price = tidyPrice(raw)
+    if (price < floor) price = tidyUp(floor)
+    if (price <= offer) price = tidyUp(offer + 1)
+    return Math.min(price, lastAsk)
+  }
+
   // 2. Judge the offer.
   if (walkOut) return finish('walk', lastAsk, 'insulted', 'walk.threatCalled', lastAsk)
 
@@ -267,7 +277,9 @@ export function haggleRound(
     irritation += H.insultIrritation[t]
     const storms = irritation >= 1 || isFinal || (t === 'proud' && rng.chance(H.proudInsultWalkChance))
     if (storms) return finish('walk', lastAsk, 'insulted', 'walk.insulted', lastAsk)
-    return finish('counter', lastAsk, 'insulted', 'counter.insulted', lastAsk)
+    // No step toward a lowball, but what your evidence took off the price still counts.
+    const price = settle(ask)
+    return finish('counter', price, 'insulted', 'counter.insulted', price)
   }
 
   // Wear from another round of back-and-forth.
@@ -286,11 +298,7 @@ export function haggleRound(
   }
 
   // 3. Counter: move toward the offer, never below the floor, never above the last ask, always above the offer.
-  const raw = ask - (ask - offer) * Math.min(1, concession)
-  let newAsk = tidyPrice(raw)
-  if (newAsk < floor) newAsk = tidyUp(floor)
-  if (newAsk <= offer) newAsk = tidyUp(offer + 1)
-  newAsk = Math.min(newAsk, lastAsk)
+  const newAsk = settle(ask - (ask - offer) * Math.min(1, concession))
 
   const mood: Mood =
     effect === 'evidenceBackfire' || effect === 'threatInsulted' || irritation >= 0.5 ? 'annoyed' : 'neutral'

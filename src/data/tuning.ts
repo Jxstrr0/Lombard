@@ -1502,8 +1502,8 @@ export const tuning = {
 
   /** The daily challenge, Five at the counter (src/game/daily.ts). Changing any of these changes the days to come. */
   daily: {
-    /** Day #1. */
-    firstDay: '2026-12-25',
+    /** Day #1: the evening it went out in Saskatchewan. */
+    firstDay: '2026-12-24',
     sellers: 5,
     cash: 60_000,
     /** Quiet between sellers, in-game seconds [min, max]: short, there's nothing to do in between. */

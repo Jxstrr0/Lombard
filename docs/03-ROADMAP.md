@@ -119,3 +119,4 @@ More categories, a second shop district, Steam build via Electron/Tauri, achieve
 - How it plays (1.13.0.0, Dec 22): a guided first deal (`src/ui/guide.ts`), a free price hint with Low, Middle and High until the first buy, a line under every stamp saying what the deal leaves you, a shake, sound and buzz sized to the moment, markers on the far side of an item that turn it when tapped, sounds kept on the phone (`lombard-sounds`) and a shorter wait between customers on day 1. See 05.
 - Sideways fix (1.13.0.1, Dec 22): the Back button on the offer screen shows its whole word when the phone is held sideways.
 - Proof counts at any offer (1.13.1.0, Dec 22): a flaw or fake you point out lowers the price even when your offer insults the seller.
+- Five at the counter (1.14.0.0, Dec 25): the daily challenge, on the start screen. `src/game/daily.ts`, `src/persist/daily.ts`, `src/ui/screens/daily.ts`. See 05.

@@ -1500,6 +1500,27 @@ export const tuning = {
     vultureAt: 2,
   },
 
+  /** The daily challenge, Five at the counter (src/game/daily.ts). Changing any of these changes the days to come. */
+  daily: {
+    /** Day #1. */
+    firstDay: '2026-12-25',
+    sellers: 5,
+    cash: 60_000,
+    /** Quiet between sellers, in-game seconds [min, max]: short, there's nothing to do in between. */
+    lullSeconds: [1, 2] as [number, number],
+    /**
+     * Days are drawn again until one has a fake and the house makes between these two (one lucky find can
+     * be worth more than the rest of the day together), at most `maxDraws` times.
+     */
+    minHouse: 3_000,
+    maxHouse: 20_000,
+    maxDraws: 40,
+    /** The house: a careful buyer whose profit is the score to beat (the sim's careful policy, plus the price guide). */
+    house: { tools: ['scale', 'loupe', 'magnet', 'loupe', 'reference'], trust: 0.9, openAt: 0.4, step: 0.05, maxAt: 0.6, acceptAskAt: 0.55 },
+    /** Days kept in this phone's log. */
+    keepDays: 120,
+  },
+
   save: {
     /** Day summaries kept in full; older days are folded into career stats. */
     historyDays: 60,

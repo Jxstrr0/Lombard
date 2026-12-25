@@ -1,0 +1,175 @@
+/*
+ * Five at the counter: the start screen's button, and the card before and after the day.
+ * The shop's paperwork, like every other sheet (docs/05): paper, ruled lines, stamp red.
+ */
+.title-daily {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 56px;
+  padding: 8px 16px;
+  text-align: left;
+}
+
+.title-daily-label {
+  font-family: var(--slab);
+  font-weight: 800;
+  font-size: 1.0625rem;
+}
+
+.title-daily-sub {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.daily-screen {
+  /* From the top, so a card taller than a sideways phone scrolls; its auto margins centre a shorter one. */
+  justify-content: flex-start;
+  pointer-events: auto;
+  overflow-y: auto;
+  background: rgba(20, 19, 19, 0.6);
+  padding: calc(14px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+}
+
+.daily-card {
+  max-width: 460px;
+  width: 100%;
+  margin: auto;
+  padding: 20px 18px 16px;
+  border-radius: 3px;
+  background: var(--stock);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.daily-kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.daily-name {
+  margin: 2px 0 12px;
+  font-family: var(--slab);
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink-red);
+}
+
+.daily-rules {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  line-height: 1.45;
+}
+
+.daily-rules li + li {
+  margin-top: 8px;
+}
+
+.daily-first,
+.daily-house {
+  margin: 0 0 12px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.daily-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 4px;
+}
+
+.daily-score {
+  font-family: var(--mono);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.daily-grade {
+  padding: 2px 8px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.daily-total.is-house .daily-grade {
+  color: var(--ink-green);
+}
+
+.daily-total.is-loss .daily-grade {
+  color: var(--ink-red);
+}
+
+.daily-rows {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.daily-row {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.daily-row-head,
+.daily-row-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.daily-item {
+  font-weight: 700;
+}
+
+.daily-fake {
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink-red);
+}
+
+.daily-row-line {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.daily-diff {
+  flex: none;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.daily-row.is-good .daily-diff {
+  color: var(--ink-green);
+}
+
+.daily-row.is-bad .daily-diff {
+  color: var(--ink-red);
+}
+
+.daily-note {
+  margin: 0 0 10px;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.daily-note:empty {
+  display: none;
+}
+
+.daily-actions {
+  flex-wrap: wrap;
+}

@@ -298,6 +298,8 @@ export interface GameState {
   reputation: { general: number; byGroup: Record<Group, number> }
   stats: CareerStats
   settings: Settings
+  /** Set only while the daily challenge is on the counter (daily.ts): a throwaway state, never saved as a career. */
+  daily?: { key: string }
   /** Line shown in the dialogue strip when nobody is at the counter. */
   narration: string
 }

@@ -181,7 +181,7 @@ export class CounterScreen {
     }
 
     this.secondary.hidden = !c || c.phase !== 'present'
-    if (this.shopButton) this.shopButton.hidden = !!c || walking
+    if (this.shopButton) this.shopButton.hidden = !!c || walking || !!state.daily
     const scene = c?.phase === 'scene' ? c.scene : undefined
     const choosing = !!scene && !scene.chosen && scene.step >= scene.lines.length - 1 && scene.choices.length > 0
     this.renderChoices(choosing ? scene!.choices : [])

@@ -29,7 +29,9 @@ import type { CareerEndKind, GameState } from '../../game/state'
 import { backupAgeText, backupReminderDue, lastBackupAt, readBackupFile } from '../../persist/safety'
 import { createButton, el, setText } from '../components/button'
 import { icons } from '../icons'
-import { lastPlayedText, rub } from '../format'
+import { lastPlayedText, rub, signedRub } from '../format'
+import { dailyNumber } from '../../game/daily'
+import { dailyStreak, loadDaily, todayKey } from '../../persist/daily'
 import { SIGN_IN_URL, isSupporter, onSupporter } from '../../persist/supporter'
 
 export const HUB_URL = 'https://longlight.games/games.html'
@@ -88,6 +90,8 @@ export interface TitleDeps {
   deleteSlot(slot: SlotNo): void
   loadCode(state: GameState, slot: SlotNo): void
   openSettings(): void
+  /** Five at the counter: opens today's five, or carries on with them. */
+  playDaily(): void
   /**
    * How many places the careers are kept, the same count as Settings' Saves card: this phone,
    * a backup code in the last 30 days, a working cloud copy. Drives the dot on Saves.
@@ -107,6 +111,8 @@ function shopLabel(c: NonNullable<SlotView['career']>): string {
 }
 
 export class TitleScreen {
+  private readonly dailyBtn: HTMLButtonElement
+  private readonly dailySub: HTMLElement
   readonly root: HTMLElement
   private slots: SlotView[] = []
   private readonly continueBtn: HTMLButtonElement
@@ -168,6 +174,14 @@ export class TitleScreen {
     this.reminder.dataset.id = 'title-reminder'
     this.reminder.hidden = true
 
+    // --- the daily, Lombard's own extra (screens/daily.ts)
+    this.dailyBtn = el('button', 'btn title-daily')
+    this.dailyBtn.type = 'button'
+    this.dailyBtn.dataset.id = 'title-daily'
+    this.dailySub = el('span', 'title-daily-sub')
+    this.dailyBtn.append(el('span', 'title-daily-label', t('daily.name')), this.dailySub)
+    this.dailyBtn.addEventListener('click', () => this.deps.playDaily())
+
     // --- careers
     const careers = el('div', 'title-careers')
     careers.append(el('h2', 'title-h', t('title.careers')))
@@ -198,7 +212,7 @@ export class TitleScreen {
     hub.append(t('title.made'), mapleLeaf(), t('title.version', { version: __GAME_VERSION__ }))
     foot.append(supporterBadge(), hub)
 
-    inner.append(brand, cont, this.reminder, careers, shared, foot)
+    inner.append(brand, cont, this.dailyBtn, this.reminder, careers, shared, foot)
     scroll.append(inner)
     root.append(scroll)
 
@@ -314,6 +328,22 @@ export class TitleScreen {
     this.helpRoot.hidden = true
   }
 
+  /** Today's line under Five at the counter. Called again when the tab comes back, since the day may have turned. */
+  refreshDaily(): void {
+    const key = todayKey()
+    const n = dailyNumber(key)
+    this.dailyBtn.disabled = n === 0
+    if (n === 0) return setText(this.dailySub, t('daily.titleClock'))
+    const log = loadDaily()
+    const day = log.days[key]
+    setText(
+      this.dailySub,
+      day
+        ? t('daily.titleDone', { n, score: signedRub(day.score), streak: dailyStreak(log, key) })
+        : t(log.run?.key === key ? 'daily.titleOpen' : 'daily.titleNew', { n }),
+    )
+  }
+
   /** The dot on Saves: hidden with no career; otherwise the Settings Saves card's count. */
   refreshSaves(): void {
     const any = this.slots.some((v) => v.career)
@@ -340,6 +370,7 @@ export class TitleScreen {
     else if (free) setText(this.continueSub, t('title.startSub', { slot: free.slot }))
 
     this.refreshSaves()
+    this.refreshDaily()
 
     const last = lastBackupAt()
     const due = backupReminderDue(slots.some((s) => s.career?.progress), last, now)

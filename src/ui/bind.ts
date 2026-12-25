@@ -115,7 +115,7 @@ export interface UiDeps {
   restoreCloud: SettingsDeps['restoreCloud']
   /** Five at the counter (main holds the day in play). */
   daily: DailyDeps
-  /** `?lull=0`: a Next customer button instead of the lull between visitors. */
+  /** `?lull=0`: the next visitor only comes when the Next customer button is pressed. */
   manualNext: boolean
 }
 

@@ -347,7 +347,7 @@ async function boot(): Promise<void> {
   const stage = new ItemStage(shop.scene, shop.matPoint, itemLoader?.load)
 
   // --- UI --------------------------------------------------------------------
-  // ?lull=0: no waiting between customers; a Next customer button calls each one (review, screenshots).
+  // ?lull=0: nobody walks in by themselves; only the Next customer button calls them (review, screenshots).
   const manualNext = params.get('lull') === '0'
   const ui = new Ui(app, {
     store,

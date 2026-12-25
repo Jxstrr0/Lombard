@@ -15,6 +15,34 @@
 import type { Entry } from './index'
 
 export const en = {
+  // --- the daily, Five at the counter (ui/screens/daily.ts)
+  'daily.name': 'Five at the counter',
+  'daily.kicker': 'Daily #{n}',
+  'daily.rule1': '{count} people, the same ones for everyone today. You have {cash}.',
+  'daily.rule2': 'Look each thing over, then buy it or pass. Some are not what they claim to be.',
+  'daily.rule3': 'You score what your buys are really worth, less what you paid. The house made {house}.',
+  'daily.firstCounts': 'Your first try is the one that counts. You can leave and come back to it today.',
+  'daily.practice': 'This is practice. Your first try today: {score}.',
+  'daily.begin': 'Open the door',
+  'daily.grade.house': 'Beat the house',
+  'daily.grade.profit': 'In profit',
+  'daily.grade.loss': 'No profit',
+  'daily.house': 'The house made {house} today.',
+  'daily.fake': 'Not genuine',
+  'daily.passed': 'Worth {worth}. You passed.',
+  'daily.bought': 'Worth {worth}. You paid {paid}.',
+  'daily.streak': { one: 'Streak: {count} day', other: 'Streak: {count} days' },
+  'daily.shareButton': 'Share',
+  'daily.again': 'Play again',
+  'daily.copied': 'Copied. Paste it anywhere.',
+  'daily.share': 'Lombard · Five at the counter #{n}\n{score} (the house made {house})\n{week} streak {streak}\nhttps://lombard.longlight.games/',
+  'daily.titleNew': 'Daily #{n}: same five for everyone',
+  'daily.titleOpen': 'Daily #{n}: carry on where you left off',
+  'daily.titleDone': 'Daily #{n}: {score}, streak {streak}',
+  'daily.titleClock': 'Check the date on your phone',
+  'daily.hud': 'Daily',
+  'daily.menuText': 'Leave today’s five for now. A first try waits here until midnight.',
+
   // --- shared
   'common.studio': 'A Longlight Interactive game',
   'common.pass': 'Pass',

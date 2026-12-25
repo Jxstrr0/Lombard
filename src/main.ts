@@ -59,13 +59,16 @@ import { feelFor } from './game/moments'
 import { Feel } from './ui/feel'
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from './audio/settings'
 import { t } from './data/strings'
-import { AUTOSAVE_ACTIONS } from './game/actions'
+import { AUTOSAVE_ACTIONS, type Action } from './game/actions'
+import { createDaily, DAILY_ACTIONS, dailyDone, dailyNumber, dailyScore, replayDaily } from './game/daily'
 import { createInitialState, type GameState } from './game/state'
 import type { EndingStep } from './ui/screens/ending'
 import { Store } from './game/store'
 import { OrbitGestures } from './input/gestures'
 import { bindKeyboard } from './input/keyboard'
 import { LookGestures } from './input/look'
+import { finishDay, keepRun, loadDaily, todayKey } from './persist/daily'
+import type { DailyRun } from './ui/screens/daily'
 import { syncPassport } from './persist/passport'
 import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElsewhere, putInSlot, readAllSlots, savedElsewhere, saveCareer } from './persist/autosave'
 import { Cloud } from './persist/cloud'
@@ -280,6 +283,8 @@ async function boot(): Promise<void> {
   }
   applyReduceMotion()
   reduceMotionQuery.addEventListener('change', applyReduceMotion)
+  /** Five at the counter while it's being played (never with an active slot, so no career is touched). */
+  let daily: (DailyRun & { actions: Action[] }) | null = null
   /** Swap a career into the store with this device's settings applied. */
   const enter = (s: GameState) => {
     store.replace(s)
@@ -364,6 +369,12 @@ async function boot(): Promise<void> {
       newCareer: (slot) => void newCareerIn(slot),
       deleteSlot: (slot) => void deleteSlot(slot).then(refreshTitle),
       loadCode: (state, slot) => void loadCodeInto(state, slot),
+      playDaily: () => playDaily(),
+    },
+    daily: {
+      run: () => daily,
+      again: () => startDaily(todayKey()),
+      leave: () => void mainMenu(),
     },
     setReduceMotion: (on) => {
       try {
@@ -415,13 +426,14 @@ async function boot(): Promise<void> {
   }
   const start = (state: GameState, slot: SlotNo) => {
     cloud.soon()
+    daily = null
     activeSlot = slot
     movedOn = false
     enter(state) // store/replace autosaves it into the slot (and makes it the most recent)
     ui.showGame()
   }
-  /** Play counts: leaving the title for the counter. `how`: continue, new or code; `first`: no career was saved before. */
-  const started = (how: 'continue' | 'new' | 'code') => track('game_started', { how, first: !slots.some((v) => v.career || v.damaged) })
+  /** Play counts: leaving the title for the counter. `how`: continue, new, code or daily; `first`: no career was saved before. */
+  const started = (how: 'continue' | 'new' | 'code' | 'daily') => track('game_started', { how, first: !slots.some((v) => v.career || v.damaged) })
   const play = async (slot: SlotNo) => {
     const s = await loadSlot(slot)
     if (s) {
@@ -441,6 +453,33 @@ async function boot(): Promise<void> {
     void keepStorage()
     started('code')
     start(stored ?? state, slot)
+  }
+  // --- the daily ---------------------------------------------------------------
+  /** Opens a day: the first try (from where it was left), or practice once it has a result. */
+  const startDaily = (key: string) => {
+    const log = loadDaily()
+    const { state, house } = createDaily(key)
+    const kept = log.run?.key === key ? log.run.actions : []
+    const counts = !log.days[key]
+    const at = counts ? replayDaily(state, kept) : state
+    activeSlot = null
+    movedOn = false
+    daily = { key, opening: state, house, counts, actions: at === state ? [] : kept }
+    enter(at)
+    ui.showGame()
+  }
+  const playDaily = () => {
+    const key = todayKey()
+    if (dailyNumber(key) === 0) return ui.title.refreshDaily()
+    started('daily')
+    startDaily(key)
+  }
+  /** Keeps the first try as it goes, and its result when the last seller has gone. Before the UI draws, which reads the log. */
+  const noteDaily = (state: GameState, action: { type: string }) => {
+    if (!daily?.counts || !state.daily || !DAILY_ACTIONS.has(action.type as Action['type'])) return
+    daily.actions.push(action as Action)
+    if (dailyDone(state)) finishDay(daily.key, { score: dailyScore(state), house: daily.house })
+    else keepRun(daily.key, daily.actions)
   }
   // --- two tabs: never write this tab's older copy over a newer save ---------------
   const loadNewer = async (slot: SlotNo) => {
@@ -462,6 +501,7 @@ async function boot(): Promise<void> {
   onSavedElsewhere(savedInAnotherTab)
   // Coming back to this tab: look before the player plays on from an old copy.
   document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && ui.mode === 'title') ui.title.refreshDaily() // midnight may have passed
     if (document.hidden || !activeSlot || movedOn) return
     const careerId = store.get().meta.careerId
     void savedElsewhere(careerId).then((moved) => {
@@ -478,7 +518,14 @@ async function boot(): Promise<void> {
       await flushSaves()
     }
     slots = await listSlots()
-    ui.showTitle(slots)
+    // The daily leaves the last played career's shop behind the title, as it was found.
+    if (daily) {
+      daily = null
+      const recent = safeTitle ? null : mostRecentSlot(slots)
+      const behind = recent && (await loadSlot(recent.slot))
+      ui.showTitle(slots)
+      enter(behind || createInitialState(1, 'title-backdrop'))
+    } else ui.showTitle(slots)
   }
 
   const resize = () => {
@@ -513,6 +560,7 @@ async function boot(): Promise<void> {
   else ui.showTitle(slots)
   const feel = new Feel(app)
   store.subscribe((state, prev, action) => {
+    noteDaily(state, action)
     sync(state, prev)
     const cues = cuesFor(prev, state, action)
     audio.play(cues.filter((c) => !c.atDoor))

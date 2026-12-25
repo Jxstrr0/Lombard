@@ -26,6 +26,7 @@ import type { SoundSettings } from '../audio/settings'
 import { t } from '../data/strings'
 import { tuning } from '../data/tuning'
 import type { Action } from '../game/actions'
+import { dailyDone } from '../game/daily'
 import type { GameState } from '../game/state'
 import type { Store } from '../game/store'
 import { KEY_ORBIT, KEY_ZOOM } from '../input/gestures'
@@ -33,11 +34,13 @@ import { BUTTON_KEY_NAMES, type Command } from '../input/keymap'
 import { applyKeyHints, pressKey } from './keys'
 import './desktop.css'
 import './feel.css'
+import './daily.css'
 import { backupAgeText, backupReminderDue, lastBackupAt } from '../persist/safety'
 import { createButton, el } from './components/button'
 import { Hud } from './components/hud'
 import { Guide } from './guide'
 import { CounterScreen } from './screens/counter'
+import { DailyScreen, type DailyDeps } from './screens/daily'
 import { EndingScreen, type EndingStep } from './screens/ending'
 import { InspectScreen, type HotspotView } from './screens/inspect'
 import { IntroScreen } from './screens/intro'
@@ -69,7 +72,7 @@ function keyName(c: Command): string | null {
   }
 }
 
-export type ScreenId = 'intro' | 'welcome' | 'news' | 'counter' | 'inspect' | 'offer' | 'sale' | 'redeem' | 'ledger' | 'ending'
+export type ScreenId = 'intro' | 'welcome' | 'news' | 'counter' | 'inspect' | 'offer' | 'sale' | 'redeem' | 'ledger' | 'ending' | 'daily'
 
 /**
  * `arrived` false: the current customer is still walking in from the door
@@ -78,6 +81,7 @@ export type ScreenId = 'intro' | 'welcome' | 'news' | 'counter' | 'inspect' | 'o
 export function screenFor(state: GameState, arrived = true): ScreenId {
   if (state.career.end) return 'ending'
   if (state.meta.intro) return 'intro'
+  if (state.daily && (!state.day.newsRead || dailyDone(state))) return 'daily'
   if (state.day.phase === 'closed') return state.history.length > 0 ? 'ledger' : 'welcome'
   if (!state.day.newsRead) return 'news'
   const c = state.current
@@ -109,6 +113,8 @@ export interface UiDeps {
   /** Cloud backup of the slots, and its restore (main does the storage work). */
   cloud: SettingsDeps['cloud']
   restoreCloud: SettingsDeps['restoreCloud']
+  /** Five at the counter (main holds the day in play). */
+  daily: DailyDeps
   /** `?lull=0`: a Next customer button instead of the lull between visitors. */
   manualNext: boolean
 }
@@ -136,6 +142,7 @@ export class Ui {
   private readonly sale: SaleScreen
   private readonly redeem: RedeemScreen
   private readonly ending: EndingScreen
+  private readonly daily: DailyScreen
   private readonly settings: SettingsSheet
   private readonly office: OfficeSheet
   private readonly shop: ShopSheet
@@ -168,7 +175,8 @@ export class Ui {
   ) {
     const dispatch = (a: Action) => deps.store.dispatch(a)
     // When Settings closes, the backup reminder gets its chance (it waits while Settings is open).
-    const openSettings = () => this.settings.open(() => this.current && this.updateReminder(deps.store.get(), this.current))
+    const openSettings = () =>
+      this.settings.open(() => this.current && this.updateReminder(deps.store.get(), this.current), deps.store.get().daily ? 'daily' : 'game')
     const gear = (suffix: string) => (onPress: () => void) =>
       createButton({ id: `settings-${suffix}`, label: '', icon: 'gear', ariaLabel: t('common.settings'), className: 'btn-icon', onPress })
 
@@ -187,6 +195,7 @@ export class Ui {
     this.sale = new SaleScreen(dispatch)
     this.redeem = new RedeemScreen(dispatch)
     this.ending = new EndingScreen(() => deps.mainMenu())
+    this.daily = new DailyScreen(dispatch, deps.daily)
     this.settings = new SettingsSheet({
       getState: () => deps.store.get(),
       dispatch,
@@ -214,6 +223,7 @@ export class Ui {
       sale: this.sale,
       redeem: this.redeem,
       ending: this.ending,
+      daily: this.daily,
     }
     for (const s of Object.values(this.screens)) {
       s.root.hidden = true
@@ -369,7 +379,7 @@ export class Ui {
       this.current = id
       document.body.dataset.screen = id
     }
-    this.hud.root.hidden = id === 'welcome' || id === 'ledger' || id === 'intro' || id === 'news' || id === 'ending'
+    this.hud.root.hidden = id === 'welcome' || id === 'ledger' || id === 'intro' || id === 'news' || id === 'ending' || id === 'daily'
     this.hud.render(state)
     switch (id) {
       case 'counter':
@@ -399,6 +409,9 @@ export class Ui {
       case 'redeem':
         this.redeem.render(state)
         break
+      case 'daily':
+        this.daily.render(state)
+        break
       case 'ending':
         this.ending.render(state)
         if (changed) {
@@ -416,7 +429,8 @@ export class Ui {
       if (id === 'ledger') this.office.render(state)
       else this.office.close()
     }
-    this.guide.render(state, this.arrived)
+    // The daily's card says what to do; the first-deal guide is the career's.
+    if (!state.daily) this.guide.render(state, this.arrived)
     this.updateReminder(state, id)
     applyKeyHints(this.mount)
     if (changed) this.onScreenChange?.(id)

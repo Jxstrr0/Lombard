@@ -115,6 +115,7 @@ export class SettingsSheet {
   private loadConfirmText: HTMLElement
   private pending: GameState | null = null
   private careerSections: HTMLElement[]
+  private menuSec: HTMLElement
   private menuText: HTMLElement
   private loadText: HTMLElement
   private motion: HTMLButtonElement
@@ -242,6 +243,7 @@ export class SettingsSheet {
       },
     })
     menuSec.append(this.menuText, menuBtn)
+    this.menuSec = menuSec
 
     // --- the Longlight Passport (a studio piece: persist/passport.ts)
     const passSec = this.section(t('settings.passport'), t('settings.passportText'))
@@ -260,7 +262,7 @@ export class SettingsSheet {
     passBtn.style.borderColor = '#D97757'
     passSec.append(passBtn, passNote)
     passSec.hidden = !canOpenPassport()
-    this.careerSections = [phoneSec, copySec, menuSec, ...(canOpenPassport() ? [passSec] : [])]
+    this.careerSections = [phoneSec, copySec, ...(canOpenPassport() ? [passSec] : [])]
 
     // --- saves: cloud backup (also on the title screen: a new phone restores from here)
     const cloudSec = el('div', 'settings-section')
@@ -513,9 +515,11 @@ export class SettingsSheet {
     return !this.root.hidden
   }
 
-  open(onClose?: () => void, mode: 'game' | 'title' = 'game'): void {
+  open(onClose?: () => void, mode: 'game' | 'title' | 'daily' = 'game'): void {
     this.onClose = onClose ?? null
-    for (const sec of this.careerSections) sec.hidden = mode === 'title'
+    for (const sec of this.careerSections) sec.hidden = mode !== 'game'
+    // The daily has no career to back up, but it does have a way out.
+    this.menuSec.hidden = mode === 'title'
     const slot = this.deps.slotLabel()
     setText(
       this.loadText,
@@ -529,7 +533,7 @@ export class SettingsSheet {
     this.renderCloud()
     setText(
       this.menuText,
-      slot ? t('settings.menuTextSlot', { slot }) : t('settings.menuTextTest'),
+      mode === 'daily' ? t('daily.menuText') : slot ? t('settings.menuTextSlot', { slot }) : t('settings.menuTextTest'),
     )
     this.copyStatus.textContent = ''
     this.manual.hidden = true

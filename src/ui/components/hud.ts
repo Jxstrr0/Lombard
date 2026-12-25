@@ -73,7 +73,8 @@ export class Hud {
 
   /** One row per waiting customer: place in line, a bar, and about how long they'll still wait. */
   private renderList(state: GameState, full: number): void {
-    if (state.queue.length === 0) this.list.hidden = true
+    // Nobody gives up waiting in the daily, so there is nothing to list.
+    if (state.queue.length === 0 || state.daily) this.list.hidden = true
     if (this.list.hidden) return
     const rows = state.queue.map((v, i) => {
       const frac = Math.max(0, Math.min(1, v.patience / full))
@@ -87,7 +88,7 @@ export class Hud {
   }
 
   render(state: GameState): void {
-    setText(this.day, t('common.dayN', { day: state.calendar.day }))
+    setText(this.day, state.daily ? t('daily.hud') : t('common.dayN', { day: state.calendar.day }))
     setText(this.clock, shopClock(state.day.clock))
     setText(this.cash, rub(state.cash))
     const open = state.day.phase === 'open'
@@ -101,7 +102,7 @@ export class Hud {
     const full = tuning.day.queuePatience[1] * tuning.day.queuePatienceScale
     const frac = n > 0 ? Math.max(0, Math.min(1, minPatience / full)) : 0
     const low = n > 0 && frac < LOW_PATIENCE
-    this.gauge.hidden = n === 0
+    this.gauge.hidden = n === 0 || !!state.daily
     this.gaugeFill.style.width = `${Math.round(frac * 100)}%`
     this.gauge.classList.toggle('is-low', low)
     this.lowIcon.hidden = !low

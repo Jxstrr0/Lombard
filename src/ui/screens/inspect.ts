@@ -236,6 +236,8 @@ export class InspectScreen {
 
   /** "Passport? 2 min" until asked, then what the book says: noted, or none shown. */
   private renderPassport(state: GameState): void {
+    // Papers only matter to a career: the daily scores the thing, not where it came from.
+    this.passport.hidden = !!state.daily
     const avail = this.def ? toolAvailability(state, 'passport', this.def) : { tool: 'passport' as const, usable: false, note: '' }
     const asked = state.inspect?.findings.find((f) => f.tool === 'passport')
     const secs = tuning.inspect.toolSeconds.passport

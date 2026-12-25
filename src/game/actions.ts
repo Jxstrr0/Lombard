@@ -45,7 +45,7 @@ import { fenceAsk, fenceHaggle, isFence, planFence } from './crime/fence'
 import { FENCE_LINES } from '../data/fence'
 import { VOLKOVA, volkovaLines } from '../data/police'
 import { patienceRepFactor, repAfterDeal, repAfterInsult, repAfterRedeem, repAfterSale, repAfterWalkout, syncSpecialistsRep } from './reputation'
-import { Rng } from './rng'
+import { hashString, Rng } from './rng'
 import type { ToolId } from './schema/item'
 import { planBuyers, saleRound, startSale } from './sell/buyer'
 import { placeItem, setPrice } from './shop/display'
@@ -216,7 +216,7 @@ export function reducer(state: GameState, action: Action): GameState {
       if (!c || c.phase !== 'resolved') return state
       const served = state.day.served + 1
       const rng = lullRng(state, c.visitId)
-      const lull = state.calendar.day === 1 ? tuning.day.firstDayLullSeconds : tuning.day.lullSeconds
+      const lull = state.daily ? tuning.daily.lullSeconds : state.calendar.day === 1 ? tuning.day.firstDayLullSeconds : tuning.day.lullSeconds
       return {
         ...state,
         current: null,
@@ -490,6 +490,8 @@ function nextCustomer(state: GameState): GameState {
       : { ...common, kind: visit.kind, item: visit.item, line: scene?.lines[0] ?? visit.line ?? visit.item.story }
   const base: GameState = {
     ...(police?.state ?? state),
+    // The daily: every visit starts on its own seed, whatever happened before it.
+    ...(state.daily ? { meta: { ...state.meta, rng: hashString(`lombard:daily:${state.daily.key}:${visit.visitId}`) } } : {}),
     queue: rest,
     current,
     inspect: visit.kind === 'seller' ? { findings: [], toolUses: {}, estimate: null } : null,

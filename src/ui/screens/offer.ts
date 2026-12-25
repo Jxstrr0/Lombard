@@ -217,12 +217,13 @@ export class OfferScreen {
     const noRef = !s.inspect.findings.some((f) => f.tool === 'reference')
     // After the book has been read, keep its range on screen while you type (playtest: people forgot it).
     const range = estimateRange(s)
-    if (estimating && range && noRef) setText(this.tagNote, t('offer.estimateNoteFree', { lo: rub(range.lo), hi: rub(range.hi) }))
-    else if (estimating && range) setText(this.tagNote, t('offer.estimateNoteRange', { lo: rub(range.lo), hi: rub(range.hi) }))
-    else if (estimating && s.current.item && !referenceRange(getItemDef(s.current.item.defId), refTier(s))) {
+    if (estimating && s.current.item && !referenceRange(getItemDef(s.current.item.defId), refTier(s))) {
       // Phones and electronics: the first book has no price at all, so don't send them to it.
-      setText(this.tagNote, t('offer.estimateNoteOld', { cost: rub(getUpgrade('reference_2')?.cost ?? 0) }))
-    } else if (estimating) setText(this.tagNote, t(noRef ? 'offer.estimateNoteRef' : 'offer.estimateNote'))
+      const cost = rub(getUpgrade('reference_2')?.cost ?? 0)
+      setText(this.tagNote, range ? t('offer.estimateNoteDay1', { lo: rub(range.lo), hi: rub(range.hi), cost }) : t('offer.estimateNoteOld', { cost }))
+    } else if (estimating && range && noRef) setText(this.tagNote, t('offer.estimateNoteFree', { lo: rub(range.lo), hi: rub(range.hi) }))
+    else if (estimating && range) setText(this.tagNote, t('offer.estimateNoteRange', { lo: rub(range.lo), hi: rub(range.hi) }))
+    else if (estimating) setText(this.tagNote, t(noRef ? 'offer.estimateNoteRef' : 'offer.estimateNote'))
     else if (over) setText(this.tagNote, t('offer.overCash', { cash: rub(s.cash) }))
     else setText(this.tagNote, t('offer.cash', { cash: rub(s.cash) }))
 

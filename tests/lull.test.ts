@@ -67,6 +67,19 @@ describe('the lull between customers', () => {
     expect(direct.meta.rng).toEqual(run(s, { type: 'counter/next' }, { type: 'counter/pass' }, { type: 'counter/next' }).meta.rng)
   })
 
+  it('calling the next person in early brings the same one as waiting, and leaves the clock alone', () => {
+    let s = openDay(7)
+    s = { ...s, calendar: { ...s.calendar, day: 2 } }
+    s = run(tickUntilCustomer(s).s, { type: 'counter/pass' }, { type: 'counter/dismiss' })
+    const called = reducer(s, { type: 'counter/next' })
+    const waited = tickUntilCustomer(s).s
+    expect(called.current).not.toBeNull()
+    expect(called.current).toEqual(waited.current)
+    expect(called.queue).toEqual(waited.queue)
+    expect(called.meta.rng).toEqual(waited.meta.rng)
+    expect(called.day.clock).toBe(s.day.clock)
+  })
+
   it('older saves without nextArrival bring the next person on the next tick', () => {
     const s = openDay(13)
     const { nextArrival: _, ...day } = s.day

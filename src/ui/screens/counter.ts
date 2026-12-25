@@ -70,7 +70,7 @@ export class CounterScreen {
     gear: (onPress: () => void) => HTMLButtonElement,
     /** Opens the shop sheet; shown only while nobody is at the counter. */
     private readonly shopButton?: HTMLButtonElement,
-    /** `?lull=0` (review and screenshots): call each customer with a button instead of waiting out the lull. */
+    /** `?lull=0` (review and screenshots): the lull never ends by itself, so the daily needs the button too. */
     private readonly manualNext = false,
   ) {
     this.dispatch = dispatch
@@ -185,12 +185,13 @@ export class CounterScreen {
     const scene = c?.phase === 'scene' ? c.scene : undefined
     const choosing = !!scene && !scene.chosen && scene.step >= scene.lines.length - 1 && scene.choices.length > 0
     this.renderChoices(choosing ? scene!.choices : [])
-    // Between visitors the next person walks in by themselves (the lull); there is nothing to press.
-    this.primary.hidden = walking || choosing || (!c && state.queue.length > 0 && !this.manualNext)
+    // Between visitors the next person walks in by themselves (the lull); the button calls them in now.
+    // The daily's lull is a second or two, so there it would only flash.
+    this.primary.hidden = walking || choosing || (!c && state.queue.length > 0 && !!state.daily && !this.manualNext)
     if (scene) {
       this.setPrimary('scene/next', 'scene-next', t('counter.goOn'), undefined)
     } else if (!c) {
-      if (state.queue.length > 0) this.setPrimary('counter/next', 'next-customer', t('counter.next'), 'person')
+      if (state.queue.length > 0) this.setPrimary('counter/next', 'next-customer', t('counter.next'), undefined)
       else this.setPrimary('day/close', 'close-up', t('counter.closeUp'), 'door')
     } else if (c.phase === 'present') {
       this.setPrimary('counter/inspect', 'inspect', t('counter.inspect'), 'loupe')

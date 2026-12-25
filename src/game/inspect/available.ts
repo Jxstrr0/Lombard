@@ -106,12 +106,14 @@ export function toolExtras(state: GameState, def: ItemDef): ToolExtras {
 /**
  * The price range to show beside the player's estimate: what their reference book said, once they
  * have opened it. The very first price would be a blind guess, so until the first buy on day 1 it is
- * free, and from the newest book when the shop's old one predates the item (phones, electronics).
+ * free. Goods the shop's old book leaves out (phones, electronics) get a free range from the newest
+ * book all of day 1 (Kelbo, Dec 25, 2026); from day 2 that takes the 2013 guide.
  */
 export function estimateRange(s: GameState): { lo: number; hi: number } | null {
   if (!s.current?.item || !s.inspect) return null
   const def = getItemDef(s.current.item.defId)
-  if (s.inspect.findings.some((f) => f.tool === 'reference')) return referenceRange(def, refTier(s))
-  if (s.calendar.day !== 1 || s.stats.itemsBought > 0) return null
-  return referenceRange(def, refTier(s)) ?? referenceRange(def, REFERENCE_BOOKS.length)
+  const own = referenceRange(def, refTier(s))
+  if (!own) return s.calendar.day === 1 ? referenceRange(def, REFERENCE_BOOKS.length) : null
+  const read = s.inspect.findings.some((f) => f.tool === 'reference')
+  return read || (s.calendar.day === 1 && s.stats.itemsBought === 0) ? own : null
 }

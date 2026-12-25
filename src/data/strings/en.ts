@@ -270,6 +270,7 @@ export const en = {
   'offer.estimateNoteRange': 'The book says {lo}–{hi} in good condition. Your estimate stays yours; the customer never sees it.',
   'offer.estimateNoteFree': 'A free hint for your first buy: in good condition it sells for {lo} to {hi}. After this, use the reference book.',
   'offer.estimateNoteRef': 'Your own estimate; the customer never sees it. Not sure? Go back and open the reference book: it gives a price range.',
+  'offer.estimateNoteDay1': 'Too new for your old book. A day 1 hint: {lo} to {hi} in good condition. The 2013 guide ({cost}) is in Office after closing.',
   'offer.estimateNoteOld': 'Too new for your old book. Start low: the price they ask is a clue. The 2013 guide ({cost}) is in Office after closing.',
   'offer.overCash': 'More than your cash ({cash})',
   'offer.cash': 'Cash {cash}',

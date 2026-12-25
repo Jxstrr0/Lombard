@@ -50,9 +50,17 @@ describe('the first-deal tips', () => {
     const s = atOffer()
     const range = estimateRange(s)!
     expect(range.hi).toBeGreaterThan(range.lo)
-    const later = { ...s, stats: { ...s.stats, itemsBought: 1 } }
-    expect(estimateRange(later)).toBeNull()
-    expect(guideStep(later)).toBe('price')
+  })
+
+  it('keeps the free range for goods the old guide leaves out through day 1, and only day 1', () => {
+    const bought = (s: GameState) => ({ ...s, stats: { ...s.stats, itemsBought: 1 } })
+    const phone = bought(atOffer())
+    expect(estimateRange(phone)).not.toBeNull()
+    const day2 = { ...phone, calendar: { ...phone.calendar, day: 2 } }
+    expect(estimateRange(day2)).toBeNull()
+    expect(guideStep(day2)).toBe('price')
+    // Anything the old guide does list still takes a look in the book.
+    expect(estimateRange(bought(atOffer('gold_chain_anchor_585')))).toBeNull()
   })
 })
 

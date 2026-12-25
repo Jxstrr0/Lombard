@@ -25,6 +25,7 @@ export class SaleScreen {
   private line: HTMLElement
   private offerValue: HTMLElement
   private tagValue: HTMLElement
+  private paid: HTMLElement
   private offerTrail: HTMLElement
   private actions: HTMLElement
   private accept: HTMLButtonElement
@@ -61,6 +62,9 @@ export class SaleScreen {
     const yours = el('div', 'sale-offer-col sale-offer-tag')
     this.tagValue = el('span', 'sale-tag-value')
     yours.append(el('span', 'sale-offer-label', t('sale.yourTag')), this.tagValue)
+    this.paid = el('span', 'sale-offer-trail')
+    this.paid.dataset.id = 'sale-paid'
+    yours.append(this.paid)
     const theirs = el('div', 'sale-offer-col')
     this.offerValue = el('span', 'sale-offer-value')
     theirs.append(el('span', 'sale-offer-label', t('sale.theyOffer')), this.offerValue)
@@ -118,6 +122,9 @@ export class SaleScreen {
     setText(this.tag, c.via === 'phone' ? t('sale.onPhone', { who: archetypeLabel(c.customer.archetype) }) : archetypeLabel(c.customer.archetype))
     setText(this.item, itemNameOf(c.item.defId))
     setText(this.tagValue, rub(c.sale.tag))
+    const paid = state.paid[c.item.id] ?? 0
+    this.paid.hidden = paid <= 0
+    setText(this.paid, t('sale.paid', { amount: rub(paid) }))
     setText(this.line, t('common.quote', { text: c.line }))
     setText(this.offerValue, rub(c.sale.offer))
     const trail = c.sale.history.filter((h) => h.response.kind === 'counter').map((h) => t('sale.trailRound', { counter: rub(h.counter), price: rub(h.response.price) }))

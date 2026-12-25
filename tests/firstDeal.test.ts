@@ -71,6 +71,7 @@ describe('the line under the stamp', () => {
     const valued = { ...s, inspect: { ...s.inspect!, estimate: 1000 } }
     expect(aftermath(resolved(valued, { outcome: 'bought', price: 600 }))?.tone).toBe('good')
     expect(aftermath(resolved(valued, { outcome: 'bought', price: 1200 }))?.tone).toBe('bad')
+    expect(aftermath(resolved(valued, { outcome: 'pawned', price: 600 }))?.tone).toBe('plain')
     expect(aftermath(valued)).toBeNull()
   })
 })

@@ -8,6 +8,7 @@
  */
 import { getItemDef } from '../../data/items'
 import { t, type PlainKey } from '../../data/strings'
+import { getUpgrade } from '../../data/upgrades'
 import type { Action } from '../../game/actions'
 import type { GameState } from '../../game/state'
 import type { Approach } from '../../game/types'
@@ -18,7 +19,9 @@ import { archetypeLabel, itemNameOf, percent, rub } from '../format'
 import type { IconName } from '../icons'
 import { dayLabel, monthlyRateLabel } from '../loanFormat'
 import { loanTerms } from '../../game/loans/loans'
+import { refTier } from '../../game/economy/upgrades'
 import { estimateRange } from '../../game/inspect/available'
+import { referenceRange } from '../../game/inspect/tools'
 import '../loans.css'
 
 const CHIPS = [0.25, 0.4, 0.6] as const
@@ -216,7 +219,10 @@ export class OfferScreen {
     const range = estimateRange(s)
     if (estimating && range && noRef) setText(this.tagNote, t('offer.estimateNoteFree', { lo: rub(range.lo), hi: rub(range.hi) }))
     else if (estimating && range) setText(this.tagNote, t('offer.estimateNoteRange', { lo: rub(range.lo), hi: rub(range.hi) }))
-    else if (estimating) setText(this.tagNote, t(noRef ? 'offer.estimateNoteRef' : 'offer.estimateNote'))
+    else if (estimating && s.current.item && !referenceRange(getItemDef(s.current.item.defId), refTier(s))) {
+      // Phones and electronics: the first book has no price at all, so don't send them to it.
+      setText(this.tagNote, t('offer.estimateNoteOld', { cost: rub(getUpgrade('reference_2')?.cost ?? 0) }))
+    } else if (estimating) setText(this.tagNote, t(noRef ? 'offer.estimateNoteRef' : 'offer.estimateNote'))
     else if (over) setText(this.tagNote, t('offer.overCash', { cash: rub(s.cash) }))
     else setText(this.tagNote, t('offer.cash', { cash: rub(s.cash) }))
 

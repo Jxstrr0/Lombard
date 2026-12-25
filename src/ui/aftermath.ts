@@ -21,6 +21,7 @@ export function aftermath(s: GameState): { text: string; tone: AftermathTone } |
         ? { text: t('after.room', { worth: rub(est), room: rub(room) }), tone: 'good' }
         : { text: t('after.noRoom', { worth: rub(est) }), tone: 'bad' }
     }
+    if (c.outcome === 'pawned') return { text: t('after.pawned'), tone: 'plain' }
     if (c.outcome === 'walked' && s.haggle) {
       const last = s.haggle.history[s.haggle.history.length - 1]
       if (last?.approach === 'walk') return { text: t('after.threat'), tone: 'bad' }

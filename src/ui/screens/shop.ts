@@ -2,8 +2,8 @@
  * Shop sheet (GDD § Shop management): the counter case, wall shelves and back
  * shelf as slot grids, plus the safe. Tap an item, then tap an empty slot to
  * move it there; "To safe" takes it off display. "Price tag" opens a number
- * pad for the tag (chips are multiples of what you paid; the true value is
- * never shown). Opens from the ledger (closed) and from the counter when
+ * pad for the tag (chips are multiples of what you paid, or of the dealer's
+ * offer for old stock; the true value is never shown). Opens from the ledger (closed) and from the counter when
  * nobody is there; closes itself if a customer steps up. While it's open in
  * opening hours the door is held (main.ts stops the lull clock), so the next
  * customer waits until it's closed.
@@ -15,6 +15,7 @@ import type { PlainKey } from '../../data/strings'
 import { t } from '../../data/strings'
 import { tuning } from '../../data/tuning'
 import type { Action } from '../../game/actions'
+import { dealerQuote } from '../../game/appraise/value'
 import type { GameState, Slot, SlotArea } from '../../game/state'
 import type { ItemInstance } from '../../game/types'
 import { createButton, el, setButtonLabel, setText } from '../components/button'
@@ -338,13 +339,17 @@ export class ShopSheet {
     const current = s.shop.prices[id]
     setText(this.priceName, itemNameOf(item.defId))
     setText(this.priceValue, this.amount > 0 ? rub(this.amount) : t('common.noAmount'))
-    setText(this.priceNote, current ? t('shop.noteTagNow', { paid: paidText(s, id), amount: rub(current) }) : t('shop.noteNoTag', { paid: paidText(s, id) }))
+    // The dealer's offer, the same one the ledger behind this sheet shows: a floor to price from.
+    const dealer = s.day.phase === 'closed' ? dealerQuote(s.meta.rng, item) : 0
+    const base = paid > 0 ? paid : dealer
+    const note = current ? t('shop.noteTagNow', { paid: paidText(s, id), amount: rub(current) }) : t('shop.noteNoTag', { paid: paidText(s, id) })
+    setText(this.priceNote, dealer > 0 ? t('shop.noteDealer', { note, amount: rub(dealer) }) : note)
     const chips: (SideKey | null)[] = tuning.shop.tagChips.map((m) => ({
       id: `tag-x${String(m).replace('.', '_')}`,
       label: t('fmt.times', { n: m }),
-      sub: paid > 0 ? rub(roundTag(paid * m)) : t('shop.chipPaid'),
-      disabled: paid <= 0,
-      onPress: () => this.pad.set(roundTag(paid * m)),
+      sub: base > 0 ? rub(roundTag(base * m)) : t('shop.chipPaid'),
+      disabled: base <= 0,
+      onPress: () => this.pad.set(roundTag(base * m)),
     }))
     this.pad.setSideKeys([...chips, { id: 'tag-clear', label: t('common.clear'), onPress: () => this.pad.set(0) }])
     this.setBtn.disabled = this.amount <= 0 || this.amount === current

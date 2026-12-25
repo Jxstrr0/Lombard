@@ -6,6 +6,7 @@ import { estimateRange } from '../src/game/inspect/available'
 import { feelFor } from '../src/game/moments'
 import type { GameState } from '../src/game/state'
 import { aftermath } from '../src/ui/aftermath'
+import { typeDigits } from '../src/ui/components/numpad'
 import { guideStep } from '../src/ui/guide'
 import { startedState } from './helpers'
 
@@ -71,6 +72,15 @@ describe('the line under the stamp', () => {
     expect(aftermath(resolved(valued, { outcome: 'bought', price: 600 }))?.tone).toBe('good')
     expect(aftermath(resolved(valued, { outcome: 'bought', price: 1200 }))?.tone).toBe('bad')
     expect(aftermath(valued)).toBeNull()
+  })
+})
+
+describe('the number pad', () => {
+  it('starts a new number after an offer or a chip, and adds to one being typed', () => {
+    expect(typeDigits('4200', '5', true)).toBe('5')
+    expect(typeDigits('5', '000', false)).toBe('5000')
+    expect(typeDigits('4200', '000', true)).toBe('4200')
+    expect(typeDigits('', '0', false)).toBe('')
   })
 })
 

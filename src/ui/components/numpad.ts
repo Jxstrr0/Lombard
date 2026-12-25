@@ -17,9 +17,19 @@ export interface SideKey {
 
 const MAX_DIGITS = 8
 
+/**
+ * The number after a key. `fresh`: the number on show was put there by a chip or an earlier round, so
+ * the first digit starts a new one (typing 5 after offering 4,200 gives 5, not 42,005).
+ */
+export function typeDigits(digits: string, k: string, fresh: boolean): string {
+  if (/^0+$/.test(k) && (digits === '' || fresh)) return digits
+  return ((fresh ? '' : digits) + k).slice(0, MAX_DIGITS)
+}
+
 export class NumPad {
   readonly root: HTMLElement
   private digits = ''
+  private fresh = true
   private side: HTMLButtonElement[] = []
 
   constructor(
@@ -57,7 +67,13 @@ export class NumPad {
   set(value: number): void {
     const v = Math.max(0, Math.round(value))
     this.digits = v > 0 ? String(v).slice(0, MAX_DIGITS) : ''
+    this.fresh = true
     this.onChange(this.value)
+  }
+
+  /** The number stays on show, but the next digit starts a new one. */
+  startOver(): void {
+    this.fresh = true
   }
 
   /** Configure the four side keys (missing entries become blank, inert keys). */
@@ -103,13 +119,16 @@ export class NumPad {
   }
 
   private type(k: string): void {
-    if (this.digits === '' && /^0+$/.test(k)) return
-    this.digits = (this.digits + k).slice(0, MAX_DIGITS)
+    const next = typeDigits(this.digits, k, this.fresh)
+    if (next === this.digits && /^0+$/.test(k)) return
+    this.digits = next
+    this.fresh = false
     this.onChange(this.value)
   }
 
   private backspace(): void {
     this.digits = this.digits.slice(0, -1)
+    this.fresh = false
     this.onChange(this.value)
   }
 }

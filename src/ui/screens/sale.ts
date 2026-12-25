@@ -168,7 +168,10 @@ export class SaleScreen {
     if (!sale) return
     this.countering = true
     if (this.amount <= sale.offer || this.amount > sale.tag) this.pad.set(sale.tag)
-    else this.refresh()
+    else {
+      this.pad.startOver()
+      this.refresh()
+    }
   }
 
   private closePad(): void {

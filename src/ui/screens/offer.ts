@@ -152,8 +152,9 @@ export class OfferScreen {
     }
     const rounds = state.haggle?.history.length ?? 0
     if (rounds !== this.lastRounds) {
-      // After each round the approach resets; the typed number stays for adjusting.
+      // After each round the approach resets; the number stays on show until a new one is typed.
       this.lastRounds = rounds
+      this.pad.startOver()
       this.approach = 'straight'
       this.evidenceId = undefined
     }
@@ -191,7 +192,10 @@ export class OfferScreen {
     // Ask row (after a counter offer)
     this.askRow.hidden = estimating || !countered
     if (countered && h) {
-      setText(this.askText, pawn ? t('offer.wantLoan', { amount: rub(h.ask) }) : t('offer.want', { amount: rub(h.ask) }))
+      // What the last round was worth: their price before it, when it came down.
+      const before = h.history[h.history.length - 2]?.response.price ?? 0
+      const want = pawn ? t('offer.wantLoan', { amount: rub(h.ask) }) : t('offer.want', { amount: rub(h.ask) })
+      setText(this.askText, before > h.ask ? t('offer.wantDown', { want, before: rub(before) }) : want)
       setButtonLabel(this.acceptBtn, pawn ? t('offer.lendAmount', { amount: rub(h.ask) }) : t('offer.acceptAmount', { amount: rub(h.ask) }))
       this.acceptBtn.disabled = h.ask > s.cash
     }
@@ -308,7 +312,9 @@ export class OfferScreen {
     })()
     const labels: Record<string, string> = {}
     for (const h of def?.model.hotspots ?? []) labels[h.id] = h.label
-    for (const f of [...s.inspect.findings].reverse()) {
+    // Flaws first: they are what brings a price down. Newest first within each group.
+    const flaw = (f: { polarity: string }) => Number(f.polarity === 'negative')
+    for (const f of [...s.inspect.findings].reverse().sort((a, b) => flaw(b) - flaw(a))) {
       const b = el('button', 'picker-item')
       b.type = 'button'
       b.dataset.id = `cite-${f.id}`

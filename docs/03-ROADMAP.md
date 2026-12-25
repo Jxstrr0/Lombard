@@ -120,3 +120,4 @@ More categories, a second shop district, Steam build via Electron/Tauri, achieve
 - Sideways fix (1.13.0.1, Dec 22): the Back button on the offer screen shows its whole word when the phone is held sideways.
 - Proof counts at any offer (1.13.1.0, Dec 22): a flaw or fake you point out lowers the price even when your offer insults the seller.
 - Five at the counter (1.14.0.0, Dec 25): the daily challenge, on the start screen. `src/game/daily.ts`, `src/persist/daily.ts`, `src/ui/screens/daily.ts`. See 05.
+- The first daily is Dec 24 (1.14.0.1, Dec 25): it went out while the prairies were still on the 24th, where the button said to check the date.

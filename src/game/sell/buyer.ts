@@ -25,7 +25,9 @@
  *   ceiling   = min(tag, want × (1 + tagAnchor × (1 − knowledge) × max(0, tag / perceived − 1)))
  * A high tag pulls naive buyers up a little (so pricing high sells slowly but for more); a
  * knowledgeable buyer ignores it and won't overpay much for a fake. Opening offer =
- * ceiling × openShare[temperament], never above tag × openTagCap.
+ * ceiling × openShare[temperament], never above tag × openTagCap. The tag is the lower of the one
+ * that brought them in at opening (visit.tag) and the one on it now, so raising a tag after the
+ * door opens can't sell a cheap tag's buyer a dear one (1.15.1.0).
  *
  * ## A round (saleRound): the seller haggle in reverse
  * - A counter at or under their offer is treated as accepting their offer.
@@ -109,6 +111,7 @@ export function planBuyers(state: GameState, rng: Rng, nextId: (prefix: string) 
       item: { ...d.item, revealed: [...d.item.revealed] },
       patience: Math.round(rng.range(pMin, pMax)),
       line,
+      tag: d.price,
     }
   })
 }

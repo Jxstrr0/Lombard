@@ -514,7 +514,8 @@ function nextCustomer(state: GameState): GameState {
     if (!live || !onDisplay || tag === undefined || tag <= 0) {
       return { ...s, current: { ...c, phase: 'resolved', outcome: 'left', line: rng.pick(visitLines.buyerGone) } }
     }
-    const sale = startSale(s, live, tag, c.customer, rng)
+    // A tag raised after they set out doesn't move them: they came for the price they saw (1.15.1.0).
+    const sale = startSale(s, live, Math.min(tag, visit.tag ?? tag), c.customer, rng)
     return { ...s, current: { ...c, item: live, sale } }
   })
 }

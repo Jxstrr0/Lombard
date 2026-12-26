@@ -311,7 +311,7 @@ export const GameStateShape = z.looseObject({
   market: z.looseObject({ drift: rec, news: z.array(z.unknown()) }),
   customers: rec,
   queue: z.array(
-    z.looseObject({ visitId: z.string(), kind: z.string(), customer: walkIn, item: itemLike.optional() }).refine(hasItemUnlessScene, missingItem),
+    z.looseObject({ visitId: z.string(), kind: z.string(), customer: walkIn, item: itemLike.optional(), tag: num.optional() }).refine(hasItemUnlessScene, missingItem),
   ),
   current: z
     .looseObject({

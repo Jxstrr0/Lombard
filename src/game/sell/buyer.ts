@@ -22,7 +22,9 @@
  *   seen      = trueValue (+ part of the fake's claimed value for naive buyers: fakeFooled × (1 − knowledge))
  *   perceived = seen × demand × (1 ± perceptionNoise × (1 − knowledge))
  *   want      = perceived × (valuation draw + premium[temperament])
- *   ceiling   = min(tag, want × (1 + tagAnchor × (1 − knowledge) × max(0, tag / perceived − 1)))
+ *   ceiling   = min(tag, maxOverWorth × worth, want × (1 + tagAnchor × (1 − knowledge) × max(0, tag / perceived − 1)))
+ * worth is trueValue, or for a fake what it would be worth if it were real (they don't know, and selling a
+ * fake as real is part of the game), so only a tag over maxOverWorth × worth can ever be held back (1.15.2.0).
  * A high tag pulls naive buyers up a little (so pricing high sells slowly but for more); a
  * knowledgeable buyer ignores it and won't overpay much for a fake. Opening offer =
  * ceiling × openShare[temperament], never above tag × openTagCap. The tag is the lower of the one
@@ -120,13 +122,14 @@ export function planBuyers(state: GameState, rng: Rng, nextId: (prefix: string) 
 export function buyerCeiling(state: GameState, item: ItemInstance, tag: number, customer: WalkIn, rng: Rng): number {
   const def = getItemDef(item.defId)
   const k = clamp(customer.knowledge, 0, 1)
-  let seen = item.trueValue
-  if (item.authenticity !== 'genuine') seen += Math.max(0, claimedValue(def, item) - item.trueValue) * S.fakeFooled * (1 - k)
+  // The most it could pass for: a fake, what it would be worth if it were real.
+  const worth = item.authenticity === 'genuine' ? item.trueValue : Math.max(item.trueValue, claimedValue(def, item))
+  const seen = item.trueValue + (worth - item.trueValue) * S.fakeFooled * (1 - k)
   const spread = S.perceptionNoise * (1 - k)
   const perceived = Math.max(1, seen * demandMultiplier(state, def.demandTags) * (1 + rng.range(-spread, spread)))
   const want = perceived * (rng.range(S.valuation[0], S.valuation[1]) + S.premium[customer.temperament])
   const pull = 1 + S.tagAnchor * (1 - k) * Math.max(0, tag / perceived - 1)
-  const max = want * pull
+  const max = Math.min(want * pull, worth * S.maxOverWorth)
   return max >= tag ? tag : Math.min(tag, tidyDown(max))
 }
 

@@ -12,6 +12,7 @@ import { CAST } from '../src/data/customers/cast'
 import { SPECIALISTS } from '../src/data/specialists'
 import { REGULARS } from '../src/data/regulars'
 import { ARCS, getBeat } from '../src/data/stories'
+import { claimedValue } from '../src/game/appraise/value'
 import { chargeExpenses } from '../src/game/economy/expenses'
 import { callsLeft, retainSpecialist } from '../src/game/economy/specialists'
 import { generateItem } from '../src/game/items/generate'
@@ -461,5 +462,26 @@ describe('save v6', () => {
     expect(out.specialists.jeweler).toEqual({ retained: true, relationship: 0.25, callsUsed: 2, sinceDay: 1, months: 1, events: {}, mods: {}, lowballed: [] })
     expect(out.specialists.watchmaker!.months).toBe(0)
     expect(out.story.boosts).toEqual([])
+  })
+})
+
+describe('Faina’s monthly gold buyer', () => {
+  it('comes for a silly tag, but does not pay it (1.15.2.0)', () => {
+    for (const authenticity of ['genuine', 'fake'] as const) {
+      const def = ITEM_DEFS.find((d) => d.category === 'gold' && d.fakeProfiles.some((p) => p.kind === 'fake'))!
+      const gold = item(def.id, authenticity)
+      const worth = Math.max(gold.trueValue, authenticity === 'genuine' ? 0 : claimedValue(def, gold))
+      const s0 = withSp({ ...closedOnDay(9), inventory: [gold], paid: { [gold.id]: 1_000 } }, 'jeweler', { mods: { referral: ['gold'] } })
+      let s = run(s0, { type: 'shop/place', itemId: gold.id, slotId: 'counter-1' }, { type: 'shop/price', itemId: gold.id, price: 9_999_999 }, { type: 'day/open' }, { type: 'news/dismiss' })
+      const visit = s.queue.find((v) => v.kind === 'buyer')!
+      s = run({ ...s, current: null, queue: [visit] }, { type: 'counter/next' })
+      expect(s.current!.sale!.tag).toBe(9_999_999)
+      // Hold out for the tag to the last round: no price they say goes past the cap either.
+      for (let i = 0; i < 6 && s.current?.phase === 'present'; i++) {
+        expect(s.current.sale!.offer).toBeLessThanOrEqual(worth * tuning.sell.maxOverWorth)
+        s = run(s, { type: 'sale/counter', amount: 9_999_999 })
+      }
+      expect(s.current!.outcome).toBe('walked')
+    }
   })
 })

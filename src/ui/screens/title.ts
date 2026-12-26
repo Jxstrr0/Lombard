@@ -89,6 +89,10 @@ export interface TitleDeps {
   newCareer(slot: SlotNo): void
   deleteSlot(slot: SlotNo): void
   loadCode(state: GameState, slot: SlotNo): void
+  /** The slots could not be read: read them again. */
+  retry(): void
+  /** The slots could not be read: a new career that is never saved, so a phone with no storage can still play. */
+  playUnsaved(): void
   openSettings(): void
   /** Five at the counter: opens today's five, or carries on with them. */
   playDaily(): void
@@ -123,6 +127,7 @@ export class TitleScreen {
   private readonly helpRoot: HTMLElement
   private readonly reminder: HTMLElement
   private readonly list: HTMLElement
+  private readonly unsavedBtn: HTMLButtonElement
   private readonly busy = new Set<SlotNo>()
   /** Slot whose delete (or, for an ended career, new career) confirm is open. */
   private confirm: { slot: SlotNo; what: 'delete' | 'new' } | null = null
@@ -162,6 +167,7 @@ export class TitleScreen {
     this.continueSub = el('span', 'title-continue-sub')
     cont.append(this.continueLabel, this.continueSub)
     cont.addEventListener('click', () => {
+      if (this.unread) return this.deps.retry()
       const s = mostRecentSlot(this.slots, true)
       if (s) return this.deps.play(s.slot)
       // A first visit (or only ended careers): a new career in the first empty slot.
@@ -172,6 +178,7 @@ export class TitleScreen {
 
     this.reminder = el('p', 'title-reminder')
     this.reminder.dataset.id = 'title-reminder'
+    this.reminder.setAttribute('role', 'status')
     this.reminder.hidden = true
 
     // --- the daily, Lombard's own extra (screens/daily.ts)
@@ -186,7 +193,9 @@ export class TitleScreen {
     const careers = el('div', 'title-careers')
     careers.append(el('h2', 'title-h', t('title.careers')))
     this.list = el('ul', 'title-slots')
-    careers.append(this.list)
+    this.unsavedBtn = createButton({ id: 'title-unsaved', label: t('title.playUnsaved'), variant: 'ghost', onPress: () => this.deps.playUnsaved() })
+    this.unsavedBtn.hidden = true
+    careers.append(this.list, this.unsavedBtn)
 
     // --- the row every Longlight game shares: Saves, Settings, Help, always in that order
     const shared = el('nav', 'title-shared')
@@ -353,6 +362,17 @@ export class TitleScreen {
     this.savesBtn.setAttribute('aria-label', !any ? t('title.saves') : places > 1 ? t('title.savesOk', { count: places }) : t('title.savesWarn'))
   }
 
+  /** The phone's storage did not answer (`listSlots`): no slot may be filled or replaced. */
+  private get unread(): boolean {
+    return this.slots.some((v) => v.unread)
+  }
+
+  /** One line over the careers, until the title is drawn again. */
+  say(text: string): void {
+    this.reminder.hidden = false
+    setText(this.reminder, text)
+  }
+
   private openHelp(): void {
     this.helpRoot.hidden = false
     this.helpRoot.querySelector<HTMLButtonElement>('[data-id="title-help-close"]')?.focus()
@@ -365,8 +385,10 @@ export class TitleScreen {
     const recent = mostRecentSlot(slots, true)
     const free = slots.find((v) => !v.career && !v.damaged)
     this.continueBtn.hidden = !recent && !free
-    setText(this.continueLabel, recent ? t('title.continue') : t('title.start'))
-    if (recent?.career) setText(this.continueSub, t('title.continueSub', { slot: recent.slot, shop: shopLabel(recent.career), day: recent.career.day }))
+    this.unsavedBtn.hidden = !this.unread
+    setText(this.continueLabel, t(this.unread ? 'title.retry' : recent ? 'title.continue' : 'title.start'))
+    if (this.unread) setText(this.continueSub, t('title.retrySub'))
+    else if (recent?.career) setText(this.continueSub, t('title.continueSub', { slot: recent.slot, shop: shopLabel(recent.career), day: recent.career.day }))
     else if (free) setText(this.continueSub, t('title.startSub', { slot: free.slot }))
 
     this.refreshSaves()
@@ -378,6 +400,8 @@ export class TitleScreen {
     if (due) {
       setText(this.reminder, last === null ? t('title.reminderNever') : t('title.reminderLast', { age: backupAgeText(last, now) }))
     }
+
+    if (this.unread) this.say(t('title.unread'))
 
     this.list.replaceChildren(...slots.map((s) => this.safeCard(s, now)))
     if (this.loadOpen && this.pending) this.renderPick()
@@ -424,6 +448,10 @@ export class TitleScreen {
         el('span', 'slot-when', t('title.lastPlayed', { when: lastPlayedText(career.savedAt, now) })),
       )
       main.addEventListener('click', () => this.once(slot, () => this.deps.play(slot)))
+    } else if (view.unread) {
+      li.classList.add('is-damaged')
+      main.disabled = true
+      main.append(no, el('span', 'slot-shop', t('title.unreadSlot')))
     } else if (view.damaged) {
       li.classList.add('is-damaged')
       main.disabled = true
@@ -569,8 +597,9 @@ export class TitleScreen {
         b.classList.toggle('is-selected', this.pendingSlot === v.slot)
         b.append(
           el('span', 'title-pick-no', t('common.slotN', { slot: v.slot })),
-          el('span', 'title-pick-what', v.career ? t('title.pickCareer', { shop: shopLabel(v.career), day: v.career.day }) : t(v.damaged ? 'title.pickUnreadable' : 'title.pickEmpty')),
+          el('span', 'title-pick-what', v.career ? t('title.pickCareer', { shop: shopLabel(v.career), day: v.career.day }) : t(v.unread ? 'title.unreadSlot' : v.damaged ? 'title.pickUnreadable' : 'title.pickEmpty')),
         )
+        b.disabled = v.unread === true
         b.addEventListener('click', () => this.choose(v))
         return b
       }),

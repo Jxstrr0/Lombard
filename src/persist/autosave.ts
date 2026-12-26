@@ -297,45 +297,68 @@ export async function deleteCareer(careerId: string): Promise<void> {
 /**
  * The three slots for the title screen. Also the slot migration: records
  * without a slot (M1–M3 saves) are given one here, newest first, and the slot
- * is written back in the same transaction. Never throws: on a storage failure
- * every slot reads as empty.
+ * is written back in the same transaction. Never throws: a read that fails is
+ * tried once more on a new connection (Safari can drop the old one), and then
+ * every slot comes back `unread`, which is not the same as empty.
  */
 export async function listSlots(): Promise<SlotView[]> {
-  const views: SlotView[] = SLOT_NUMBERS.map((slot) => ({ slot, career: null, damaged: false }))
-  try {
-    await flushSaves()
-    const db = await getDb()
-    const tx = db.transaction(STORE, 'readwrite')
-    const records = await tx.store.getAll()
-    const parsed = records.map((rec) => ({ rec, state: readRecord(rec) }))
-    const slots = assignSlots(parsed.map(({ rec, state }) => ({ careerId: rec.careerId, savedAt: rec.savedAt, slot: rec.slot, readable: state !== null })))
-    const writes: Promise<unknown>[] = []
-    for (const { rec, state } of parsed) {
-      const slot = slots.get(rec.careerId) ?? null
-      const had = isSlotNo(rec.slot) ? rec.slot : null
-      if (slot !== had) {
-        const next: CareerRecord = { ...rec }
-        if (slot) next.slot = slot
-        else delete next.slot
-        writes.push(tx.store.put(next))
-      }
-      if (!slot) continue
-      const view = views[slot - 1]!
-      // A record's time can be bent too (text, NaN, 1e308): the card would throw on the date (1.9.0.1).
-      const at = typeof rec.savedAt === 'number' && Number.isFinite(rec.savedAt) && Math.abs(rec.savedAt) < 8e15 ? rec.savedAt : 0
-      try {
-        if (state) view.career = summarizeCareer(state, at)
-        else view.damaged = true
-      } catch (err) {
-        warn('slot summary', err)
-        view.career = null
-        view.damaged = true
-      }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await readSlotViews()
+    } catch (err) {
+      warn('slot list', err)
+      dbPromise = null
     }
+  }
+  return SLOT_NUMBERS.map((slot) => ({ slot, career: null, damaged: false, unread: true }))
+}
+
+/**
+ * True when what is stored in a slot is not what this card showed: another tab
+ * played or filled it since, or it can't be read now. The title asks before it
+ * writes over or deletes a slot, so it never takes a career it didn't show.
+ */
+export async function slotChanged(shown: SlotView): Promise<boolean> {
+  const now = (await listSlots())[shown.slot - 1]!
+  return now.unread === true || JSON.stringify(now) !== JSON.stringify(shown)
+}
+
+async function readSlotViews(): Promise<SlotView[]> {
+  const views: SlotView[] = SLOT_NUMBERS.map((slot) => ({ slot, career: null, damaged: false }))
+  await flushSaves()
+  const db = await getDb()
+  const tx = db.transaction(STORE, 'readwrite')
+  const records = await tx.store.getAll()
+  const parsed = records.map((rec) => ({ rec, state: readRecord(rec) }))
+  const slots = assignSlots(parsed.map(({ rec, state }) => ({ careerId: rec.careerId, savedAt: rec.savedAt, slot: rec.slot, readable: state !== null })))
+  const writes: Promise<unknown>[] = []
+  for (const { rec, state } of parsed) {
+    const slot = slots.get(rec.careerId) ?? null
+    const had = isSlotNo(rec.slot) ? rec.slot : null
+    if (slot !== had) {
+      const next: CareerRecord = { ...rec }
+      if (slot) next.slot = slot
+      else delete next.slot
+      writes.push(tx.store.put(next))
+    }
+    if (!slot) continue
+    const view = views[slot - 1]!
+    // A record's time can be bent too (text, NaN, 1e308): the card would throw on the date (1.9.0.1).
+    const at = typeof rec.savedAt === 'number' && Number.isFinite(rec.savedAt) && Math.abs(rec.savedAt) < 8e15 ? rec.savedAt : 0
+    try {
+      if (state) view.career = summarizeCareer(state, at)
+      else view.damaged = true
+    } catch (err) {
+      warn('slot summary', err)
+      view.career = null
+      view.damaged = true
+    }
+  }
+  try {
     await Promise.all(writes)
     await tx.done
   } catch (err) {
-    warn('slot list', err)
+    warn('slot write-back', err) // the careers were read all the same
   }
   return views
 }

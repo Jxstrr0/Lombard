@@ -70,7 +70,7 @@ import { LookGestures } from './input/look'
 import { finishDay, keepRun, loadDaily, todayKey } from './persist/daily'
 import type { DailyRun } from './ui/screens/daily'
 import { syncPassport } from './persist/passport'
-import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElsewhere, putInSlot, readAllSlots, savedElsewhere, saveCareer } from './persist/autosave'
+import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElsewhere, putInSlot, readAllSlots, savedElsewhere, saveCareer, slotChanged } from './persist/autosave'
 import { Cloud } from './persist/cloud'
 import { joinSlots } from './game/save/cloudCopy'
 import { mostRecentSlot, SLOT_NUMBERS, type SlotNo } from './game/save/slots'
@@ -367,7 +367,13 @@ async function boot(): Promise<void> {
     title: {
       play: (slot) => void play(slot),
       newCareer: (slot) => void newCareerIn(slot),
-      deleteSlot: (slot) => void deleteSlot(slot).then(refreshTitle),
+      deleteSlot: async (slot) => {
+        if (await titleIsOld(slot)) return
+        await deleteSlot(slot)
+        await refreshTitle()
+      },
+      retry: () => void refreshTitle(),
+      playUnsaved: () => playUnsaved(),
       loadCode: (state, slot) => void loadCodeInto(state, slot),
       playDaily: () => playDaily(),
     },
@@ -424,7 +430,19 @@ async function boot(): Promise<void> {
     slots = await listSlots()
     if (ui.mode === 'title') ui.showTitle(slots)
   }
-  const start = (state: GameState, slot: SlotNo) => {
+  /**
+   * Before the title writes over or deletes a slot: true when the slot holds something the title didn't show
+   * (played in another tab, or it can't be read). The title is drawn again instead, and says so (1.15.1.0).
+   */
+  const titleIsOld = async (slot: SlotNo): Promise<boolean> => {
+    const shown = slots.find((v) => v.slot === slot)
+    if (shown && !(await slotChanged(shown))) return false
+    await refreshTitle()
+    if (!slots.some((v) => v.unread)) ui.title.say(t('title.slotChanged', { slot }))
+    return true
+  }
+  /** `slot` null: a career on a phone whose storage won't open. Played, never saved. */
+  const start = (state: GameState, slot: SlotNo | null) => {
     cloud.soon()
     daily = null
     activeSlot = slot
@@ -442,13 +460,20 @@ async function boot(): Promise<void> {
     } else await refreshTitle()
   }
   const newCareerIn = async (slot: SlotNo) => {
+    if (await titleIsOld(slot)) return
     const seed = newSeed()
     const fresh = createInitialState(seed, newCareerId(seed))
     // Written before play starts so the slot is claimed; the intro (name the shop) comes next.
     started('new')
     start((await putInSlot(fresh, slot)) ?? fresh, slot)
   }
+  const playUnsaved = () => {
+    const seed = newSeed()
+    started('new')
+    start(createInitialState(seed, newCareerId(seed)), null)
+  }
   const loadCodeInto = async (state: GameState, slot: SlotNo) => {
+    if (await titleIsOld(slot)) return
     const stored = await putInSlot(state, slot)
     void keepStorage()
     started('code')
@@ -501,7 +526,15 @@ async function boot(): Promise<void> {
   onSavedElsewhere(savedInAnotherTab)
   // Coming back to this tab: look before the player plays on from an old copy.
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && ui.mode === 'title') ui.title.refreshDaily() // midnight may have passed
+    if (!document.hidden && ui.mode === 'title') {
+      ui.title.refreshDaily() // midnight may have passed
+      // Another tab may have played since: show the slots as they are now.
+      void listSlots().then((now) => {
+        if (ui.mode !== 'title' || JSON.stringify(now) === JSON.stringify(slots)) return
+        slots = now
+        ui.title.render(slots)
+      })
+    }
     if (document.hidden || !activeSlot || movedOn) return
     const careerId = store.get().meta.careerId
     void savedElsewhere(careerId).then((moved) => {

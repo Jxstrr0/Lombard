@@ -83,6 +83,8 @@ export interface SlotView {
   career: SlotCareer | null
   /** A record sits in this slot but cannot be read (only Delete is offered). */
   damaged: boolean
+  /** The phone's storage would not answer, so what is in this slot is unknown: never empty, never written over (1.15.1.0). */
+  unread?: true
 }
 
 export function summarizeCareer(state: GameState, savedAt: number): SlotCareer {

@@ -59,7 +59,7 @@ import { feelFor } from './game/moments'
 import { Feel } from './ui/feel'
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from './audio/settings'
 import { t } from './data/strings'
-import { AUTOSAVE_ACTIONS, type Action } from './game/actions'
+import { shouldAutosave, type Action } from './game/actions'
 import { createDaily, DAILY_ACTIONS, dailyDone, dailyNumber, dailyScore, replayDaily } from './game/daily'
 import { createInitialState, type GameState } from './game/state'
 import type { EndingStep } from './ui/screens/ending'
@@ -621,7 +621,7 @@ async function boot(): Promise<void> {
     if (action.type === 'inspect/useTool' && (state.inspect?.findings.length ?? 0) > (prev.inspect?.findings.length ?? 0)) {
       stage.playTool(action.tool, state)
     }
-    if (activeSlot && !movedOn && (action.type === 'store/replace' || AUTOSAVE_ACTIONS.has(action.type))) autosave(state, activeSlot)
+    if (activeSlot && !movedOn && (action.type === 'store/replace' || shouldAutosave(prev, state, action.type))) autosave(state, activeSlot)
     // Play counts: a finished day, and a career that just ended (plain numbers and words only).
     if (action.type === 'day/close' && state.history.length > prev.history.length) {
       const d = state.history[state.history.length - 1]!

@@ -120,6 +120,14 @@ export const AUTOSAVE_ACTIONS: ReadonlySet<Action['type']> = new Set([
   'staff/rule',
 ])
 
+/**
+ * Whether this change is worth writing to the phone: a deliberate step above, or a visit that just ended
+ * (1.15.1.0). The stamp says Bought, so closing the game on it must not undo the deal.
+ */
+export function shouldAutosave(prev: GameState, state: GameState, action: Action['type']): boolean {
+  return AUTOSAVE_ACTIONS.has(action) || (state.current?.phase === 'resolved' && prev.current?.phase !== 'resolved')
+}
+
 /** M5: the only actions an ended career still takes (it can't be played on; GDD § 12). */
 const AFTER_END: ReadonlySet<Action['type']> = new Set(['settings/set', 'career/new'])
 

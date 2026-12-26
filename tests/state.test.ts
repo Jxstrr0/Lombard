@@ -1,7 +1,8 @@
 import { startedState } from './helpers'
 import { describe, expect, it } from 'vitest'
-import { reducer, type Action } from '../src/game/actions'
+import { reducer, shouldAutosave, type Action } from '../src/game/actions'
 import { seasonOf, weekdayOf, type GameState } from '../src/game/state'
+import { decodeSaveCode, encodeSaveCode } from '../src/game/save/code'
 import { tuning } from '../src/data/tuning'
 import { getItemDef } from '../src/data/items'
 import { claimedValue, dealerQuote } from '../src/game/appraise/value'
@@ -124,5 +125,24 @@ describe('day loop', () => {
     expect(s.inventory.some((i) => i.id === item.id)).toBe(false)
     expect(s.cash).toBeGreaterThanOrEqual(cash)
     expect(s.stats.itemsSold).toBe(1)
+  })
+})
+
+describe('what is written to the phone', () => {
+  it('a deal is saved as its stamp comes down, and the saved game carries on from there (1.15.1.0)', () => {
+    let s = run(startedState(5, 'c1'), { type: 'day/open' }, { type: 'news/dismiss' }, { type: 'counter/next' })
+    while (s.current?.kind !== 'seller') s = run(s, { type: 'counter/pass' }, { type: 'counter/dismiss' }, { type: 'counter/next' })
+    s = run(s, { type: 'counter/inspect' }, { type: 'inspect/done' })
+    const before = s
+    const deal: Action = { type: 'offer/make', approach: 'straight', amount: generous(s.current!.item!, s.cash) }
+    s = reducer(s, deal)
+    expect(s.current?.phase).toBe('resolved')
+    expect(shouldAutosave(before, s, deal.type)).toBe(true)
+    // Nothing else at the counter is written until then, and the stamp only once.
+    expect(shouldAutosave(before, before, 'offer/estimate')).toBe(false)
+    expect(shouldAutosave(s, s, 'time/tick')).toBe(false)
+    const back = decodeSaveCode(encodeSaveCode(s))
+    expect(back.inventory.some((i) => i.id === s.current!.item!.id)).toBe(true)
+    expect(run(back, { type: 'counter/dismiss' }, { type: 'counter/next' }).current?.visitId).toBe(s.queue[0]!.visitId)
   })
 })

@@ -8,9 +8,14 @@ const SETTLE_MS = 400
 export class Settle {
   private until = 0
 
-  /** The screen just changed under the finger. */
+  /** The screen just changed under the finger. Counted from when it is drawn, which a slow phone does late. */
   start(): void {
-    this.until = performance.now() + SETTLE_MS
+    this.until = Infinity
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        this.until = performance.now() + SETTLE_MS
+      }),
+    )
   }
 
   /** True while presses should be ignored. */

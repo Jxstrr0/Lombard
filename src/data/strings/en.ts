@@ -339,6 +339,7 @@ export const en = {
   'ledger.lentPawns': 'Lent on pawns',
   'ledger.repaid': 'Repaid',
   'ledger.expenses': 'Expenses',
+  'ledger.other': 'Other money',
   'ledger.closing': 'Closing cash',
   'ledger.quiet': 'Nothing happened. A quiet day.',
   'ledger.nothingPosted': 'Nothing posted lately.',

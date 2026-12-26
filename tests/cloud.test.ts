@@ -153,6 +153,90 @@ describe('a good copy in the cloud is never replaced by a worse one (1.15.1.0)',
     expect(again.state.tryFp).toBeUndefined()
   })
 
+  it('a second tab on the same phone is not another phone', async () => {
+    let text = 'one'
+    const a = phone('a', () => text)
+    a.state.on = true
+    await push(a)
+    const code = a.state.code!
+    const b = phone('a', () => text)
+    expect(b.state.code).toBe(code)
+
+    // Each tab sends in turn, long after the other last looked.
+    for (const [tab, next] of [[b, 'two'], [a, 'three'], [b, 'four']] as const) {
+      vi.advanceTimersByTime(5 * 60_000)
+      text = next
+      await push(tab)
+      expect(tab.error).toBe('')
+      expect(up.get(code)!.code).toBe(next)
+    }
+
+    // Sent by the other tab while this one was asking the cloud.
+    const ask = globalThis.fetch
+    vi.advanceTimersByTime(5 * 60_000)
+    text = 'five'
+    vi.stubGlobal('fetch', async (url: string, o?: RequestInit) => {
+      vi.stubGlobal('fetch', ask)
+      await push(b)
+      text = 'six'
+      return ask(url, o)
+    })
+    b.state.last = 0
+    await push(a)
+    expect(a.error).toBe('')
+
+    // A real second phone still pauses both tabs, and picking in one lets the other go on.
+    const other = phone('b', () => 'theirs')
+    other.adopt(code, 1, up.get(code)!.code)
+    await push(other)
+    vi.advanceTimersByTime(5 * 60_000)
+    text = 'seven'
+    await push(a)
+    await push(b)
+    expect([a.error, b.error, up.get(code)!.code]).toEqual(['newer', 'newer', 'theirs'])
+    b.keepMine()
+    await vi.advanceTimersByTimeAsync(100)
+    expect(up.get(code)!.code).toBe('seven')
+    text = 'eight'
+    await push(a)
+    expect(a.error).toBe('')
+    expect(up.get(code)!.code).toBe('eight')
+  })
+
+  it('an older tab follows a code restored in another, and looks before it sends there', async () => {
+    let text = 'one'
+    const a = phone('a', () => text)
+    a.state.on = true
+    await push(a)
+    const first = a.state.code!
+    const second = newCloudCode()
+    up.set(second, { savedAt: 1, code: 'restored' })
+    const b = phone('a', () => text)
+    b.adopt(second, 1, 'restored')
+    up.set(second, { savedAt: 2, code: 'played on elsewhere' })
+    text = 'two' // within the minute: a's look was at the first copy, so it doesn't count
+    await push(a)
+    expect(a.state.code).toBe(second)
+    expect(a.error).toBe('newer')
+    expect(up.get(first)!.code).toBe('one')
+    expect(up.get(second)!.code).toBe('played on elsewhere')
+  })
+
+  it('with storage full, a tab goes by what it remembers', async () => {
+    let text = 'one'
+    const p = phone('a', () => text)
+    p.state.on = true
+    await push(p)
+    vi.stubGlobal('localStorage', { ...localStorage, setItem: () => { throw new Error('full') } })
+    for (const next of ['two', 'three']) {
+      vi.advanceTimersByTime(5 * 60_000)
+      text = next
+      await push(p)
+      expect(p.error).toBe('')
+    }
+    expect(up.get(p.state.code!)!.code).toBe('three')
+  })
+
   it('looks at most once a minute while playing', async () => {
     let n = 0
     const p = phone('a', () => `copy-${n++}`)

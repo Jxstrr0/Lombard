@@ -130,6 +130,8 @@ export class Cloud {
   private sending = false
   private dirty = false
   private force = false
+  /** False when the last write to storage failed: what this tab remembers is then newer than what is stored. */
+  private kept = true
   /** '', 'offline', 'failed', 'big', 'unread' (a save here can't be read) or 'newer' (another phone sent a different copy: paused until the player picks) */
   error = ''
   /** When the copy up there was last seen to be this phone's own. */
@@ -157,22 +159,41 @@ export class Cloud {
   }
 
   get state(): CloudState {
-    if (!this.s) {
-      let raw: string | null
-      try {
-        raw = localStorage.getItem(this.o.key)
-      } catch {
-        raw = null
-      }
-      this.s = readCloudState(raw)
-    }
+    this.s ??= this.stored() ?? readCloudState(null)
     return this.s
+  }
+
+  /** The settings as this phone's storage has them now (another tab may have written them), or null. */
+  private stored(): CloudState | null {
+    try {
+      const raw = localStorage.getItem(this.o.key)
+      return raw ? readCloudState(raw) : null
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * Two tabs share one phone's settings: take up what another tab sent, switched or restored since (1.15.1.0).
+   * Whatever this tab last made of the cloud is then out of date, so the next send looks again.
+   */
+  private sync(): void {
+    const now = this.kept && !this.sending ? this.stored() : null
+    const was = this.state
+    if (!now || (now.code === was.code && now.on === was.on && now.fp === was.fp)) return
+    if (now.code !== was.code || this.error === 'newer') this.lookedAt = 0
+    this.error = ''
+    delete was.tryFp // changed in place: a send that is waiting holds this same object
+    Object.assign(was, now)
+    this.tell()
   }
 
   private store(): void {
     try {
       localStorage.setItem(this.o.key, JSON.stringify(this.state))
+      this.kept = true
     } catch {
+      this.kept = false
       // Storage full or blocked: the switch still works for this visit.
     }
   }
@@ -200,6 +221,7 @@ export class Cloud {
   }
 
   setOn(on: boolean): void {
+    this.sync()
     this.state.on = on
     this.error = ''
     this.lookedAt = 0
@@ -220,6 +242,7 @@ export class Cloud {
 
   /** The other phone's copy may go: this phone's careers are the ones to keep. */
   keepMine(): void {
+    this.sync()
     if (this.error !== 'newer') return
     this.state.fp = this.theirs
     this.error = ''
@@ -240,7 +263,10 @@ export class Cloud {
       if (!r.ok) throw new Error(`cloud ${r.status}`)
       const data = (await r.json()) as { code?: unknown } | null
       const there = fingerprint(typeof data?.code === 'string' ? data.code : '')
-      if (![c.fp, c.tryFp, mine].includes(there)) {
+      // Another tab here may have sent it after this one last read the settings.
+      const tab = this.stored()
+      const ours = [c.fp, c.tryFp, mine, ...(tab?.code === code ? [tab.fp, tab.tryFp] : [])]
+      if (!ours.includes(there)) {
         this.theirs = there
         return false
       }
@@ -253,6 +279,7 @@ export class Cloud {
   async send(leaving: boolean): Promise<void> {
     clearTimeout(this.timer)
     this.timer = undefined
+    this.sync()
     const c = this.state
     if (this.error === 'newer') return // paused until the player picks a copy
     if (!c.on || (!this.dirty && !this.force)) return

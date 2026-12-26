@@ -58,6 +58,11 @@
 [data-guide='more'] .inspect-header {
   top: calc(var(--hud-h) + var(--guide-h, 0px));
 }
+@media (orientation: portrait) {
+  [data-guide='more'] .findings-list {
+    max-height: calc(100dvh - var(--hud-h) - var(--guide-h, 0px) - 270px);
+  }
+}
 /* Short upright phones have no room for the tip, their words and the whole pad: the four ways to offer,
    which no tip talks about, wait until the tips are done. */
 @media (orientation: portrait) and (max-height: 700px) {
@@ -70,6 +75,9 @@
 }
 /* Sideways the pad fills one side: the tip goes in the free column with the customer's words. */
 @media (orientation: landscape) and (max-height: 500px) {
+  [data-guide='more'] .findings-list {
+    max-height: calc(100dvh - var(--hud-h) - var(--guide-h, 0px) - 20px);
+  }
   .guide-card {
     left: calc(12px + var(--safe-left));
     right: calc(12px + var(--safe-right));

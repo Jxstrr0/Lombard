@@ -42,7 +42,7 @@
  * | approach  | stubborn          | flexible        | desperate          | proud                        |
  * |-----------|-------------------|-----------------|--------------------|------------------------------|
  * | straight  | small steps       | big steps       | big steps          | small steps, quick to anger  |
- * | evidence  | strong negative authenticity/condition finding: floor and ask drop (more if they know their stuff, much more if the item truly isn't genuine); proud also bristle. Weak (provenance) = small drop, some irritation. Positive/neutral/missing = backfire: irritation up, ask holds, floor firms. Repeating a finding = nothing but irritation. |
+ * | evidence  | strong negative authenticity/condition finding: floor and ask drop (more if they know their stuff, much more if the item truly isn't genuine); proud also bristle. Weak (provenance) = small drop, some irritation. Positive/neutral/missing = backfire: irritation up, ask holds, floor firms. Repeating a finding = nothing but irritation; in a career a second weighing repeats the first (`factsOnce`). |
  * | sympathy  | "spare me": +irr  | no effect       | works: −irr, bigger steps, likelier yes; costs margin (floor +7% once) | same as desperate |
  * | walk      | shrug (+irr; may call a lowball bluff) | floor −a bit, bigger step | floor drops a lot (scaled by desperation), bigger step | insulted: big irritation, may tell you to go |
  *
@@ -54,6 +54,7 @@
  * `<kind>.<temperament>` keys carry the temperament tells.
  */
 import { tuning } from '../../data/tuning'
+import { WEIGHT_TELL } from '../inspect/tools'
 import type { Rng } from '../rng'
 import type { Approach, Finding, HaggleResponse, HaggleState, ItemInstance, Mood, Temperament, WalkIn } from '../types'
 
@@ -66,6 +67,11 @@ export interface HaggleContext {
   findings: readonly Finding[]
   /** M4: a regular's trust in you (−1…1): trusting regulars open lower and hold a lower floor. */
   trust?: number
+  /**
+   * Careers (1.15.1.0): each fact works once, so weighing it again is no new proof. Not set in Five at the
+   * counter, which goes by the finding's id as it always has.
+   */
+  factsOnce?: boolean
 }
 
 export interface HaggleMove {
@@ -133,6 +139,18 @@ function classifyEvidence(finding: Finding | undefined): Exclude<EvidenceKind, '
   return 'weak'
 }
 
+/** What a finding tells you: its tell. Every reading of the scale is the same fact, and only the first carries a tell. */
+const factOf = (f: Finding): string => f.tellId ?? (f.tool === 'scale' ? WEIGHT_TELL : f.id)
+
+/** True when this fact has been cited in this haggle. A reading that came out the other way is a different fact. */
+export function factUsed(history: HaggleState['history'], findings: readonly Finding[], finding: Finding): boolean {
+  return history.some((r) => {
+    if (r.approach !== 'evidence') return false
+    const said = findings.find((f) => f.id === r.evidenceId)
+    return !!said && factOf(said) === factOf(finding) && said.polarity === finding.polarity
+  })
+}
+
 export function haggleRound(
   state: HaggleState,
   move: HaggleMove,
@@ -173,7 +191,10 @@ export function haggleRound(
     case 'evidence': {
       const finding = move.evidenceId ? ctx.findings.find((f) => f.id === move.evidenceId) : undefined
       let kind: EvidenceKind = classifyEvidence(finding)
-      const reused = state.history.some((r) => r.approach === 'evidence' && r.evidenceId === move.evidenceId)
+      const reused =
+        ctx.factsOnce && finding
+          ? factUsed(state.history, ctx.findings, finding)
+          : state.history.some((r) => r.approach === 'evidence' && r.evidenceId === move.evidenceId)
       if (reused && kind !== 'backfire') kind = 'repeat'
       if (kind === 'strong' || kind === 'weak') {
         let drop = H.evidenceDrop + H.evidenceKnowledgeDrop * knowledge

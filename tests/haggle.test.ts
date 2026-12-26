@@ -439,3 +439,43 @@ describe('economy (GDD §3)', () => {
   })
 })
 
+describe('each fact works once (1.15.1.0)', () => {
+  const weigh = (id: string, polarity: Finding['polarity'], first = false): Finding => ({
+    id, tool: 'scale', text: `${id} g`, reveals: 'authenticity', polarity, ...(first ? { tellId: '@weight' } : {}),
+  })
+  const cite = (evidenceId: string): HaggleMove => ({ offer: 2_600, approach: 'evidence', evidenceId })
+  const findings = [weigh('w1', 'negative', true), weigh('w2', 'negative'), weigh('w3', 'negative'), negCondition]
+  const open: HaggleState = { ask: 11_000, floor: 9_000, round: 0, maxRounds: 5, irritation: 0, status: 'open', history: [] }
+  const run = (factsOnce: boolean, list: Finding[], ...ids: string[]) => {
+    const ctx = { ...ctxOf(walkIn('stubborn'), { authenticity: 'fake', findings: list }), factsOnce }
+    const rng = new Rng(1)
+    let state = open
+    return ids.map((id) => {
+      const r = haggleRound(state, cite(id), ctx, rng)
+      state = r.state
+      return { floor: state.floor, key: r.response.lineKey }
+    })
+  }
+
+  it('a second weighing is the same proof; a different flaw still counts', () => {
+    const [one, again, other] = run(true, findings, 'w1', 'w2', 'f-scratch')
+    expect(one!.floor).toBeLessThan(open.floor)
+    expect(again!.floor).toBe(one!.floor)
+    expect(again!.key).toBe('counter.evidenceRepeat')
+    expect(other!.floor).toBeLessThan(one!.floor)
+    // Whichever weighing is cited first.
+    const [late, first] = run(true, findings, 'w3', 'w1')
+    expect(first!.floor).toBe(late!.floor)
+  })
+
+  it('a reading that came out fine does not use up the one that did not', () => {
+    const [fine, off] = run(true, [weigh('w1', 'positive', true), weigh('w2', 'negative')], 'w1', 'w2')
+    expect(off!.floor).toBeLessThan(fine!.floor)
+  })
+
+  it('the daily keeps the old rule: only the same finding is a repeat', () => {
+    const [one, again, same] = run(false, findings, 'w1', 'w2', 'w2')
+    expect(again!.floor).toBeLessThan(one!.floor)
+    expect(same!.floor).toBe(again!.floor)
+  })
+})

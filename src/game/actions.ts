@@ -303,6 +303,7 @@ function haggleContext(state: GameState): HaggleContext | null {
     item,
     claimedValue: state.current.wants === 'pawn' ? pawnClaim(claim, state.current.customer) : claim,
     findings: state.inspect.findings,
+    ...(state.daily ? {} : { factsOnce: true }),
     ...(state.current.customer.regularId ? { trust: state.customers[state.current.customer.regularId]?.trust ?? 0 } : {}),
   }
 }

@@ -10,8 +10,9 @@ import { getItemDef } from '../../data/items'
 import { t, type PlainKey } from '../../data/strings'
 import { getUpgrade } from '../../data/upgrades'
 import type { Action } from '../../game/actions'
+import { factUsed } from '../../game/haggle/machine'
 import type { GameState } from '../../game/state'
-import type { Approach } from '../../game/types'
+import type { Approach, Finding } from '../../game/types'
 import { createButton, el, setButtonLabel, setText } from '../components/button'
 import { findingCard } from '../components/findings'
 import { NumPad } from '../components/numpad'
@@ -274,7 +275,7 @@ export class OfferScreen {
     let hint = t(a.hint)
     if (this.approach === 'evidence' && this.evidenceId) {
       const f = s.inspect.findings.find((x) => x.id === this.evidenceId)
-      if (f) hint = t('offer.citing', { text: f.text })
+      if (f) hint = this.used(f) ? t('offer.used') : t('offer.citing', { text: f.text })
     } else if (!hasFindings && this.approach === 'straight') {
       hint = t('offer.noFindings')
     }
@@ -309,6 +310,12 @@ export class OfferScreen {
     this.refresh()
   }
 
+  /** A flaw the seller has already heard about: in a career each fact works once. */
+  private used(f: Finding): boolean {
+    const s = this.state
+    return !!s?.inspect && !s.daily && f.polarity === 'negative' && factUsed(s.haggle?.history ?? [], s.inspect.findings, f)
+  }
+
   private openPicker(): void {
     const s = this.state
     if (!s?.inspect) return
@@ -328,7 +335,9 @@ export class OfferScreen {
       const b = el('button', 'picker-item')
       b.type = 'button'
       b.dataset.id = `cite-${f.id}`
-      b.append(findingCard(f, f.hotspot ? labels[f.hotspot] : undefined))
+      const card = findingCard(f, f.hotspot ? labels[f.hotspot] : undefined)
+      if (this.used(f)) card.append(el('div', 'fc-spot', t('offer.used')))
+      b.append(card)
       b.addEventListener('click', () => {
         this.approach = 'evidence'
         this.evidenceId = f.id

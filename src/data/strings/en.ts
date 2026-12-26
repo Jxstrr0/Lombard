@@ -279,6 +279,7 @@ export const en = {
   'offer.due': 'Due {date}',
   'offer.owes': 'owes {amount} by then',
   'offer.citing': 'Citing: {text}',
+  'offer.used': 'Already said. It won’t bring the price down again.',
   'offer.noFindings': 'Straight: just the number. (Evidence needs a finding.)',
   'offer.setEstimate': 'Set estimate',
 

@@ -136,6 +136,8 @@ export class SettingsSheet {
   private cloudCodeRow: HTMLElement
   private cloudCode: HTMLInputElement
   private cloudNow: HTMLButtonElement
+  /** Another phone's copy is up there: get it, or keep this phone's. */
+  private cloudTwo: HTMLElement
   private cloudNote: HTMLElement
   private cloudFind: HTMLInputElement
   private cloudError: HTMLElement
@@ -298,6 +300,18 @@ export class SettingsSheet {
       this.cloudCode,
       createButton({ id: 'cloud-copy', label: t('settings.cloudCopy'), icon: 'copy', onPress: () => void this.copyCloudCode() }),
     )
+    this.cloudTwo = el('div', 'actions')
+    this.cloudTwo.append(
+      createButton({
+        id: 'cloud-get',
+        label: t('settings.cloudGet'),
+        onPress: () => {
+          this.cloudFind.value = showCloudCode(this.deps.cloud.state.code ?? '')
+          void this.findCloud()
+        },
+      }),
+      createButton({ id: 'cloud-keep', label: t('settings.cloudKeep'), onPress: () => this.deps.cloud.keepMine() }),
+    )
     this.cloudNow = createButton({ id: 'cloud-now', label: t('settings.cloudNow'), onPress: () => this.deps.cloud.now() })
     this.cloudNote = el('p', 'settings-status')
     this.cloudNote.setAttribute('role', 'status')
@@ -325,6 +339,7 @@ export class SettingsSheet {
       cloudRow,
       this.cloudCodeRow,
       this.cloudNow,
+      this.cloudTwo,
       this.cloudNote,
       el('h4', 'settings-sub', t('settings.cloudRestore')),
       el('label', 'settings-label', t('settings.cloudFind')),
@@ -658,7 +673,8 @@ export class SettingsSheet {
     }
     this.cloudCodeRow.hidden = !c.code
     this.cloudCode.value = c.code ? showCloudCode(c.code) : ''
-    this.cloudNow.hidden = !c.on
+    this.cloudNow.hidden = !c.on || cloud.error === 'newer'
+    this.cloudTwo.hidden = !c.on || cloud.error !== 'newer'
   }
 
   private async copyCloudCode(): Promise<void> {
@@ -694,8 +710,9 @@ export class SettingsSheet {
       return
     }
     this.cloudPending = { states, text, savedAt: found.savedAt, copy: found.backup }
-    const here = (await readAllSlots()).some((s) => s !== null)
-    if (!here) return this.confirmCloud()
+    // Saves that can't be read count too: ask before anything is replaced.
+    const all = await readAllSlots()
+    if (all?.every((s) => s === null)) return this.confirmCloud()
     setText(this.cloudConfirmText, t('settings.cloudHolds', { count: states.filter((s) => s !== null).length }))
     this.cloudConfirm.hidden = false
   }

@@ -396,9 +396,11 @@ export async function loadSlot(slot: SlotNo): Promise<GameState | null> {
  * The career in each slot (null for an empty or unreadable one), read only:
  * for the cloud copy. Unlike `loadSlot` it does not mark the careers as read
  * by this tab (the two-tab guard above), and unlike `listSlots` it writes
- * nothing. Records without a slot yet are left out. Never throws.
+ * nothing. Records without a slot yet are left out. Never throws: `null` for
+ * the whole phone when the storage doesn't answer or a slot holds a save that
+ * can't be read, because an empty slot in the copy would lose it (1.15.1.0).
  */
-export async function readAllSlots(): Promise<(GameState | null)[]> {
+export async function readAllSlots(): Promise<(GameState | null)[] | null> {
   const out: (GameState | null)[] = SLOT_NUMBERS.map(() => null)
   try {
     await flushSaves()
@@ -412,9 +414,11 @@ export async function readAllSlots(): Promise<(GameState | null)[]> {
           break
         }
       }
+      if (mine.length > 0 && !out[slot - 1]) return null
     }
   } catch (err) {
     warn('slot read', err)
+    return null
   }
   return out
 }

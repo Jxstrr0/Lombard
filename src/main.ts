@@ -71,7 +71,7 @@ import { finishDay, keepRun, loadDaily, todayKey } from './persist/daily'
 import type { DailyRun } from './ui/screens/daily'
 import { syncPassport } from './persist/passport'
 import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElsewhere, onSaveResult, putInSlot, readAllSlots, savedElsewhere, saveCareer, slotChanged } from './persist/autosave'
-import { Cloud } from './persist/cloud'
+import { Cloud, UnreadSave } from './persist/cloud'
 import { joinSlots } from './game/save/cloudCopy'
 import { mostRecentSlot, SLOT_NUMBERS, type SlotNo } from './game/save/slots'
 import { keepStorage } from './persist/safety'
@@ -266,7 +266,12 @@ async function boot(): Promise<void> {
   const cloud = new Cloud({
     url: 'https://saves.longlight.games/v1/lombard/',
     key: 'lombard.cloud',
-    backup: async () => (review ? null : joinSlots(await readAllSlots())),
+    backup: async () => {
+      if (review) return null
+      const all = await readAllSlots()
+      if (!all) throw new UnreadSave()
+      return joinSlots(all)
+    },
   })
   onCareerSaved((s) => {
     cloud.soon()

@@ -303,7 +303,7 @@ describe('selling through the reducer', () => {
     expect(at(9_999_999)).toEqual(at(morning))
     expect(at(9_999_999).tag).toBe(morning)
     expect(at(Math.round(morning / 2)).tag).toBe(Math.round(morning / 2))
-    // A visit saved before 1.15.1.0 has no morning tag: the tag now, as before.
+    // A visit with no morning tag (its item had none when an older save was moved on): the tag now.
     const { tag: _none, ...old } = visit
     expect(at(morning, old).tag).toBe(morning)
   })

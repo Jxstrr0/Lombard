@@ -14,7 +14,8 @@
  *   v6  7dce5db  M4 specialists' arcs    day 51, closed, slot 1
  *   v7  a32178e  M4 story pledges        day 47, a story scene playing at the counter, slot 3
  *   v8  a7e8c39  M5 crime, M6 flood      day 65, closed, slot 1 (fence-friendly player, after the flood)
- *   v9  current  M6 appraiser            day 71, a scene at the counter and one in the line, slot 2, appraiser hired
+ *   v9  7729462  M6 appraiser            day 71, a scene at the counter and one in the line, slot 2, appraiser hired
+ *   v10 current  buyers' morning tags    day 45, at the offer pad, a scene and three buyers in the line, slot 1
  *
  * vN.autosave.json is the IndexedDB record that build's autosave wrote
  * ({ careerId, savedAt, version, state, slot? }); vN.code.txt is the save code
@@ -222,6 +223,15 @@ describe('what particular steps fill in', () => {
     const raw = rawOf(FIXTURES[6]!)
     expect((raw.story as { flags: string[] }).flags).toContain('heart.gennady_kolya')
     expect(migrate(raw).career).toEqual({ axes: { clean: 0, heart: 1 }, end: null })
+  })
+
+  it('v9→v10 gives a buyer already in the line the tag on their item now, and nobody else', () => {
+    const raw = rawOf(FIXTURES[8]!)
+    const [first] = raw.inventory
+    const seller = (raw.queue as { kind: string; item?: unknown }[]).find((q) => q.kind === 'seller')!
+    raw.queue = [{ ...seller, kind: 'buyer', item: first }, { ...seller, kind: 'buyer', item: first, offer: 900 }, seller]
+    ;(raw.shop as GameState['shop']).prices = { [first!.id]: 1234 }
+    expect(migrate(raw).queue.map((q) => q.tag)).toEqual([1234, undefined, undefined])
   })
 
   it('v2→v3 starts an M1 career past the intro, its stock in the safe and untagged', () => {

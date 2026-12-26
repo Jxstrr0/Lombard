@@ -1,0 +1,3341 @@
+{
+ "careerId": "career-7010",
+ "savedAt": 1798243200000,
+ "version": 10,
+ "state": {
+  "meta": {
+   "version": 10,
+   "seed": 7010,
+   "careerId": "career-7010",
+   "rng": 79359459,
+   "nextId": 995,
+   "intro": false
+  },
+  "calendar": {
+   "day": 45,
+   "date": "2014-04-16",
+   "weekday": 2,
+   "season": "spring"
+  },
+  "cash": 26958,
+  "shop": {
+   "name": "Lombard Vostochny",
+   "slots": [
+    {
+     "id": "counter-1",
+     "area": "counter",
+     "itemId": "is18_nonna"
+    },
+    {
+     "id": "counter-2",
+     "area": "counter",
+     "itemId": "ipt"
+    },
+    {
+     "id": "counter-3",
+     "area": "counter",
+     "itemId": "ifm"
+    },
+    {
+     "id": "counter-4",
+     "area": "counter",
+     "itemId": "i56"
+    },
+    {
+     "id": "counter-5",
+     "area": "counter",
+     "itemId": null
+    },
+    {
+     "id": "counter-6",
+     "area": "counter",
+     "itemId": "imr"
+    },
+    {
+     "id": "wall-1",
+     "area": "wall",
+     "itemId": "is12_kuzmich"
+    },
+    {
+     "id": "wall-2",
+     "area": "wall",
+     "itemId": "inh"
+    },
+    {
+     "id": "wall-3",
+     "area": "wall",
+     "itemId": null
+    },
+    {
+     "id": "wall-4",
+     "area": "wall",
+     "itemId": "ii9"
+    },
+    {
+     "id": "wall-5",
+     "area": "wall",
+     "itemId": null
+    },
+    {
+     "id": "wall-6",
+     "area": "wall",
+     "itemId": null
+    },
+    {
+     "id": "wall-7",
+     "area": "wall",
+     "itemId": null
+    },
+    {
+     "id": "wall-8",
+     "area": "wall",
+     "itemId": null
+    },
+    {
+     "id": "wall-9",
+     "area": "wall",
+     "itemId": null
+    },
+    {
+     "id": "wall-10",
+     "area": "wall",
+     "itemId": null
+    },
+    {
+     "id": "wall-11",
+     "area": "wall",
+     "itemId": null
+    },
+    {
+     "id": "wall-12",
+     "area": "wall",
+     "itemId": null
+    },
+    {
+     "id": "back-1",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-2",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-3",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-4",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-5",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-6",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-7",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-8",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-9",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-10",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-11",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-12",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-13",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-14",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-15",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-16",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-17",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-18",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-19",
+     "area": "back",
+     "itemId": null
+    },
+    {
+     "id": "back-20",
+     "area": "back",
+     "itemId": null
+    }
+   ],
+   "prices": {
+    "ifm": 8552,
+    "ii9": 1937,
+    "imr": 359,
+    "is12_kuzmich": 8836,
+    "inh": 19656,
+    "i56": 3969,
+    "ipt": 13136,
+    "is18_nonna": 10206
+   },
+   "upgrades": [],
+   "acidCharges": 0,
+   "security": 0
+  },
+  "inventory": [
+   {
+    "id": "ifm",
+    "defId": "lp_bone_record",
+    "condition": 90,
+    "authenticity": "genuine",
+    "provenance": "unknown",
+    "trueValue": 8000,
+    "revealed": [
+     "@passport",
+     "@weight",
+     "heft",
+     "@condition",
+     "hole",
+     "edge",
+     "envelope",
+     "@magnet",
+     "magnet_lp",
+     "film",
+     "@reference"
+    ],
+    "story": "Grandfather's. He was a stilyaga. The haircut, the trousers, the whole business.",
+    "weightGrams": 24.11
+   },
+   {
+    "id": "ii9",
+    "defId": "lens_helios_44",
+    "condition": 77,
+    "authenticity": "genuine",
+    "provenance": "clean",
+    "trueValue": 2300,
+    "revealed": [
+     "@passport",
+     "@weight",
+     "heft",
+     "@condition",
+     "@magnet",
+     "magnet_barrel",
+     "name_ring",
+     "aperture",
+     "glass",
+     "@reference"
+    ],
+    "story": "Perfect glass. I looked through it at the sun. Well, not at the sun.",
+    "weightGrams": 234.06
+   },
+   {
+    "id": "imr",
+    "defId": "camera_nevka_8m",
+    "condition": 53,
+    "authenticity": "genuine",
+    "provenance": "clean",
+    "trueValue": 370,
+    "revealed": [
+     "@passport",
+     "@weight",
+     "heft",
+     "@condition",
+     "top",
+     "@magnet",
+     "magnet_body",
+     "lens",
+     "back",
+     "@reference"
+    ],
+    "story": "Fifteen roubles in 1978. Now it's an antique. I'm an antique.",
+    "weightGrams": 275.45
+   },
+   {
+    "id": "is12_kuzmich",
+    "defId": "gold_earrings_583",
+    "condition": 77,
+    "authenticity": "genuine",
+    "provenance": "heirloom",
+    "trueValue": 8950,
+    "revealed": [
+     "@passport",
+     "@weight",
+     "heft",
+     "@condition",
+     "colour",
+     "@magnet",
+     "magnet_locks",
+     "@reference"
+    ],
+    "story": "My mother’s earrings. She wore them at my wedding. I said I’d never sell them. I said a lot of things before Tuesday.",
+    "weightGrams": 4.27
+   },
+   {
+    "id": "inh",
+    "defId": "gold_rope_chain_585",
+    "condition": 74,
+    "authenticity": "genuine",
+    "provenance": "heirloom",
+    "trueValue": 18800,
+    "revealed": [
+     "@passport",
+     "@weight",
+     "heft",
+     "@condition",
+     "links",
+     "@magnet",
+     "magnet_clasp",
+     "colour",
+     "@reference"
+    ],
+    "story": "I need it gone by Friday. Rent.",
+    "weightGrams": 10.79
+   },
+   {
+    "id": "i56",
+    "defId": "headphones_basstone_studio",
+    "condition": 50,
+    "authenticity": "genuine",
+    "provenance": "unknown",
+    "trueValue": 4100,
+    "revealed": [
+     "@passport",
+     "@weight",
+     "heft",
+     "@condition",
+     "cups",
+     "pads",
+     "@magnet",
+     "magnet_drivers",
+     "@reference"
+    ],
+    "story": "The bass is so strong my neighbour complains, and I wear them.",
+    "weightGrams": 259.09
+   },
+   {
+    "id": "ipt",
+    "defId": "laptop_tosaki_orbita_c40",
+    "condition": 97,
+    "authenticity": "genuine",
+    "provenance": "clean",
+    "trueValue": 16200,
+    "revealed": [
+     "@passport",
+     "@weight",
+     "heft",
+     "@condition",
+     "keyboard",
+     "screen",
+     "logo",
+     "@magnet",
+     "magnet_lid",
+     "serial",
+     "hinge",
+     "ports",
+     "@reference"
+    ],
+    "story": "It's my study laptop. I need it back before the exams, I'm only borrowing against it.",
+    "weightGrams": 2075.06
+   },
+   {
+    "id": "is18_nonna",
+    "defId": "gold_signet_583",
+    "condition": 36,
+    "authenticity": "genuine",
+    "provenance": "unknown",
+    "trueValue": 12200,
+    "revealed": [
+     "@passport",
+     "@weight",
+     "heft",
+     "@condition",
+     "colour",
+     "@magnet",
+     "@reference"
+    ],
+    "story": "An old man gave me this on my last shift before he went. He said, buy yourself shoes, Nonnochka. I need shoes. I still feel bad.",
+    "weightGrams": 7.47
+   }
+  ],
+  "paid": {
+   "ifm": 3665,
+   "ii9": 1107,
+   "imr": 171,
+   "is12_kuzmich": 3787,
+   "inh": 9360,
+   "i56": 1830,
+   "ipt": 6700,
+   "is18_nonna": 5200
+  },
+  "loans": [
+   {
+    "id": "l8v",
+    "item": {
+     "id": "ise_alisa",
+     "defId": "phone_mangosteen_m4s",
+     "condition": 67,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 5400,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "@magnet",
+      "magnet_speaker",
+      "logo",
+      "back_glass",
+      "simtray",
+      "screws",
+      "@reference"
+     ],
+     "story": "Mum’s old phone. She got a new one and I got custody of this one.",
+     "weightGrams": 141.04
+    },
+    "customer": {
+     "id": "reg_alisa",
+     "name": "Alisa Kovrigina",
+     "archetype": "student",
+     "temperament": "flexible",
+     "knowledge": 0.4,
+     "desperation": 0.6,
+     "portraitKey": "female_adult_12",
+     "regularId": "alisa"
+    },
+    "principal": 2400,
+    "startDay": 14,
+    "dueDay": 44,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "l8w",
+    "item": {
+     "id": "i8n",
+     "defId": "ukulele_pinaka",
+     "condition": 36,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 1950,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "logo",
+      "@magnet",
+      "magnet_none",
+      "top",
+      "bridge",
+      "@reference"
+     ],
+     "story": "My girlfriend’s. Ex-girlfriend’s.",
+     "weightGrams": 506.98
+    },
+    "customer": {
+     "id": "c8m",
+     "name": "Tolya",
+     "archetype": "pensioner",
+     "temperament": "desperate",
+     "knowledge": 0.47,
+     "desperation": 0.62,
+     "portraitKey": "business_male_07"
+    },
+    "principal": 446,
+    "startDay": 14,
+    "dueDay": 44,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "l9f",
+    "item": {
+     "id": "i97",
+     "defId": "lens_helios_44",
+     "condition": 65,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 2050,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "aperture",
+      "@magnet",
+      "magnet_barrel",
+      "name_ring",
+      "glass",
+      "mount",
+      "@reference"
+     ],
+     "story": "I have three of these. My father never threw anything away.",
+     "weightGrams": 233.25
+    },
+    "customer": {
+     "id": "c96",
+     "name": "Misha",
+     "archetype": "hustler",
+     "temperament": "desperate",
+     "knowledge": 0.75,
+     "desperation": 0.37,
+     "portraitKey": "male_adult_07"
+    },
+    "principal": 760,
+    "startDay": 15,
+    "dueDay": 45,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "law",
+    "item": {
+     "id": "ish_zhanna",
+     "defId": "phone_severin_k1",
+     "condition": 71,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 920,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "@condition",
+      "logo",
+      "battery",
+      "@magnet",
+      "magnet_speaker",
+      "screen",
+      "@reference"
+     ],
+     "story": "Left in a letterbox on Kanatnaya with no note. Lost property sent it back to me. The post office is a circle.",
+     "weightGrams": 82.48
+    },
+    "customer": {
+     "id": "reg_zhanna",
+     "name": "Zhanna Kuzovkina",
+     "archetype": "office",
+     "temperament": "flexible",
+     "knowledge": 0.4,
+     "desperation": 0.5,
+     "portraitKey": "female_adult_11_b",
+     "regularId": "zhanna"
+    },
+    "principal": 430,
+    "startDay": 17,
+    "dueDay": 47,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "lbe",
+    "item": {
+     "id": "ib1",
+     "defId": "phone_mangosteen_m4s",
+     "condition": 48,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 3800,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "back_glass",
+      "simtray",
+      "screws",
+      "@magnet",
+      "magnet_speaker",
+      "@reference"
+     ],
+     "story": "It's old but it works. The battery lasts till lunch.",
+     "weightGrams": 140.38
+    },
+    "customer": {
+     "id": "cb0",
+     "name": "Tolya",
+     "archetype": "sailor",
+     "temperament": "flexible",
+     "knowledge": 0.51,
+     "desperation": 0.58,
+     "portraitKey": "male_adult_13"
+    },
+    "principal": 2000,
+    "startDay": 18,
+    "dueDay": 48,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "lfy",
+    "item": {
+     "id": "ifp",
+     "defId": "medal_victory_germany",
+     "condition": 94,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 2750,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "@magnet",
+      "magnet_disc",
+      "relief",
+      "ribbon",
+      "@reference"
+     ],
+     "story": "Found it in a box of buttons at the dacha.",
+     "weightGrams": 15.43
+    },
+    "customer": {
+     "id": "cfo",
+     "name": "Zina",
+     "archetype": "student",
+     "temperament": "flexible",
+     "knowledge": 0.52,
+     "desperation": 0.81,
+     "portraitKey": "female_adult_03"
+    },
+    "principal": 648,
+    "startDay": 25,
+    "dueDay": 55,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "lgj",
+    "item": {
+     "id": "ig6",
+     "defId": "gold_signet_583",
+     "condition": 43,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 10600,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "face",
+      "colour",
+      "@magnet",
+      "magnet_face",
+      "@reference"
+     ],
+     "story": "Heavy, isn't it? Solid gold, they don't make them like that now.",
+     "weightGrams": 7.47
+    },
+    "customer": {
+     "id": "cg5",
+     "name": "Katya",
+     "archetype": "student",
+     "temperament": "stubborn",
+     "knowledge": 0.47,
+     "desperation": 0.59,
+     "portraitKey": "female_adult_17"
+    },
+    "principal": 5200,
+    "startDay": 26,
+    "dueDay": 56,
+    "monthlyRate": 0.1,
+    "redeemDay": 49
+   },
+   {
+    "id": "lgk",
+    "item": {
+     "id": "ig9",
+     "defId": "camera_kanon_ae2",
+     "condition": 97,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 9200,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "nameplate",
+      "@magnet",
+      "magnet_body",
+      "shutter",
+      "@reference"
+     ],
+     "story": "The meter works, the needle moves, look.",
+     "weightGrams": 759.76
+    },
+    "customer": {
+     "id": "cg8",
+     "name": "Olga",
+     "archetype": "tradesman",
+     "temperament": "flexible",
+     "knowledge": 0.31,
+     "desperation": 0.29,
+     "portraitKey": "female_adult_04"
+    },
+    "principal": 3500,
+    "startDay": 26,
+    "dueDay": 56,
+    "monthlyRate": 0.1,
+    "redeemDay": 52
+   },
+   {
+    "id": "lgl",
+    "item": {
+     "id": "igf",
+     "defId": "barometer_mostpribor_ship",
+     "condition": 65,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 4600,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "@condition",
+      "case",
+      "@magnet",
+      "magnet_none",
+      "back",
+      "@reference"
+     ],
+     "story": "Brass, all of it. Hold it. That is what things used to weigh.",
+     "weightGrams": 815.86
+    },
+    "customer": {
+     "id": "cge",
+     "name": "Inna",
+     "archetype": "pensioner",
+     "temperament": "stubborn",
+     "knowledge": 0.44,
+     "desperation": 0.58,
+     "portraitKey": "female_adult_14"
+    },
+    "principal": 1780,
+    "startDay": 26,
+    "dueDay": 56,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "lhy",
+    "item": {
+     "id": "ihq",
+     "defId": "medal_victory_germany",
+     "condition": 40,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 640,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "reverse",
+      "@magnet",
+      "relief",
+      "ribbon",
+      "@reference"
+     ],
+     "story": "Every soldier got one of these. My great-grandfather too.",
+     "weightGrams": 15.73
+    },
+    "customer": {
+     "id": "chp",
+     "name": "Polina",
+     "archetype": "sailor",
+     "temperament": "desperate",
+     "knowledge": 0.29,
+     "desperation": 0.37,
+     "portraitKey": "pilot_female_02"
+    },
+    "principal": 310,
+    "startDay": 28,
+    "dueDay": 58,
+    "monthlyRate": 0.1,
+    "redeemDay": 56
+   },
+   {
+    "id": "ljh",
+    "item": {
+     "id": "isv_yana",
+     "defId": "lens_helios_44",
+     "condition": 84,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 2900,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "@condition",
+      "@magnet",
+      "magnet_barrel",
+      "name_ring",
+      "glass",
+      "mount",
+      "@reference"
+     ],
+     "story": "A Helios. It swirls the background like you’re about to faint. I need rent more than swirls.",
+     "weightGrams": 231.2
+    },
+    "customer": {
+     "id": "reg_yana",
+     "name": "Yana Chernykh",
+     "archetype": "student",
+     "temperament": "proud",
+     "knowledge": 0.6,
+     "desperation": 0.5,
+     "portraitKey": "female_adult_08",
+     "regularId": "yana"
+    },
+    "principal": 1130,
+    "startDay": 31,
+    "dueDay": 61,
+    "monthlyRate": 0.1,
+    "redeemDay": 46
+   },
+   {
+    "id": "lji",
+    "item": {
+     "id": "ij7",
+     "defId": "lens_helios_44",
+     "condition": 43,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 1250,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "mount",
+      "@magnet",
+      "magnet_barrel",
+      "name_ring",
+      "@reference"
+     ],
+     "story": "It came off my Zenit. The Zenit died, the lens is fine.",
+     "weightGrams": 226.51
+    },
+    "customer": {
+     "id": "cj6",
+     "name": "Oleg",
+     "archetype": "tradesman",
+     "temperament": "flexible",
+     "knowledge": 0.5,
+     "desperation": 0.38,
+     "portraitKey": "wood_male_01"
+    },
+    "principal": 410,
+    "startDay": 31,
+    "dueDay": 61,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "ljz",
+    "item": {
+     "id": "ijq",
+     "defId": "badge_guards",
+     "condition": 76,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 3500,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "banner",
+      "reverse",
+      "@magnet",
+      "magnet_badge",
+      "screw",
+      "@reference"
+     ],
+     "story": "My grandfather wore it on his jacket every May. Every May.",
+     "weightGrams": 25.16
+    },
+    "customer": {
+     "id": "cjp",
+     "name": "Alla",
+     "archetype": "student",
+     "temperament": "flexible",
+     "knowledge": 0.58,
+     "desperation": 0.81,
+     "portraitKey": "female_adult_17"
+    },
+    "principal": 986,
+    "startDay": 32,
+    "dueDay": 62,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "lkk",
+    "item": {
+     "id": "isx_zinaida",
+     "defId": "gold_earrings_583",
+     "condition": 60,
+     "authenticity": "genuine",
+     "provenance": "heirloom",
+     "trueValue": 8950,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "lock_right",
+      "colour",
+      "@magnet",
+      "magnet_locks",
+      "lock_stamp",
+      "@reference"
+     ],
+     "story": "My mother’s earrings. I never wear them now. My ears have given up.",
+     "weightGrams": 4.39
+    },
+    "customer": {
+     "id": "reg_zinaida",
+     "name": "Zinaida Petrovna",
+     "archetype": "pensioner",
+     "temperament": "proud",
+     "knowledge": 0.2,
+     "desperation": 0.7,
+     "portraitKey": "business_female_03",
+     "regularId": "zinaida"
+    },
+    "principal": 2552,
+    "startDay": 33,
+    "dueDay": 63,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "lkl",
+    "item": {
+     "id": "ika",
+     "defId": "gold_cross_585",
+     "condition": 82,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 6300,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "hallmark",
+      "colour",
+      "@magnet",
+      "magnet_bail",
+      "bail",
+      "@reference"
+     ],
+     "story": "Found it on the embankment, in the snow. Honestly.",
+     "weightGrams": 3.26
+    },
+    "customer": {
+     "id": "ck9",
+     "name": "Arkady",
+     "archetype": "pensioner",
+     "temperament": "proud",
+     "knowledge": 0.21,
+     "desperation": 0.6,
+     "portraitKey": "male_adult_05"
+    },
+    "principal": 3200,
+    "startDay": 33,
+    "dueDay": 63,
+    "monthlyRate": 0.1,
+    "redeemDay": 49
+   },
+   {
+    "id": "lla",
+    "item": {
+     "id": "ikn",
+     "defId": "football_signed_rechnik",
+     "condition": 40,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 1850,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "signatures",
+      "valve",
+      "scuffs",
+      "@magnet",
+      "panel",
+      "@reference"
+     ],
+     "story": "My son kicked it once in the yard. I nearly sold him.",
+     "weightGrams": 431.23
+    },
+    "customer": {
+     "id": "ckm",
+     "name": "Katya",
+     "archetype": "pensioner",
+     "temperament": "desperate",
+     "knowledge": 0.32,
+     "desperation": 0.68,
+     "portraitKey": "female_adult_14"
+    },
+    "principal": 702,
+    "startDay": 34,
+    "dueDay": 64,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "llb",
+    "item": {
+     "id": "isy_ulyana",
+     "defId": "gold_rope_chain_585",
+     "condition": 50,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 17100,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "colour",
+      "@magnet",
+      "clasp_stamp",
+      "links",
+      "@reference"
+     ],
+     "story": "Port gold. The man in Istanbul swore on his mother. He had a lot of mothers.",
+     "weightGrams": 10.85
+    },
+    "customer": {
+     "id": "reg_ulyana",
+     "name": "Ulyana Bortnik",
+     "archetype": "sailor",
+     "temperament": "flexible",
+     "knowledge": 0.45,
+     "desperation": 0.35,
+     "portraitKey": "female_adult_13",
+     "regularId": "ulyana"
+    },
+    "principal": 6100,
+    "startDay": 34,
+    "dueDay": 64,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "lmm",
+    "item": {
+     "id": "imd",
+     "defId": "vase_crystal_steklov",
+     "condition": 38,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 1250,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "cuts",
+      "@magnet",
+      "magnet_none",
+      "@reference"
+     ],
+     "story": "For flowers. Nobody gives me flowers any more.",
+     "weightGrams": 1588.37
+    },
+    "customer": {
+     "id": "cmc",
+     "name": "Lev",
+     "archetype": "pensioner",
+     "temperament": "stubborn",
+     "knowledge": 0.23,
+     "desperation": 0.59,
+     "portraitKey": "business_male_07"
+    },
+    "principal": 820,
+    "startDay": 36,
+    "dueDay": 66,
+    "monthlyRate": 0.1,
+    "redeemDay": 52
+   },
+   {
+    "id": "lnc",
+    "item": {
+     "id": "is12_mikhail",
+     "defId": "coin_chervonets_sower",
+     "condition": 95,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 13700,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "@condition",
+      "@magnet",
+      "edge",
+      "@reference"
+     ],
+     "story": "A gold Sower. Won it off the boatswain at cards in October. He wants a rematch. I want money.",
+     "weightGrams": 8.47
+    },
+    "customer": {
+     "id": "reg_mikhail",
+     "name": "Mikhail Ramonovich",
+     "archetype": "sailor",
+     "temperament": "flexible",
+     "knowledge": 0.35,
+     "desperation": 0.5,
+     "portraitKey": "male_adult_12",
+     "regularId": "mikhail"
+    },
+    "principal": 7500,
+    "startDay": 38,
+    "dueDay": 68,
+    "monthlyRate": 0.1,
+    "redeemDay": 63
+   },
+   {
+    "id": "lnu",
+    "item": {
+     "id": "is13_artur",
+     "defId": "phone_galaxia_nota3",
+     "condition": 81,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 12900,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "@condition",
+      "@magnet",
+      "magnet_cover",
+      "screen",
+      "logo",
+      "battery",
+      "@reference"
+     ],
+     "story": "Same phone. The club pays on the fifteenth. The fifteenth is a theory.",
+     "weightGrams": 166.89
+    },
+    "customer": {
+     "id": "reg_artur",
+     "name": "Artur Kim",
+     "archetype": "hustler",
+     "temperament": "flexible",
+     "knowledge": 0.6,
+     "desperation": 0.45,
+     "portraitKey": "male_adult_09",
+     "regularId": "artur"
+    },
+    "principal": 6300,
+    "startDay": 39,
+    "dueDay": 69,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "lp2",
+    "item": {
+     "id": "ioi",
+     "defId": "laptop_tosaki_orbita_c40",
+     "condition": 58,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 10700,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "@condition",
+      "serial",
+      "@magnet",
+      "magnet_lid",
+      "keyboard",
+      "hinge",
+      "screen",
+      "logo",
+      "@reference"
+     ],
+     "story": "Bought it last September, before term. It's barely a year old.",
+     "weightGrams": 2096.95
+    },
+    "customer": {
+     "id": "coh",
+     "name": "Tolya",
+     "archetype": "student",
+     "temperament": "stubborn",
+     "knowledge": 0.24,
+     "desperation": 0.62,
+     "portraitKey": "male_adult_16"
+    },
+    "principal": 5000,
+    "startDay": 41,
+    "dueDay": 71,
+    "monthlyRate": 0.1,
+    "redeemDay": 50
+   },
+   {
+    "id": "lp3",
+    "item": {
+     "id": "ioo",
+     "defId": "phone_severin_k1",
+     "condition": 36,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 630,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "@condition",
+      "screen",
+      "@magnet",
+      "magnet_speaker",
+      "@reference"
+     ],
+     "story": "The battery lasts a week. You can hammer nails with it.",
+     "weightGrams": 82.54
+    },
+    "customer": {
+     "id": "con",
+     "name": "Nadia",
+     "archetype": "pensioner",
+     "temperament": "proud",
+     "knowledge": 0.13,
+     "desperation": 0.74,
+     "portraitKey": "female_adult_14"
+    },
+    "principal": 320,
+    "startDay": 41,
+    "dueDay": 71,
+    "monthlyRate": 0.1,
+    "redeemDay": 66
+   },
+   {
+    "id": "lpo",
+    "item": {
+     "id": "iph",
+     "defId": "chessclock_ladya",
+     "condition": 44,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 1100,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "@magnet",
+      "faces",
+      "buttons",
+      "case",
+      "@reference"
+     ],
+     "story": "My grandfather lost on time to a man who later lost on time to a grandmaster.",
+     "weightGrams": 599.87
+    },
+    "customer": {
+     "id": "cpg",
+     "name": "Tolya",
+     "archetype": "pensioner",
+     "temperament": "stubborn",
+     "knowledge": 0.2,
+     "desperation": 0.68,
+     "portraitKey": "male_adult_05"
+    },
+    "principal": 400,
+    "startDay": 42,
+    "dueDay": 72,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "lq9",
+    "item": {
+     "id": "ipw",
+     "defId": "gold_band_583",
+     "condition": 83,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 10600,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "hallmark",
+      "colour",
+      "@magnet",
+      "magnet_seam",
+      "seam",
+      "@reference"
+     ],
+     "story": "Real gold, 583, Soviet. You can see the stamp.",
+     "weightGrams": 4.88
+    },
+    "customer": {
+     "id": "cpv",
+     "name": "Arkady",
+     "archetype": "sailor",
+     "temperament": "flexible",
+     "knowledge": 0.24,
+     "desperation": 0.57,
+     "portraitKey": "pilot_male_03"
+    },
+    "principal": 4400,
+    "startDay": 43,
+    "dueDay": 73,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   },
+   {
+    "id": "lqa",
+    "item": {
+     "id": "iq2",
+     "defId": "cameo_brooch_875",
+     "condition": 77,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 5500,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "@magnet",
+      "magnet_none",
+      "carving",
+      "@reference"
+     ],
+     "story": "Carved from a shell, by hand. Look at the hair.",
+     "weightGrams": 11.19
+    },
+    "customer": {
+     "id": "cq1",
+     "name": "Gennady",
+     "archetype": "pensioner",
+     "temperament": "desperate",
+     "knowledge": 0.37,
+     "desperation": 0.77,
+     "portraitKey": "male_adult_03"
+    },
+    "principal": 1782,
+    "startDay": 43,
+    "dueDay": 73,
+    "monthlyRate": 0.1,
+    "redeemDay": 60
+   },
+   {
+    "id": "lqx",
+    "item": {
+     "id": "iqo",
+     "defId": "football_signed_rechnik",
+     "condition": 73,
+     "authenticity": "fake",
+     "provenance": "unknown",
+     "trueValue": 570,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "valve",
+      "@magnet",
+      "magnet_none",
+      "panel",
+      "scuffs",
+      "@reference"
+     ],
+     "story": "Rechnik won the cup in 2008. Then they got relegated, and the cup went somewhere.",
+     "fakeProfileId": "printed",
+     "weightGrams": 431.94
+    },
+    "customer": {
+     "id": "cqn",
+     "name": "Polina",
+     "archetype": "office",
+     "temperament": "flexible",
+     "knowledge": 0.61,
+     "desperation": 0.46,
+     "portraitKey": "business_female_02"
+    },
+    "principal": 2300,
+    "startDay": 44,
+    "dueDay": 74,
+    "monthlyRate": 0.1,
+    "redeemDay": null
+   }
+  ],
+  "specialists": {},
+  "market": {
+   "drift": {
+    "antiques": 0.988,
+    "books": 0.927,
+    "cameras": 1.085,
+    "coins": 1.25,
+    "electronics": 1.014,
+    "games": 1.057,
+    "gold": 1.18,
+    "instruments": 0.992,
+    "jewelry": 0.999,
+    "laptops": 1.065,
+    "luxury": 1.124,
+    "militaria": 1.135,
+    "phones": 1.008,
+    "retro": 1.044,
+    "silver": 1.029,
+    "soviet": 1.007,
+    "sports": 1.012,
+    "tools": 1.013,
+    "vinyl": 1.048,
+    "watches": 1.049
+   },
+   "news": [
+    {
+     "id": "sh_fair",
+     "headline": "Collectors' fair at the House of Culture",
+     "body": "Coins, badges and old cameras change hands under the chandeliers. One man arrived with a suitcase of kopecks and left with two suitcases.",
+     "tags": [
+      "coins",
+      "militaria",
+      "cameras"
+     ],
+     "direction": "up"
+    },
+    {
+     "id": "hint_coin_up",
+     "headline": "Coin collectors swap albums at the metro",
+     "body": "Silver and gold coins are being traded hand to hand by people who all seem to know each other.",
+     "tags": [
+      "coins"
+     ],
+     "direction": "up"
+    }
+   ]
+  },
+  "customers": {
+   "zinaida": {
+    "trust": 0.23,
+    "flags": [],
+    "visits": 5,
+    "lastDay": 33,
+    "nextDay": 43,
+    "lastOutcome": "pawned"
+   },
+   "valentin": {
+    "trust": -0.34,
+    "flags": [],
+    "visits": 4,
+    "lastDay": 35,
+    "nextDay": 48,
+    "lastOutcome": "passed"
+   },
+   "alisa": {
+    "trust": -0.05,
+    "flags": [],
+    "visits": 4,
+    "lastDay": 40,
+    "nextDay": 51,
+    "lastOutcome": "walked"
+   },
+   "darya": {
+    "trust": -0.34,
+    "flags": [],
+    "visits": 4,
+    "lastDay": 41,
+    "nextDay": 55,
+    "lastOutcome": "passed"
+   },
+   "yana": {
+    "trust": -0.06,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 31,
+    "nextDay": 40,
+    "lastOutcome": "pawned"
+   },
+   "lyusya": {
+    "trust": 0.06,
+    "flags": [],
+    "visits": 4,
+    "lastDay": 42,
+    "nextDay": 53,
+    "lastOutcome": "passed"
+   },
+   "rimma": {
+    "trust": -0.18,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 32,
+    "nextDay": 44,
+    "lastOutcome": "walked"
+   },
+   "ruslan": {
+    "trust": -0.06,
+    "flags": [],
+    "visits": 4,
+    "lastDay": 36,
+    "nextDay": 45,
+    "lastOutcome": "passed"
+   },
+   "inessa": {
+    "trust": -0.18,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 40,
+    "nextDay": 51,
+    "lastOutcome": "passed"
+   },
+   "nika": {
+    "trust": -0.18,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 36,
+    "nextDay": 46,
+    "lastOutcome": "passed"
+   },
+   "gleb": {
+    "trust": -0.24,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 34,
+    "nextDay": 43,
+    "lastOutcome": "walked"
+   },
+   "timofei": {
+    "trust": -0.12,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 37,
+    "nextDay": 44,
+    "lastOutcome": "passed"
+   },
+   "margarita": {
+    "trust": -0.26,
+    "flags": [],
+    "visits": 5,
+    "lastDay": 44,
+    "nextDay": 52,
+    "lastOutcome": "walked"
+   },
+   "ulyana": {
+    "trust": 0.16,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 34,
+    "nextDay": 55,
+    "lastOutcome": "pawned"
+   },
+   "yevstafy": {
+    "trust": -0.34,
+    "flags": [],
+    "visits": 5,
+    "lastDay": 43,
+    "nextDay": 49,
+    "lastOutcome": "talked"
+   },
+   "mikhail": {
+    "trust": 0.24,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 38,
+    "nextDay": 47,
+    "lastOutcome": "pawned"
+   },
+   "edik": {
+    "trust": -0.04,
+    "flags": [],
+    "visits": 5,
+    "lastDay": 41,
+    "nextDay": 53,
+    "lastOutcome": "talked"
+   },
+   "artur": {
+    "trust": 0.25,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 44,
+    "nextDay": 58,
+    "lastOutcome": "talked"
+   },
+   "bakhtiyor": {
+    "trust": -0.04,
+    "flags": [],
+    "visits": 1,
+    "lastDay": 19,
+    "nextDay": 37,
+    "lastOutcome": "passed"
+   },
+   "dilnoza": {
+    "trust": 0.24,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 42,
+    "nextDay": 56,
+    "lastOutcome": "talked"
+   },
+   "jamshid": {
+    "trust": -0.08,
+    "flags": [],
+    "visits": 2,
+    "lastDay": 29,
+    "nextDay": 48,
+    "lastOutcome": "passed"
+   },
+   "patimat": {
+    "trust": -0.08,
+    "flags": [],
+    "visits": 2,
+    "lastDay": 43,
+    "nextDay": 61,
+    "lastOutcome": "passed"
+   },
+   "snezhana": {
+    "trust": 0.06,
+    "flags": [],
+    "visits": 4,
+    "lastDay": 26,
+    "nextDay": 62,
+    "lastOutcome": "talked"
+   },
+   "kira": {
+    "trust": -0.04,
+    "flags": [],
+    "visits": 1,
+    "lastDay": 28,
+    "nextDay": 47,
+    "lastOutcome": "passed"
+   },
+   "alyona": {
+    "trust": 0.14,
+    "flags": [],
+    "visits": 2,
+    "lastDay": 45,
+    "nextDay": 59,
+    "lastOutcome": "redeemed"
+   },
+   "grisha": {
+    "trust": 0.06,
+    "flags": [],
+    "visits": 4,
+    "lastDay": 43,
+    "nextDay": 57,
+    "lastOutcome": "talked"
+   },
+   "vitya": {
+    "trust": -0.08,
+    "flags": [],
+    "visits": 2,
+    "lastDay": 41,
+    "nextDay": 55,
+    "lastOutcome": "passed"
+   },
+   "prokhor": {
+    "trust": -0.04,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 35,
+    "nextDay": 48,
+    "lastOutcome": "talked"
+   },
+   "zakhar": {
+    "trust": -0.16,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 44,
+    "nextDay": 58,
+    "lastOutcome": "talked"
+   },
+   "ernest": {
+    "trust": -0.04,
+    "flags": [],
+    "visits": 1,
+    "lastDay": 43,
+    "nextDay": 56,
+    "lastOutcome": "passed"
+   },
+   "styopa": {
+    "trust": -0.04,
+    "flags": [],
+    "visits": 1,
+    "lastDay": 29,
+    "nextDay": 44,
+    "lastOutcome": "passed"
+   },
+   "klava": {
+    "trust": -0.04,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 36,
+    "nextDay": 49,
+    "lastOutcome": "talked"
+   },
+   "elvira": {
+    "trust": 0.14,
+    "flags": [],
+    "visits": 2,
+    "lastDay": 35,
+    "nextDay": 49,
+    "lastOutcome": "redeemed"
+   },
+   "zhanna": {
+    "trust": -0.06,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 39,
+    "nextDay": 53,
+    "lastOutcome": "passed"
+   },
+   "nonna": {
+    "trust": 0.16,
+    "flags": [],
+    "visits": 2,
+    "lastDay": 44,
+    "nextDay": 58,
+    "lastOutcome": "bought"
+   },
+   "zoya": {
+    "trust": -0.04,
+    "flags": [],
+    "visits": 1,
+    "lastDay": 29,
+    "nextDay": 46,
+    "lastOutcome": "passed"
+   },
+   "lera": {
+    "trust": 0.06,
+    "flags": [],
+    "visits": 2,
+    "lastDay": 36,
+    "nextDay": 51,
+    "lastOutcome": "talked"
+   },
+   "zhora": {
+    "trust": 0.04,
+    "flags": [],
+    "visits": 2,
+    "lastDay": 41,
+    "nextDay": 48,
+    "lastOutcome": "bought"
+   },
+   "fedya": {
+    "trust": 0.24,
+    "flags": [],
+    "visits": 6,
+    "lastDay": 28,
+    "nextDay": 35,
+    "lastOutcome": "talked"
+   },
+   "eduard": {
+    "trust": 0,
+    "flags": [],
+    "visits": 3,
+    "lastDay": 28,
+    "nextDay": 35,
+    "lastOutcome": "talked"
+   }
+  },
+  "queue": [
+   {
+    "visitId": "vs19_yevstafy",
+    "kind": "scene",
+    "customer": {
+     "id": "reg_yevstafy",
+     "name": "Yevstafy Lukich",
+     "archetype": "sailor",
+     "temperament": "proud",
+     "knowledge": 0.7,
+     "desperation": 0.35,
+     "portraitKey": "male_adult_14",
+     "regularId": "yevstafy"
+    },
+    "patience": 135359,
+    "beatId": "prokhor.stool",
+    "line": "Permission to come aboard. I passed on your message. Well, I stopped at the stool. I said, “Smelt running, are they?” He said, “Not for you.” Then he moved his bucket."
+   },
+   {
+    "visitId": "vr3",
+    "kind": "seller",
+    "wants": "pawn",
+    "customer": {
+     "id": "cr1",
+     "name": "Vadim",
+     "archetype": "office",
+     "temperament": "desperate",
+     "knowledge": 0.77,
+     "desperation": 0.4,
+     "portraitKey": "male_adult_08"
+    },
+    "item": {
+     "id": "ir2",
+     "defId": "camera_zenit_e",
+     "condition": 73,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 2300,
+     "revealed": [],
+     "story": "The students are buying film cameras again. You can sell it to a student.",
+     "weightGrams": 950.34
+    },
+    "patience": 295,
+    "line": "The heating bill came. Can you lend against this? I’ll pick it up, I promise."
+   },
+   {
+    "visitId": "vs19_ulyana",
+    "kind": "seller",
+    "wants": "sell",
+    "customer": {
+     "id": "reg_ulyana",
+     "name": "Ulyana Bortnik",
+     "archetype": "sailor",
+     "temperament": "flexible",
+     "knowledge": 0.45,
+     "desperation": 0.35,
+     "portraitKey": "female_adult_13",
+     "regularId": "ulyana"
+    },
+    "item": {
+     "id": "is19_ulyana",
+     "defId": "watch_omeca_aquastar",
+     "condition": 96,
+     "authenticity": "fake",
+     "provenance": "clean",
+     "trueValue": 4100,
+     "revealed": [],
+     "story": "It’s a fake. I know. Twenty euros in Rotterdam. But it’s a beautiful fake; look at it lie.",
+     "fakeProfileId": "heavy_copy",
+     "weightGrams": 119.29
+    },
+    "patience": 604,
+    "line": "Ahoy. Sonya called me Auntie Ulya again. My own daughter. Let’s do business before I cry. It’s a fake. I know. Twenty euros in Rotterdam. But it’s a beautiful fake; look at it lie."
+   },
+   {
+    "visitId": "vr6",
+    "kind": "seller",
+    "wants": "sell",
+    "customer": {
+     "id": "cr4",
+     "name": "Katya",
+     "archetype": "office",
+     "temperament": "desperate",
+     "knowledge": 0.54,
+     "desperation": 0.45,
+     "portraitKey": "female_adult_05"
+    },
+    "item": {
+     "id": "ir5",
+     "defId": "camera_kanon_powerpix",
+     "condition": 49,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 1100,
+     "revealed": [],
+     "story": "Holiday camera. Turkey, Egypt, Turkey again. It's seen the world.",
+     "weightGrams": 191.51
+    },
+    "patience": 225
+   },
+   {
+    "visitId": "vrh",
+    "kind": "buyer",
+    "customer": {
+     "id": "crg",
+     "name": "Polina",
+     "archetype": "tradesman",
+     "temperament": "flexible",
+     "knowledge": 0.55,
+     "desperation": 0.53,
+     "portraitKey": "female_adult_04"
+    },
+    "item": {
+     "id": "ifm",
+     "defId": "lp_bone_record",
+     "condition": 90,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 8000,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "hole",
+      "edge",
+      "envelope",
+      "@magnet",
+      "magnet_lp",
+      "film",
+      "@reference"
+     ],
+     "story": "Grandfather's. He was a stilyaga. The haircut, the trousers, the whole business.",
+     "weightGrams": 24.11
+    },
+    "patience": 199,
+    "line": "How much for the Bone record: rock and roll on an x-ray in the case? Roughly. Ballpark. Friend price.",
+    "tag": 8552
+   },
+   {
+    "visitId": "vrj",
+    "kind": "buyer",
+    "customer": {
+     "id": "cri",
+     "name": "Pavel",
+     "archetype": "pensioner",
+     "temperament": "flexible",
+     "knowledge": 0.38,
+     "desperation": 0.77,
+     "portraitKey": "male_adult_03"
+    },
+    "item": {
+     "id": "is12_kuzmich",
+     "defId": "gold_earrings_583",
+     "condition": 77,
+     "authenticity": "genuine",
+     "provenance": "heirloom",
+     "trueValue": 8950,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "colour",
+      "@magnet",
+      "magnet_locks",
+      "@reference"
+     ],
+     "story": "My mother’s earrings. She wore them at my wedding. I said I’d never sell them. I said a lot of things before Tuesday.",
+     "weightGrams": 4.27
+    },
+    "patience": 245,
+    "line": "Morning! The 583 gold drop earrings on the wall, is it still for sale? Your tag says 8,836 ₽, but tags are for tourists, no?",
+    "tag": 8836
+   },
+   {
+    "visitId": "vs19_snezhana",
+    "kind": "seller",
+    "wants": "sell",
+    "customer": {
+     "id": "reg_snezhana",
+     "name": "Snezhana Lapina",
+     "archetype": "student",
+     "temperament": "flexible",
+     "knowledge": 0.3,
+     "desperation": 0.5,
+     "portraitKey": "female_party_01",
+     "regularId": "snezhana"
+    },
+    "item": {
+     "id": "is19_snezhana",
+     "defId": "gold_cross_585",
+     "condition": 56,
+     "authenticity": "genuine",
+     "provenance": "heirloom",
+     "trueValue": 6100,
+     "revealed": [],
+     "story": "My christening cross. Mum says never sell it. I’m not selling it, I’m lending it to you. That’s different, isn’t it? Say it’s different.",
+     "weightGrams": 3.14
+    },
+    "patience": 516,
+    "line": "Hi. My teacher says I sing from the throat. I said where else is there. My christening cross. Mum says never sell it. I’m not selling it, I’m lending it to you. That’s different, isn’t it? Say it’s different."
+   },
+   {
+    "visitId": "vr9",
+    "kind": "seller",
+    "wants": "sell",
+    "customer": {
+     "id": "cr7",
+     "name": "Misha",
+     "archetype": "student",
+     "temperament": "desperate",
+     "knowledge": 0.27,
+     "desperation": 0.86,
+     "portraitKey": "male_adult_18"
+    },
+    "item": {
+     "id": "ir8",
+     "defId": "laptop_tosaki_orbita_c40",
+     "condition": 44,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 10100,
+     "revealed": [],
+     "story": "Bought it last September, before term. It's barely a year old.",
+     "weightGrams": 2080.07
+    },
+    "patience": 376
+   },
+   {
+    "visitId": "vrc",
+    "kind": "seller",
+    "wants": "sell",
+    "customer": {
+     "id": "cra",
+     "name": "Kostya",
+     "archetype": "office",
+     "temperament": "flexible",
+     "knowledge": 0.36,
+     "desperation": 0.5,
+     "portraitKey": "male_adult_08"
+    },
+    "item": {
+     "id": "irb",
+     "defId": "gold_earrings_583",
+     "condition": 94,
+     "authenticity": "genuine",
+     "provenance": "unknown",
+     "trueValue": 9750,
+     "revealed": [],
+     "story": "My daughter's. She lost one and her friend made her a copy. No, wait, that's another pair.",
+     "weightGrams": 4.33
+    },
+    "patience": 375
+   },
+   {
+    "visitId": "vrf",
+    "kind": "seller",
+    "wants": "sell",
+    "customer": {
+     "id": "crd",
+     "name": "Oleg",
+     "archetype": "tradesman",
+     "temperament": "stubborn",
+     "knowledge": 0.67,
+     "desperation": 0.48,
+     "portraitKey": "wood_male_01"
+    },
+    "item": {
+     "id": "ire",
+     "defId": "laptop_tosaki_orbita_c40",
+     "condition": 98,
+     "authenticity": "genuine",
+     "provenance": "clean",
+     "trueValue": 15200,
+     "revealed": [],
+     "story": "All my coursework is on it. No, I'm joking, I deleted it. Mostly.",
+     "weightGrams": 2096.77
+    },
+    "patience": 318
+   },
+   {
+    "visitId": "vrl",
+    "kind": "buyer",
+    "customer": {
+     "id": "crk",
+     "name": "Sasha",
+     "archetype": "student",
+     "temperament": "flexible",
+     "knowledge": 0.29,
+     "desperation": 0.65,
+     "portraitKey": "male_adult_16"
+    },
+    "item": {
+     "id": "inh",
+     "defId": "gold_rope_chain_585",
+     "condition": 74,
+     "authenticity": "genuine",
+     "provenance": "heirloom",
+     "trueValue": 18800,
+     "revealed": [
+      "@passport",
+      "@weight",
+      "heft",
+      "@condition",
+      "links",
+      "@magnet",
+      "magnet_clasp",
+      "colour",
+      "@reference"
+     ],
+     "story": "I need it gone by Friday. Rent.",
+     "weightGrams": 10.79
+    },
+    "patience": 180,
+    "line": "Morning! The 585 gold rope chain on the wall, is it still for sale? Your tag says 19,656 ₽, but tags are for tourists, no?",
+    "tag": 19656
+   }
+  ],
+  "current": {
+   "visitId": "vr0",
+   "wants": "sell",
+   "sale": null,
+   "customer": {
+    "id": "cqy",
+    "name": "Tanya",
+    "archetype": "tradesman",
+    "temperament": "flexible",
+    "knowledge": 0.39,
+    "desperation": 0.43,
+    "portraitKey": "female_adult_04"
+   },
+   "elapsed": 49,
+   "phase": "offer",
+   "kind": "seller",
+   "item": {
+    "id": "iqz",
+    "defId": "watch_vostok_amphibia",
+    "condition": 89,
+    "authenticity": "genuine",
+    "provenance": "clean",
+    "trueValue": 5400,
+    "revealed": [
+     "@passport",
+     "@weight",
+     "@condition",
+     "caseback",
+     "@magnet",
+     "magnet_case",
+     "dial",
+     "lugs",
+     "@reference"
+    ],
+    "story": "Proper diving watch. My uncle wore it on the trawlers, Murmansk to Norway.",
+    "weightGrams": 67.77
+   },
+   "line": "Proper diving watch. My uncle wore it on the trawlers, Murmansk to Norway."
+  },
+  "inspect": {
+   "findings": [
+    {
+     "id": "f1",
+     "tool": "passport",
+     "text": "Passport noted: an address on Lodochny Lane, a photo that looks like them. No fuss at all.",
+     "tellId": "@passport",
+     "reveals": "provenance",
+     "polarity": "neutral"
+    },
+    {
+     "id": "f2",
+     "tool": "scale",
+     "text": "Reads 68 g. This model usually weighs 62–70 g.",
+     "reveals": "authenticity",
+     "polarity": "positive",
+     "tellId": "@weight"
+    },
+    {
+     "id": "f3",
+     "tool": "loupe",
+     "text": "Crystal clear, the case barely marked.",
+     "tellId": "@condition",
+     "reveals": "condition",
+     "polarity": "positive"
+    },
+    {
+     "id": "f4",
+     "tool": "loupe",
+     "text": "A screwed back with the diver and 'Amphibia 200 m', worn flat on the high points like the rest.",
+     "tellId": "caseback",
+     "reveals": "authenticity",
+     "polarity": "positive",
+     "hotspot": "caseback"
+    },
+    {
+     "id": "f5",
+     "tool": "magnet",
+     "tellId": "@magnet",
+     "reveals": "authenticity",
+     "text": "The case ignores the magnet.",
+     "polarity": "neutral"
+    },
+    {
+     "id": "f6",
+     "tool": "magnet",
+     "text": "The case ignores the magnet; only the crown stem stirs.",
+     "tellId": "magnet_case",
+     "reveals": "authenticity",
+     "polarity": "neutral",
+     "hotspot": "crown"
+    },
+    {
+     "id": "f7",
+     "tool": "loupe",
+     "text": "The dial print is fine and a little matt; the lume plots have aged to the same even cream as the hands.",
+     "tellId": "dial",
+     "reveals": "authenticity",
+     "polarity": "positive",
+     "hotspot": "dial"
+    },
+    {
+     "id": "f8",
+     "tool": "loupe",
+     "text": "Brushed lugs under honest desk scratches; the edges still sharp.",
+     "tellId": "lugs",
+     "reveals": "condition",
+     "polarity": "neutral",
+     "hotspot": "lugs"
+    },
+    {
+     "id": "f9",
+     "tool": "reference",
+     "tellId": "@reference",
+     "text": "The old price guide lists the Vostok Amphibia diver at 3,650 ₽–7,600 ₽ in good condition.",
+     "polarity": "neutral"
+    }
+   ],
+   "toolUses": {
+    "passport": 1,
+    "scale": 1,
+    "loupe": 2,
+    "magnet": 1,
+    "reference": 1
+   },
+   "estimate": null
+  },
+  "haggle": null,
+  "day": {
+   "phase": "open",
+   "clock": 49,
+   "served": 2,
+   "total": 14,
+   "openingCash": 23108,
+   "log": [
+    {
+     "kind": "redeem",
+     "amount": 3850,
+     "text": "Alyona Zharkova redeemed the Galaxia Stella 4",
+     "itemId": "isf_alyona",
+     "defId": "phone_galaxia_stella4"
+    }
+   ],
+   "newsRead": true,
+   "nextArrival": 31.00697204004973,
+   "repDelta": {
+    "neighbourhood": 0.01
+   }
+  },
+  "history": [
+   {
+    "day": 1,
+    "openingCash": 80000,
+    "closingCash": 71144,
+    "bought": 1,
+    "spent": 3139,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 1,
+    "expenses": 0,
+    "loaned": 5717,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 2,
+    "openingCash": 71144,
+    "closingCash": 68698,
+    "bought": 2,
+    "spent": 2446,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 3,
+    "expenses": 0,
+    "loaned": 0,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 3,
+    "openingCash": 68698,
+    "closingCash": 64098,
+    "bought": 0,
+    "spent": 0,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 2,
+    "expenses": 0,
+    "loaned": 4600,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 4,
+    "openingCash": 64098,
+    "closingCash": 58572,
+    "bought": 0,
+    "spent": 0,
+    "sold": 2,
+    "earned": 2874,
+    "walkouts": 2,
+    "expenses": 0,
+    "loaned": 8400,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 5,
+    "openingCash": 58572,
+    "closingCash": 51746,
+    "bought": 3,
+    "spent": 4426,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 1,
+    "expenses": 0,
+    "loaned": 2400,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 6,
+    "openingCash": 51746,
+    "closingCash": 51746,
+    "bought": 0,
+    "spent": 0,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 2,
+    "expenses": 0,
+    "loaned": 0,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 7,
+    "openingCash": 51746,
+    "closingCash": 23009,
+    "bought": 2,
+    "spent": 26037,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 2,
+    "expenses": 0,
+    "loaned": 2700,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 8,
+    "openingCash": 23009,
+    "closingCash": 19199,
+    "bought": 1,
+    "spent": 810,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 2,
+    "expenses": 0,
+    "loaned": 3000,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 9,
+    "openingCash": 19199,
+    "closingCash": 15429,
+    "bought": 0,
+    "spent": 0,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 3,
+    "expenses": 0,
+    "loaned": 3770,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 10,
+    "openingCash": 15429,
+    "closingCash": 5036,
+    "bought": 3,
+    "spent": 11113,
+    "sold": 1,
+    "earned": 720,
+    "walkouts": 3,
+    "expenses": 0,
+    "loaned": 0,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 11,
+    "openingCash": 5036,
+    "closingCash": 6389,
+    "bought": 3,
+    "spent": 14589,
+    "sold": 3,
+    "earned": 18942,
+    "walkouts": 2,
+    "expenses": 0,
+    "loaned": 3000,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 12,
+    "openingCash": 6389,
+    "closingCash": 11109,
+    "bought": 0,
+    "spent": 0,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 2,
+    "expenses": 0,
+    "loaned": 2200,
+    "redeemed": 6920,
+    "stolen": 0
+   },
+   {
+    "day": 13,
+    "openingCash": 11109,
+    "closingCash": 2489,
+    "bought": 0,
+    "spent": 0,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 2,
+    "expenses": 0,
+    "loaned": 8620,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 14,
+    "openingCash": 2489,
+    "closingCash": 41351,
+    "bought": 0,
+    "spent": 0,
+    "sold": 1,
+    "earned": 41708,
+    "walkouts": 3,
+    "expenses": 0,
+    "loaned": 2846,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 15,
+    "openingCash": 41351,
+    "closingCash": 36311,
+    "bought": 0,
+    "spent": 0,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 1,
+    "expenses": 0,
+    "loaned": 5040,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 16,
+    "openingCash": 36311,
+    "closingCash": 27952,
+    "bought": 3,
+    "spent": 9309,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 5,
+    "expenses": 0,
+    "loaned": 0,
+    "redeemed": 3750,
+    "stolen": 0
+   },
+   {
+    "day": 17,
+    "openingCash": 27952,
+    "closingCash": 34191,
+    "bought": 1,
+    "spent": 743,
+    "sold": 1,
+    "earned": 5362,
+    "walkouts": 1,
+    "expenses": 0,
+    "loaned": 430,
+    "redeemed": 2050,
+    "stolen": 1
+   },
+   {
+    "day": 18,
+    "openingCash": 34191,
+    "closingCash": 15215,
+    "bought": 2,
+    "spent": 12076,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 3,
+    "expenses": 0,
+    "loaned": 6900,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 19,
+    "openingCash": 15215,
+    "closingCash": 20065,
+    "bought": 0,
+    "spent": 0,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 0,
+    "expenses": 0,
+    "loaned": 0,
+    "redeemed": 4850,
+    "stolen": 0
+   },
+   {
+    "day": 20,
+    "openingCash": 20065,
+    "closingCash": 28199,
+    "bought": 0,
+    "spent": 0,
+    "sold": 1,
+    "earned": 7104,
+    "walkouts": 3,
+    "expenses": 0,
+    "loaned": 0,
+    "redeemed": 1030,
+    "stolen": 0
+   },
+   {
+    "day": 21,
+    "openingCash": 28199,
+    "closingCash": 53949,
+    "bought": 0,
+    "spent": 0,
+    "sold": 3,
+    "earned": 20300,
+    "walkouts": 3,
+    "expenses": 0,
+    "loaned": 0,
+    "redeemed": 5450,
+    "stolen": 0
+   },
+   {
+    "day": 22,
+    "openingCash": 53949,
+    "closingCash": 43736,
+    "bought": 3,
+    "spent": 9534,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 3,
+    "expenses": 0,
+    "loaned": 2039,
+    "redeemed": 1360,
+    "stolen": 0
+   },
+   {
+    "day": 23,
+    "openingCash": 43736,
+    "closingCash": 45560,
+    "bought": 1,
+    "spent": 1296,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 3,
+    "expenses": 0,
+    "loaned": 0,
+    "redeemed": 3120,
+    "stolen": 0
+   },
+   {
+    "day": 24,
+    "openingCash": 45560,
+    "closingCash": 43625,
+    "bought": 1,
+    "spent": 115,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 4,
+    "expenses": 0,
+    "loaned": 1820,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 25,
+    "openingCash": 43625,
+    "closingCash": 46982,
+    "bought": 1,
+    "spent": 3665,
+    "sold": 2,
+    "earned": 4800,
+    "walkouts": 1,
+    "expenses": 0,
+    "loaned": 648,
+    "redeemed": 2870,
+    "stolen": 0
+   },
+   {
+    "day": 26,
+    "openingCash": 46982,
+    "closingCash": 44511,
+    "bought": 1,
+    "spent": 4000,
+    "sold": 1,
+    "earned": 12009,
+    "walkouts": 0,
+    "expenses": 0,
+    "loaned": 10480,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 27,
+    "openingCash": 44511,
+    "closingCash": 43539,
+    "bought": 0,
+    "spent": 0,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 4,
+    "expenses": 0,
+    "loaned": 972,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 28,
+    "openingCash": 43539,
+    "closingCash": 45700,
+    "bought": 1,
+    "spent": 3960,
+    "sold": 2,
+    "earned": 3050,
+    "walkouts": 1,
+    "expenses": 0,
+    "loaned": 2119,
+    "redeemed": 5190,
+    "stolen": 0
+   },
+   {
+    "day": 29,
+    "openingCash": 45700,
+    "closingCash": 1093,
+    "bought": 1,
+    "spent": 1107,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 0,
+    "expenses": 43500,
+    "loaned": 0,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 30,
+    "openingCash": 1093,
+    "closingCash": 4243,
+    "bought": 1,
+    "spent": 450,
+    "sold": 1,
+    "earned": 3600,
+    "walkouts": 2,
+    "expenses": 0,
+    "loaned": 0,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 31,
+    "openingCash": 4243,
+    "closingCash": 17203,
+    "bought": 0,
+    "spent": 0,
+    "sold": 2,
+    "earned": 14500,
+    "walkouts": 0,
+    "expenses": 0,
+    "loaned": 1540,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 32,
+    "openingCash": 17203,
+    "closingCash": 13047,
+    "bought": 0,
+    "spent": 0,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 1,
+    "expenses": 0,
+    "loaned": 986,
+    "redeemed": 830,
+    "stolen": 0
+   },
+   {
+    "day": 33,
+    "openingCash": 13047,
+    "closingCash": 7295,
+    "bought": 0,
+    "spent": 0,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 1,
+    "expenses": 0,
+    "loaned": 5752,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 34,
+    "openingCash": 7295,
+    "closingCash": 796,
+    "bought": 0,
+    "spent": 0,
+    "sold": 1,
+    "earned": 303,
+    "walkouts": 3,
+    "expenses": 0,
+    "loaned": 6802,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 35,
+    "openingCash": 796,
+    "closingCash": 357,
+    "bought": 1,
+    "spent": 1539,
+    "sold": 0,
+    "earned": 0,
+    "walkouts": 3,
+    "expenses": 0,
+    "loaned": 1760,
+    "redeemed": 2860,
+    "stolen": 0
+   },
+   {
+    "day": 36,
+    "openingCash": 357,
+    "closingCash": 10337,
+    "bought": 0,
+    "spent": 0,
+    "sold": 2,
+    "earned": 8900,
+    "walkouts": 0,
+    "expenses": 0,
+    "loaned": 820,
+    "redeemed": 1900,
+    "stolen": 0
+   },
+   {
+    "day": 37,
+    "openingCash": 10337,
+    "closingCash": 13156,
+    "bought": 1,
+    "spent": 171,
+    "sold": 1,
+    "earned": 770,
+    "walkouts": 1,
+    "expenses": 3000,
+    "loaned": 0,
+    "redeemed": 5220,
+    "stolen": 0
+   },
+   {
+    "day": 38,
+    "openingCash": 13156,
+    "closingCash": 12569,
+    "bought": 1,
+    "spent": 3787,
+    "sold": 2,
+    "earned": 8550,
+    "walkouts": 1,
+    "expenses": 0,
+    "loaned": 7500,
+    "redeemed": 2150,
+    "stolen": 0
+   },
+   {
+    "day": 39,
+    "openingCash": 12569,
+    "closingCash": 4242,
+    "bought": 1,
+    "spent": 9360,
+    "sold": 1,
+    "earned": 7333,
+    "walkouts": 0,
+    "expenses": 0,
+    "loaned": 6300,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 40,
+    "openingCash": 4242,
+    "closingCash": 5085,
+    "bought": 0,
+    "spent": 0,
+    "sold": 1,
+    "earned": 843,
+    "walkouts": 1,
+    "expenses": 0,
+    "loaned": 0,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 41,
+    "openingCash": 5085,
+    "closingCash": 2479,
+    "bought": 1,
+    "spent": 11016,
+    "sold": 2,
+    "earned": 9500,
+    "walkouts": 0,
+    "expenses": 0,
+    "loaned": 5320,
+    "redeemed": 4230,
+    "stolen": 0
+   },
+   {
+    "day": 42,
+    "openingCash": 2479,
+    "closingCash": 9571,
+    "bought": 0,
+    "spent": 0,
+    "sold": 2,
+    "earned": 7492,
+    "walkouts": 0,
+    "expenses": 0,
+    "loaned": 400,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 43,
+    "openingCash": 9571,
+    "closingCash": 2389,
+    "bought": 1,
+    "spent": 6700,
+    "sold": 1,
+    "earned": 5700,
+    "walkouts": 0,
+    "expenses": 0,
+    "loaned": 6182,
+    "redeemed": 0,
+    "stolen": 0
+   },
+   {
+    "day": 44,
+    "openingCash": 2389,
+    "closingCash": 23108,
+    "bought": 1,
+    "spent": 5200,
+    "sold": 2,
+    "earned": 28219,
+    "walkouts": 2,
+    "expenses": 0,
+    "loaned": 2300,
+    "redeemed": 0,
+    "stolen": 0
+   }
+  ],
+  "crime": {
+   "heat": 0,
+   "pressure": 0.4,
+   "fenceTrust": -0.2,
+   "flags": [],
+   "bulletin": [
+    {
+     "id": "bp_0",
+     "day": 25,
+     "defId": "silver_glass_holder_875",
+     "text": "875 silver tea glass holder, well worn. Taken from a student hostel on Tkachey Lane early on Monday.",
+     "itemId": "isq_bulletin_bp_0"
+    },
+    {
+     "id": "bx_0",
+     "day": 33,
+     "defId": "laptop_tosaki_orbita_c40",
+     "text": "Tosaki Orbita C40 laptop, well worn. Taken from a student hostel on Tkachey Lane early on Tuesday.",
+     "itemId": "isz_margarita"
+    },
+    {
+     "id": "b15_0",
+     "day": 41,
+     "defId": "books_mostizdat_encyclopedia",
+     "text": "Mostizdat Great Encyclopedia, light wear. Taken from a student hostel on Tkachey Lane on Wednesday afternoon."
+    },
+    {
+     "id": "b17_0",
+     "day": 43,
+     "defId": "skates_ledokol_hockey",
+     "text": "Ledokol Vector 70 hockey skates, light wear. Taken from a stall at the Zatonny market on Saturday afternoon."
+    }
+   ],
+   "volkova": {
+    "met": true,
+    "trust": 0.45,
+    "nextDay": 0,
+    "lies": 0,
+    "caught": 0,
+    "bribes": 0
+   },
+   "fence": {
+    "met": true,
+    "deals": 0,
+    "refusals": 4,
+    "nextDay": 71
+   },
+   "events": [
+    {
+     "day": 56,
+     "kind": "police.trail",
+     "data": {
+      "item": "is15_zhora",
+      "def": "gold_bracelet_585",
+      "seller": "Zhora",
+      "bought": 41,
+      "passport": 1,
+      "tape": 0,
+      "bulletin": 0,
+      "heat": 0.08
+     }
+    },
+    {
+     "day": 47,
+     "kind": "police.bring",
+     "data": {
+      "entry": "b17_0"
+     }
+    }
+   ]
+  },
+  "career": {
+   "axes": {
+    "clean": 1,
+    "heart": 10
+   },
+   "end": null
+  },
+  "staff": {
+   "hired": false,
+   "sinceDay": 0,
+   "mode": "next",
+   "categories": [],
+   "accuracyMod": 0,
+   "busy": null,
+   "pending": [],
+   "record": {
+    "served": 0,
+    "bought": 0,
+    "lent": 0,
+    "spent": 0,
+    "fakes": 0,
+    "insults": 0,
+    "wages": 0
+   }
+  },
+  "story": {
+   "arcs": {
+    "protection": {
+     "beats": {
+      "protection.asking": {
+       "day": 3,
+       "outcome": "talked",
+       "choice": "gone"
+      },
+      "protection.offer": {
+       "day": 12,
+       "outcome": "talked",
+       "choice": "refuse"
+      },
+      "protection.glue": {
+       "day": 16,
+       "outcome": "talked",
+       "choice": "refuse"
+      },
+      "protection.bakery": {
+       "day": 28,
+       "outcome": "talked"
+      }
+     }
+    },
+    "laptop": {
+     "beats": {
+      "laptop.rent": {
+       "day": 4,
+       "outcome": "pawned",
+       "choice": "explain",
+       "ratio": 0.372,
+       "loan": {
+        "id": "l2t",
+        "end": "redeemed",
+        "day": 12
+       }
+      },
+      "laptop.shoes": {
+       "day": 13,
+       "outcome": "pawned",
+       "ratio": 0.417,
+       "loan": {
+        "id": "l86",
+        "end": "redeemed",
+        "day": 21
+       }
+      },
+      "laptop.retake": {
+       "day": 22,
+       "outcome": "passed"
+      },
+      "laptop.mum": {
+       "day": 28,
+       "outcome": "talked"
+      }
+     },
+     "ended": true
+    },
+    "medals": {
+     "beats": {
+      "medals.roof": {
+       "day": 4,
+       "outcome": "walked"
+      },
+      "medals.second": {
+       "day": 12,
+       "outcome": "passed"
+      },
+      "medals.truth": {
+       "day": 14,
+       "outcome": "talked",
+       "choice": "truth"
+      },
+      "medals.tea": {
+       "day": 20,
+       "outcome": "talked"
+      }
+     },
+     "ended": true
+    },
+    "rolex": {
+     "beats": {
+      "rolex.dubai": {
+       "day": 6,
+       "outcome": "passed"
+      },
+      "rolex.omeca": {
+       "day": 13,
+       "outcome": "passed",
+       "choice": "humour"
+      },
+      "rolex.ramil": {
+       "day": 25,
+       "outcome": "passed",
+       "choice": "money"
+      },
+      "rolex.real": {
+       "day": 32,
+       "outcome": "passed"
+      },
+      "rolex.across": {
+       "day": 41,
+       "outcome": "talked"
+      }
+     },
+     "ended": true
+    },
+    "fence": {
+     "beats": {
+      "fence.meet": {
+       "day": 14,
+       "outcome": "talked",
+       "choice": "refuse"
+      },
+      "fence.notebook": {
+       "day": 35,
+       "outcome": "talked",
+       "choice": "refuse"
+      }
+     }
+    },
+    "snezhana": {
+     "beats": {
+      "snezhana.audition": {
+       "day": 18,
+       "outcome": "talked",
+       "choice": "no_thanks"
+      },
+      "snezhana.boat": {
+       "day": 26,
+       "outcome": "talked"
+      }
+     }
+    },
+    "volkova": {
+     "beats": {
+      "volkova.father": {
+       "day": 18,
+       "outcome": "walked"
+      },
+      "volkova.inform": {
+       "day": 21,
+       "outcome": "talked",
+       "choice": "stay_out"
+      },
+      "volkova.source": {
+       "day": 22,
+       "outcome": "talked",
+       "choice": "source_yes"
+      },
+      "volkova.stakeout": {
+       "day": 31,
+       "outcome": "left",
+       "choice": "ring"
+      },
+      "volkova.patrol": {
+       "day": 38,
+       "outcome": "talked"
+      },
+      "volkova.recital": {
+       "day": 45,
+       "outcome": "talked",
+       "choice": "go"
+      }
+     }
+    },
+    "collector": {
+     "beats": {
+      "collector.wish": {
+       "day": 19,
+       "outcome": "talked"
+      },
+      "collector.icon": {
+       "day": 27,
+       "outcome": "passed"
+      },
+      "collector.elsewhere": {
+       "day": 37,
+       "outcome": "talked"
+      }
+     },
+     "ended": true
+    },
+    "jamshid": {
+     "beats": {
+      "jamshid.monday": {
+       "day": 29,
+       "outcome": "passed"
+      }
+     }
+    },
+    "flood": {
+     "beats": {
+      "flood.sandbags": {
+       "day": 32,
+       "outcome": "talked",
+       "choice": "flood_sandbags"
+      },
+      "flood.pump": {
+       "day": 37,
+       "outcome": "talked",
+       "choice": "pump_lend"
+      },
+      "flood.family": {
+       "day": 38,
+       "outcome": "bought",
+       "ratio": 0.423
+      },
+      "flood.storage": {
+       "day": 39,
+       "outcome": "talked",
+       "choice": "store_free"
+      },
+      "flood.credit": {
+       "day": 40,
+       "outcome": "talked",
+       "choice": "credit_no"
+      },
+      "flood.salvage": {
+       "day": 41,
+       "outcome": "bought",
+       "ratio": 0.346
+      }
+     }
+    },
+    "prokhor": {
+     "beats": {
+      "prokhor.brother": {
+       "day": 35,
+       "outcome": "talked",
+       "choice": "tell"
+      }
+     }
+    },
+    "klava": {
+     "beats": {
+      "klava.route": {
+       "day": 36,
+       "outcome": "talked",
+       "choice": "sign"
+      }
+     }
+    },
+    "lera": {
+     "beats": {
+      "lera.rates": {
+       "day": 36,
+       "outcome": "talked",
+       "choice": "show"
+      }
+     }
+    },
+    "zhanna": {
+     "beats": {
+      "zhanna.chain": {
+       "day": 39,
+       "outcome": "passed"
+      }
+     }
+    },
+    "dilnoza": {
+     "beats": {
+      "dilnoza.letter": {
+       "day": 42,
+       "outcome": "talked",
+       "choice": "petition"
+      }
+     }
+    },
+    "grisha": {
+     "beats": {
+      "grisha.reference": {
+       "day": 42,
+       "outcome": "talked",
+       "choice": "write"
+      },
+      "grisha.zhora": {
+       "day": 43,
+       "outcome": "talked",
+       "choice": "right"
+      }
+     }
+    },
+    "flood_talk": {
+     "beats": {
+      "flood_talk.yevstafy_plain": {
+       "day": 43,
+       "outcome": "talked"
+      }
+     }
+    },
+    "zakhar": {
+     "beats": {
+      "zakhar.game": {
+       "day": 44,
+       "outcome": "talked",
+       "choice": "no_thanks"
+      }
+     }
+    },
+    "artur": {
+     "beats": {
+      "artur.alisa": {
+       "day": 44,
+       "outcome": "talked",
+       "choice": "recommend"
+      }
+     }
+    }
+   },
+   "pendingEvents": [],
+   "flags": [
+    "protection.gusev_debt",
+    "protection.refused",
+    "protection.running",
+    "police.met",
+    "police.tea",
+    "collector.asked",
+    "medals_conman_known",
+    "volkova.source",
+    "snezhana_boat",
+    "collector.passed",
+    "protection.warned",
+    "volkova.rang",
+    "flood.sandbags",
+    "rolex_real_missed",
+    "prokhor_message",
+    "klava_petition",
+    "flood.hit",
+    "flood.dry",
+    "flood.hero_pump",
+    "heart.flood_pump",
+    "flood.hero_storage",
+    "heart.flood_storage",
+    "flood.vulture_salvage",
+    "dilnoza_petition",
+    "heart.grisha_reference",
+    "artur_alisa_slot",
+    "heart.volkova_recital"
+   ],
+   "boosts": []
+  },
+  "reputation": {
+   "general": -77,
+   "byGroup": {
+    "neighbourhood": 0.652,
+    "youth": 0.16,
+    "police": 0.08,
+    "mob": -0.17,
+    "specialists": 0
+   }
+  },
+  "stats": {
+   "customersSeen": 408,
+   "itemsBought": 38,
+   "itemsSold": 35,
+   "totalSpent": 146588,
+   "totalEarned": 212579,
+   "bestDeal": 21233,
+   "worstDeal": -3376,
+   "fakesBought": 2,
+   "itemsStolen": 1,
+   "peopleHelped": 24,
+   "peopleHurt": 0
+  },
+  "settings": {
+   "reduceMotion": false,
+   "textScale": 1
+  },
+  "narration": "The radiator knocks twice and goes quiet."
+ },
+ "slot": 1
+}

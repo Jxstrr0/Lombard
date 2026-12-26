@@ -72,6 +72,11 @@ export class Guide {
     this.text = el('p', 'guide-text')
     this.close = createButton({ id: 'guide-skip', label: t('guide.skip'), variant: 'ghost', onPress: () => this.finish() })
     this.root.append(this.text, this.close)
+    // What sits at the top of the screen moves down by the card's height, so it is never under it (feel.css).
+    new ResizeObserver(() => {
+      const h = this.root.offsetHeight
+      this.mount.style.setProperty('--guide-h', h > 0 ? `${h + 8}px` : '0px')
+    }).observe(this.root)
   }
 
   /** A card is up and the deal is still open: the shop clock waits. */

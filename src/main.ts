@@ -664,6 +664,8 @@ async function boot(): Promise<void> {
     if (document.hidden || ui.mode !== 'game' || movedOn) return
     // A tip is up: the customer waits while the player reads.
     if (ui.guide.holding) return
+    // So is Settings: nobody loses patience while the player makes a backup (1.15.1.0).
+    if (ui.settingsOpen) return
     const s = store.get()
     if (s.day.phase !== 'open') return
     // At the counter the clock runs until the visit is resolved; with the counter

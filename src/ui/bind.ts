@@ -326,6 +326,11 @@ export class Ui {
     if (this.settings.isOpen) this.settings.renderKept()
   }
 
+  /** Settings covers the counter: the shop clock waits. */
+  get settingsOpen(): boolean {
+    return this.settings.isOpen
+  }
+
   /**
    * This slot's career was saved in another tab after this one read it. A notice
    * covers the game until the player loads the newer save (`load`).

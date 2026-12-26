@@ -2415,6 +2415,38 @@ html {
   }
 }
 
+/* The phone won't store the career (1.15.1.0): a slim bar under the shop's strip, until a save lands. */
+.unsaved-bar {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--hud-h) + 8px);
+  z-index: 15;
+  width: min(460px, calc(100vw - 24px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 3px;
+  border: 1px solid var(--ink-red);
+  background: var(--stock);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+}
+
+.unsaved-bar p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.unsaved-bar .btn {
+  flex: none;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+
 .settings-foot {
   margin: 14px 0 0;
   font-size: 0.6875rem;

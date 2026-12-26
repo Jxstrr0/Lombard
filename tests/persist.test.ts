@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { openDB } from 'idb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { closeAutosave, deleteCareer, deleteSlot, flushSaves, listCareers, listSlots, loadLatestCareer, loadSlot, onSavedElsewhere, putInSlot, savedElsewhere, saveCareer, slotChanged } from '../src/persist/autosave'
+import { closeAutosave, deleteCareer, deleteSlot, flushSaves, listCareers, listSlots, loadLatestCareer, loadSlot, onSavedElsewhere, onSaveResult, putInSlot, savedElsewhere, saveCareer, slotChanged } from '../src/persist/autosave'
 import { reducer } from '../src/game/actions'
 import { CURRENT_VERSION } from '../src/game/save/migrations'
 import { type GameState } from '../src/game/state'
@@ -23,6 +23,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   onSavedElsewhere(null)
+  onSaveResult(null)
   await closeAutosave()
   vi.restoreAllMocks()
 })
@@ -418,6 +419,20 @@ describe('storage failures never throw', () => {
     put.mockRestore()
     await saveCareer(career('q', 1, 3))
     expect((await loadLatestCareer())?.cash).toBe(3)
+  })
+
+  it('says when a write failed, and when one lands again (1.15.1.0)', async () => {
+    const heard: boolean[] = []
+    onSaveResult((ok) => heard.push(ok))
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    await saveCareer(career('q'))
+    expect(await putInSlot(career('q2'), 1)).toBeNull()
+    put.mockRestore()
+    await saveCareer(career('q'))
+    await putInSlot(career('q2'), 1)
+    expect(heard).toEqual([false, false, true, true])
   })
 
   it('every slot reads as unread, never empty, without IndexedDB (1.15.1.0)', async () => {

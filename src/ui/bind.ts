@@ -100,6 +100,8 @@ export interface UiDeps {
   mainMenu(): void
   /** "Slot 2", or null for an unsaved review career. */
   slotLabel(): string | null
+  /** True while the career in play is not being kept on this phone. */
+  notSaved(): boolean
   setReduceMotion(on: boolean): void
   setTextScale(scale: number): void
   /** Title screen actions (main does the storage work). */
@@ -162,6 +164,8 @@ export class Ui {
   private reminderText: HTMLElement
   /** The backup reminder already had its one showing this session. */
   private reminderDone = false
+  /** "Your progress isn't being saved": put away with its cross, back when saving fails again. */
+  private notSaved: HTMLElement
   /** The two-tab notice: over everything, one button (see `showSavedElsewhere`). */
   private elsewhere: HTMLElement
   private elsewhereText: HTMLElement
@@ -202,6 +206,7 @@ export class Ui {
       replaceState: deps.replaceState,
       mainMenu: deps.mainMenu,
       slotLabel: deps.slotLabel,
+      notSaved: deps.notSaved,
       setReduceMotion: deps.setReduceMotion,
       setTextScale: deps.setTextScale,
       getSound: deps.getSound,
@@ -262,6 +267,19 @@ export class Ui {
     mount.appendChild(reminder)
     this.reminder = reminder
 
+    // --- the phone won't store the career: a slim bar at the top until a save lands
+    const notSaved = el('aside', 'unsaved-bar menu')
+    notSaved.dataset.id = 'unsaved'
+    notSaved.hidden = true
+    notSaved.setAttribute('role', 'alert')
+    notSaved.append(
+      el('p', '', t('unsaved.text')),
+      createButton({ id: 'unsaved-code', label: t('unsaved.code'), variant: 'secondary', onPress: openSettings }),
+      createButton({ id: 'unsaved-close', label: '', icon: 'close', variant: 'ghost', ariaLabel: t('common.close'), onPress: () => (notSaved.hidden = true) }),
+    )
+    mount.appendChild(notSaved)
+    this.notSaved = notSaved
+
     // --- two tabs: this career was saved in another tab, so this copy is old. Nothing behind the notice can be pressed.
     const elsewhere = el('div', 'overlay elsewhere-overlay')
     elsewhere.dataset.id = 'elsewhere'
@@ -302,6 +320,12 @@ export class Ui {
     return this.shop.isOpen
   }
 
+  /** Main calls this when saving starts or stops failing. */
+  updateNotSaved(): void {
+    this.notSaved.hidden = this._mode !== 'game' || !this.deps.notSaved()
+    if (this.settings.isOpen) this.settings.renderKept()
+  }
+
   /**
    * This slot's career was saved in another tab after this one read it. A notice
    * covers the game until the player loads the newer save (`load`).
@@ -329,6 +353,7 @@ export class Ui {
     this.office.close()
     this.settings.close()
     this.reminder.hidden = true
+    this.notSaved.hidden = true
     this.guide.hide()
     this.title.render(slots)
     this.title.root.hidden = false
@@ -349,6 +374,7 @@ export class Ui {
     this.title.root.hidden = true
     this.endingStep = endingStep
     this.render(this.deps.store.get(), null)
+    this.updateNotSaved()
   }
 
   /** Same, without rendering (main renders right after). */

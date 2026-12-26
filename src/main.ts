@@ -70,7 +70,7 @@ import { LookGestures } from './input/look'
 import { finishDay, keepRun, loadDaily, todayKey } from './persist/daily'
 import type { DailyRun } from './ui/screens/daily'
 import { syncPassport } from './persist/passport'
-import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElsewhere, putInSlot, readAllSlots, savedElsewhere, saveCareer, slotChanged } from './persist/autosave'
+import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElsewhere, onSaveResult, putInSlot, readAllSlots, savedElsewhere, saveCareer, slotChanged } from './persist/autosave'
 import { Cloud } from './persist/cloud'
 import { joinSlots } from './game/save/cloudCopy'
 import { mostRecentSlot, SLOT_NUMBERS, type SlotNo } from './game/save/slots'
@@ -236,6 +236,8 @@ async function boot(): Promise<void> {
   const seedParam = seedGiven ? seedRaw : 1
   /** The slot being played; null on the title screen and for a review career (nothing is saved then). */
   let activeSlot: SlotNo | null = null
+  /** False while this phone refuses to store the career (full or broken storage). */
+  let saving = true
   /** Another tab saved the career being played: this tab's copy is old, and nothing here is saved until the newer save is loaded. */
   let movedOn = false
   let initial: GameState | null = null
@@ -359,6 +361,7 @@ async function boot(): Promise<void> {
       void putInSlot(s, slot).then((stored) => enter(stored ?? s))
     },
     mainMenu: () => void mainMenu(),
+    notSaved: () => !review && !daily && (!activeSlot || !saving),
     slotLabel: () => (activeSlot ? t('common.slotLower', { slot: activeSlot }) : null),
     setTextScale: (scale) => {
       saveTextScale(scale)
@@ -522,6 +525,12 @@ async function boot(): Promise<void> {
     movedOn = true
     ui.showSavedElsewhere(slot, () => void loadNewer(slot))
   }
+  // Every write is heard: a bar and Settings say so while the career isn't being kept.
+  onSaveResult((ok) => {
+    if (ok === saving) return
+    saving = ok
+    ui.updateNotSaved()
+  })
   // An autosave was refused because the stored career is newer than this tab's copy.
   onSavedElsewhere(savedInAnotherTab)
   // Coming back to this tab: look before the player plays on from an old copy.

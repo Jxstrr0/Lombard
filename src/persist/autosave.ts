@@ -151,6 +151,13 @@ function makeRecord(state: GameState, slot: SlotNo | undefined): CareerRecord {
   return rec
 }
 
+/** Hears whether the last write of a career landed (1.15.1.0), so the player can be told when nothing is being kept. */
+let saveResult: ((ok: boolean) => void) | null = null
+
+export function onSaveResult(fn: ((ok: boolean) => void) | null): void {
+  saveResult = fn
+}
+
 async function writeOne(state: GameState, slot: SlotNo | undefined): Promise<void> {
   const careerId = state.meta.careerId
   let refused = false
@@ -172,8 +179,10 @@ async function writeOne(state: GameState, slot: SlotNo | undefined): Promise<voi
     }
   } catch (err) {
     warn('save', err)
+    saveResult?.(false)
     return
   }
+  saveResult?.(true)
   if (refused) {
     try {
       elsewhere?.(careerId)
@@ -439,9 +448,11 @@ export async function putInSlot(state: GameState, slot: SlotNo): Promise<GameSta
     await tx.done
     // A deliberate replace (new career, loaded save code): this tab's copy is now the stored one.
     seen.set(rec.careerId, rec.savedAt)
+    saveResult?.(true)
     return stored
   } catch (err) {
     warn('slot write', err)
+    saveResult?.(false)
     return null
   }
 }

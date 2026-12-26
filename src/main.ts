@@ -357,7 +357,7 @@ async function boot(): Promise<void> {
   // --- UI --------------------------------------------------------------------
   // ?lull=0: nobody walks in by themselves; only the Next customer button calls them (review, screenshots).
   const manualNext = params.get('lull') === '0'
-  const ui = new Ui(app, {
+  const ui: Ui = new Ui(app, {
     store,
     manualNext,
     // In-game Load save code: the loaded career takes over this slot (the old one is deleted).
@@ -367,7 +367,8 @@ async function boot(): Promise<void> {
       void putInSlot(s, slot).then((stored) => enter(stored ?? s))
     },
     mainMenu: () => void mainMenu(),
-    notSaved: () => !review && !daily && (!activeSlot || !saving),
+    // Nothing is being played on the title, so there is nothing to warn about there.
+    notSaved: () => ui.mode !== 'title' && !review && !daily && (!activeSlot || !saving),
     slotLabel: () => (activeSlot ? t('common.slotLower', { slot: activeSlot }) : null),
     setTextScale: (scale) => {
       saveTextScale(scale)

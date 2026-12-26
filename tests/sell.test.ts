@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { ITEM_DEFS, getItemDef } from '../src/data/items'
 import { saleLines } from '../src/data/saleLines'
 import { tuning } from '../src/data/tuning'
 import { reducer, type Action } from '../src/game/actions'
+import { claimedValue } from '../src/game/appraise/value'
 import { generateItem } from '../src/game/items/generate'
 import { Rng } from '../src/game/rng'
 import { planBuyers, saleRound, sellChance, startSale } from '../src/game/sell/buyer'
@@ -198,6 +199,38 @@ describe('sale haggle', () => {
     }
     expect(avg(1)).toBeLessThan(avg(0) * 0.8)
     expect(avg(1)).toBeLessThan(fake!.trueValue * 1.4)
+  })
+
+  /** Many buyers for many pieces; `worth` is what the piece is worth, or for a fake what it would be if it were real. */
+  function ceilings(tagOf: (worth: number) => number): { item: ItemInstance; worth: number; tag: number; ceiling: number }[] {
+    const s = startedState(1, 'c1')
+    const rng = new Rng(21)
+    return makeItems(20, 600).map((item, i) => {
+      const worth = item.authenticity === 'genuine' ? item.trueValue : Math.max(item.trueValue, claimedValue(getItemDef(item.defId), item))
+      const tag = tagOf(worth)
+      return { item, worth, tag, ceiling: startSale(s, item, tag, walkIn(TEMPERAMENTS[i % 4]!, rng.next()), rng).ceiling }
+    })
+  }
+
+  it('nobody pays more than about 3 times what a piece is worth, whatever the tag (1.15.2.0)', () => {
+    const all = ceilings(() => tuning.shop.maxTag)
+    expect(all.some((x) => x.item.authenticity !== 'genuine')).toBe(true)
+    for (const x of all) expect(x.ceiling, x.item.defId).toBeLessThanOrEqual(x.worth * tuning.sell.maxOverWorth)
+  })
+
+  it('the cap leaves honest tags alone: a fake still sells for what it passes for', () => {
+    // A tag of up to 3 times the worth can't reach the cap, and naive buyers still pay far over a fake's own worth.
+    const S = tuning.sell as { maxOverWorth: number }
+    const cap = S.maxOverWorth
+    onTestFinished(() => void (S.maxOverWorth = cap))
+    for (const mult of [1, 1.5, 3]) {
+      const now = ceilings((worth) => Math.floor(worth * mult))
+      S.maxOverWorth = Infinity
+      const uncapped = ceilings((worth) => Math.floor(worth * mult))
+      S.maxOverWorth = cap
+      expect(now).toEqual(uncapped)
+      expect(now.some((x) => x.item.authenticity !== 'genuine' && x.ceiling > x.item.trueValue * cap)).toBe(true)
+    }
   })
 })
 

@@ -349,6 +349,8 @@ export const tuning = {
     premium: { stubborn: -0.04, flexible: 0, desperate: 0.08, proud: 0.05 },
     /** A tag above their value pulls naive buyers up: × (1 + tagAnchor × (1 − knowledge) × (tag/perceived − 1)). */
     tagAnchor: 0.45,
+    /** …but never past this many times what the piece is worth (a fake: if it were real), whatever the tag (Kelbo, Dec 26, 2026). */
+    maxOverWorth: 3,
     /** Opening offer = ceiling × openShare (never above tag × openTagCap). */
     openShare: { stubborn: 0.76, flexible: 0.84, desperate: 0.9, proud: 0.9 },
     openTagCap: 0.95,

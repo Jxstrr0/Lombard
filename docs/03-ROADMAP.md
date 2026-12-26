@@ -122,3 +122,4 @@ More categories, a second shop district, Steam build via Electron/Tauri, achieve
 - Five at the counter (1.14.0.0, Dec 25): the daily challenge, on the start screen. `src/game/daily.ts`, `src/persist/daily.ts`, `src/ui/screens/daily.ts`. See 05.
 - The first daily is Dec 24 (1.14.0.1, Dec 25): it went out while the prairies were still on the 24th, where the button said to check the date.
 - Bug round 1 (1.15.1.0, Dec 26): saves, cloud backup, buyers' tags, haggled loans, the day's ledger, and small and sideways screens. See 05.
+- No buyer pays more than about 3 times what a piece is worth, whatever the tag (1.15.2.0, Dec 26). See 05.

@@ -15,6 +15,7 @@ import type { Approach } from '../../game/types'
 import { createButton, el, setButtonLabel, setText } from '../components/button'
 import { findingCard } from '../components/findings'
 import { NumPad } from '../components/numpad'
+import { Settle } from '../components/settle'
 import { archetypeLabel, itemNameOf, percent, rub } from '../format'
 import type { IconName } from '../icons'
 import { dayLabel, monthlyRateLabel } from '../loanFormat'
@@ -62,6 +63,7 @@ export class OfferScreen {
   private evidenceId: string | undefined
   private amount = 0
   private lastRounds = 0
+  private readonly settle = new Settle()
   private state: GameState | null = null
 
   constructor(private readonly dispatch: (a: Action) => void) {
@@ -79,7 +81,7 @@ export class OfferScreen {
     // Their ask after a counter
     this.askRow = el('div', 'offer-row ask-row')
     this.askText = el('div', 'ask-text')
-    this.acceptBtn = createButton({ id: 'accept-ask', label: t('offer.accept'), variant: 'primary', onPress: () => dispatch({ type: 'offer/acceptAsk' }) })
+    this.acceptBtn = createButton({ id: 'accept-ask', label: t('offer.accept'), variant: 'primary', onPress: this.settle.guard(() => dispatch({ type: 'offer/acceptAsk' })) })
     this.askRow.append(this.askText, this.acceptBtn)
     // Estimate summary (step 2)
     this.estimateRow = el('div', 'offer-row estimate-row')
@@ -114,7 +116,7 @@ export class OfferScreen {
 
     const actions = el('div', 'actions offer-actions')
     const back = createButton({ id: 'back-to-inspect', label: t('common.back'), icon: 'back', ariaLabel: t('offer.backAria'), onPress: () => dispatch({ type: 'inspect/back' }) })
-    const pass = createButton({ id: 'offer-pass', label: t('common.pass'), onPress: () => dispatch({ type: 'counter/pass' }) })
+    const pass = createButton({ id: 'offer-pass', label: t('common.pass'), onPress: this.settle.guard(() => dispatch({ type: 'counter/pass' })) })
     this.submit = createButton({ id: 'make-offer', label: t('offer.offer'), variant: 'primary', onPress: () => this.onSubmit() })
     actions.append(back, pass, this.submit)
 
@@ -157,6 +159,7 @@ export class OfferScreen {
     if (rounds !== this.lastRounds) {
       // After each round the approach resets; the number stays on show until a new one is typed.
       this.lastRounds = rounds
+      this.settle.start()
       this.pad.startOver()
       this.approach = 'straight'
       this.evidenceId = undefined
@@ -345,7 +348,7 @@ export class OfferScreen {
 
   private onSubmit(): void {
     const s = this.state
-    if (!s || this.submit.disabled) return
+    if (!s || this.submit.disabled || this.settle.on) return
     const v = this.amount
     if (this.estimating) {
       if (v <= 0) return

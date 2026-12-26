@@ -13,6 +13,7 @@ import type { Action } from '../../game/actions'
 import type { GameState } from '../../game/state'
 import { createButton, el, setButtonLabel, setText } from '../components/button'
 import { NumPad } from '../components/numpad'
+import { Settle } from '../components/settle'
 import { archetypeLabel, itemNameOf, rub } from '../format'
 import './shop.css'
 
@@ -37,6 +38,7 @@ export class SaleScreen {
 
   private visitId: string | null = null
   private rounds = 0
+  private readonly settle = new Settle()
   private countering = false
   private amount = 0
   private state: GameState | null = null
@@ -74,9 +76,9 @@ export class SaleScreen {
     offer.append(offerMain, this.offerTrail)
 
     this.actions = el('div', 'actions counter-actions')
-    const refuse = createButton({ id: 'sale-refuse', label: t('sale.refuse'), onPress: () => dispatch({ type: 'counter/pass' }) })
+    const refuse = createButton({ id: 'sale-refuse', label: t('sale.refuse'), onPress: this.settle.guard(() => dispatch({ type: 'counter/pass' })) })
     const counter = createButton({ id: 'sale-counter', label: t('sale.counter'), onPress: () => this.openPad() })
-    this.accept = createButton({ id: 'sale-accept', label: t('sale.accept'), variant: 'primary', onPress: () => dispatch({ type: 'sale/accept' }) })
+    this.accept = createButton({ id: 'sale-accept', label: t('sale.accept'), variant: 'primary', onPress: this.settle.guard(() => dispatch({ type: 'sale/accept' })) })
     this.actions.append(refuse, counter, this.accept)
 
     // Counter pad
@@ -115,6 +117,7 @@ export class SaleScreen {
     if (c.sale.history.length !== this.rounds) {
       // After each round the pad closes so their new offer and line are in view.
       this.rounds = c.sale.history.length
+      this.settle.start()
       this.countering = false
     }
     setText(this.name, c.customer.name)
@@ -174,6 +177,7 @@ export class SaleScreen {
     const sale = this.state?.current?.sale
     if (!sale) return
     this.countering = true
+    this.settle.start()
     if (this.amount <= sale.offer || this.amount > sale.tag) this.pad.set(sale.tag)
     else {
       this.pad.startOver()
@@ -183,11 +187,12 @@ export class SaleScreen {
 
   private closePad(): void {
     this.countering = false
+    this.settle.start()
     this.refresh()
   }
 
   private onSubmit(): void {
-    if (this.submit.disabled) return
+    if (this.submit.disabled || this.settle.on) return
     this.dispatch({ type: 'sale/counter', amount: this.amount })
   }
 }

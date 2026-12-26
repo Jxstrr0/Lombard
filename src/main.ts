@@ -74,6 +74,7 @@ import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElse
 import { Cloud, UnreadSave } from './persist/cloud'
 import { joinSlots } from './game/save/cloudCopy'
 import { mostRecentSlot, SLOT_NUMBERS, type SlotNo } from './game/save/slots'
+import { makeRoom } from './persist/keptFiles'
 import { keepStorage } from './persist/safety'
 import { CameraRig } from './render/camera'
 import { MIN_FPS, PerfOverlay, TIER_SETTINGS, TierGovernor, initialTier, saveAutoTier, saveChoice, setTextureAnisotropy, type GraphicsChoice, type QualityTier } from './render/perf'
@@ -212,7 +213,7 @@ async function boot(): Promise<void> {
     if (!renderer) return
     canvasHost.appendChild(renderer.domElement)
     const { runGallery } = await import('./render/gallery')
-    const loader = params.get('noglb') === '1' ? null : createItemLoader(renderer, import.meta.env.BASE_URL, __BUILD_SHA__)
+    const loader = params.get('noglb') === '1' ? null : createItemLoader(renderer, import.meta.env.BASE_URL, __MODELS_HASH__)
     await runGallery(
       renderer,
       envUrl,
@@ -340,12 +341,12 @@ async function boot(): Promise<void> {
   const look = lookParam(params)
   if (look) rig.setHeadOffset(look.yaw, look.pitch)
   // ?noglb=1 keeps every item on its procedural placeholder (for comparing against the scripted models).
-  const itemLoader = params.get('noglb') === '1' ? null : createItemLoader(renderer, import.meta.env.BASE_URL, __BUILD_SHA__)
+  const itemLoader = params.get('noglb') === '1' ? null : createItemLoader(renderer, import.meta.env.BASE_URL, __MODELS_HASH__)
   // Customers are 3D cast members (Rocketbox); ?nocast=1 (or ?noglb=1) keeps the old silhouette, ?customer=<id> casts one person as everyone.
   if (itemLoader && params.get('nocast') !== '1') {
     // With MSAA on (mid/high), cut-out hair edges are smoothed by alpha-to-coverage.
     const msaa = renderer.getContextAttributes()?.antialias === true
-    shop.setCast(new CustomerCast(itemLoader.gltf, import.meta.env.BASE_URL, __BUILD_SHA__, msaa), castOverride(params))
+    shop.setCast(new CustomerCast(itemLoader.gltf, import.meta.env.BASE_URL, __MODELS_HASH__, msaa), castOverride(params))
   }
   // ?walk=0: customers appear at the counter instead of walking in from the door (screenshots).
   if (params.get('walk') === '0') shop.setWalking(false)
@@ -534,6 +535,8 @@ async function boot(): Promise<void> {
   onSaveResult((ok) => {
     if (ok === saving) return
     saving = ok
+    // Full phone: the kept models give their space back, and the save is tried once more.
+    if (!ok) void makeRoom().then(() => activeSlot && !movedOn && autosave(store.get(), activeSlot))
     ui.updateNotSaved()
   })
   // An autosave was refused because the stored career is newer than this tab's copy.

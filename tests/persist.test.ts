@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
 import { openDB } from 'idb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { closeAutosave, deleteCareer, deleteSlot, flushSaves, listCareers, listSlots, loadLatestCareer, loadSlot, onSavedElsewhere, putInSlot, savedElsewhere, saveCareer } from '../src/persist/autosave'
+import { closeAutosave, deleteCareer, deleteSlot, flushSaves, listCareers, listSlots, loadLatestCareer, loadSlot, onSavedElsewhere, onSaveResult, putInSlot, savedElsewhere, saveCareer, slotChanged } from '../src/persist/autosave'
 import { reducer } from '../src/game/actions'
 import { CURRENT_VERSION } from '../src/game/save/migrations'
 import { type GameState } from '../src/game/state'
@@ -23,6 +23,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   onSavedElsewhere(null)
+  onSaveResult(null)
   await closeAutosave()
   vi.restoreAllMocks()
 })
@@ -420,13 +421,38 @@ describe('storage failures never throw', () => {
     expect((await loadLatestCareer())?.cash).toBe(3)
   })
 
-  it('every slot reads empty (not a throw) without IndexedDB', async () => {
+  it('says when a write failed, and when one lands again (1.15.1.0)', async () => {
+    const heard: boolean[] = []
+    onSaveResult((ok) => heard.push(ok))
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError')
+    })
+    await saveCareer(career('q'))
+    expect(await putInSlot(career('q2'), 1)).toBeNull()
+    put.mockRestore()
+    await saveCareer(career('q'))
+    await putInSlot(career('q2'), 1)
+    expect(heard).toEqual([false, false, true, true])
+  })
+
+  it('every slot reads as unread, never empty, without IndexedDB (1.15.1.0)', async () => {
     // @ts-expect-error simulate a browser with no IndexedDB
     globalThis.indexedDB = undefined
-    expect((await listSlots()).every((s) => !s.career && !s.damaged)).toBe(true)
+    expect((await listSlots()).every((s) => !s.career && !s.damaged && s.unread)).toBe(true)
     await expect(loadSlot(1)).resolves.toBeNull()
     await expect(putInSlot(career('x'), 1)).resolves.toBeNull()
     await expect(deleteSlot(1)).resolves.toBeUndefined()
+  })
+
+  it('one failed read of the slots is tried again and shows the careers (1.15.1.0)', async () => {
+    await putInSlot(career('kept'), 1)
+    const all = vi.spyOn(IDBObjectStore.prototype, 'getAll').mockImplementationOnce(() => {
+      throw new DOMException('Connection to Indexed Database server lost', 'UnknownError')
+    })
+    const slots = await listSlots()
+    all.mockRestore()
+    expect(slots[0]!.career?.careerId).toBe('kept')
+    expect(slots.some((s) => s.unread)).toBe(false)
   })
 
   it('retries opening the database after a failed open', async () => {
@@ -440,5 +466,38 @@ describe('storage failures never throw', () => {
     globalThis.indexedDB = real
     await saveCareer(career('r', 1, 7))
     expect((await loadLatestCareer())?.cash).toBe(7)
+  })
+})
+
+describe('a slot is only written over when the title showed what is in it (1.15.1.0)', () => {
+  it('an empty card is old once another tab has filled the slot', async () => {
+    const [one, two] = await listSlots()
+    expect(await slotChanged(one!)).toBe(false)
+    await putInSlot(career('other-tab'), 1)
+    expect(await slotChanged(one!)).toBe(true)
+    expect(await slotChanged(two!)).toBe(false)
+    expect(await slotChanged((await listSlots())[0]!)).toBe(false)
+  })
+
+  it('a career played on in another tab counts too, and a damaged save shown as damaged does not', async () => {
+    await putInSlot(career('a', 1, 100), 1)
+    const [one] = await listSlots()
+    await saveCareer(career('a', 1, 200), 1)
+    expect(await slotChanged(one!)).toBe(true)
+    await putRaw({ careerId: 'bent', savedAt: 5, version: CURRENT_VERSION, state: null, slot: 2 })
+    expect(await slotChanged((await listSlots())[1]!)).toBe(false)
+  })
+
+  it('a slot that was not read, or cannot be read now, is never fair game', async () => {
+    await putInSlot(career('a'), 1)
+    const [one] = await listSlots()
+    const real = globalThis.indexedDB
+    await closeAutosave()
+    // @ts-expect-error simulate storage that stopped answering
+    globalThis.indexedDB = undefined
+    const [unread] = await listSlots()
+    expect(await slotChanged(one!)).toBe(true)
+    globalThis.indexedDB = real
+    expect(await slotChanged(unread!)).toBe(true)
   })
 })

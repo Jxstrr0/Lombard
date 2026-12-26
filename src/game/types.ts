@@ -127,6 +127,8 @@ interface QueuedBase {
   via?: 'phone'
   /** M4 buyer only: a specialist's take-it-or-leave-it offer for a piece in stock (Gennady's first refusal). */
   offer?: number
+  /** Buyer only (v10): the tag that brought them in this morning. */
+  tag?: number
 }
 
 /** A visit in the line outside. Scene visitors (M4) bring no item. */

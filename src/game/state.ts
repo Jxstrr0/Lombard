@@ -25,7 +25,7 @@ import type {
 
 export type { ItemInstance } from './types'
 
-export const STATE_VERSION = 9
+export const STATE_VERSION = 10
 
 export type Season = 'winter' | 'spring' | 'summer' | 'autumn'
 export type ISODate = string

@@ -245,6 +245,30 @@ describe('who comes back', () => {
     expect(rate(item(), customer({ desperation: 0.95 }))).toBeLessThan(rate(item(), customer({ desperation: 0.05 })))
   })
 
+  it('a loan struck by haggling comes back as often as its hidden chance says (1.15.1.0)', () => {
+    let loans = 0
+    let expected = 0
+    let came = 0
+    let spread = 0
+    for (let seed = 1; seed <= 900; seed++) {
+      let s = { ...pawnerAtOffer(seed), cash: 1_000_000 }
+      const worth = s.current!.item!.trueValue
+      for (let g = 0; g < 8 && s.current?.phase === 'offer'; g++) {
+        const ask = s.haggle?.ask
+        s = reducer(s, { type: 'offer/make', approach: 'straight', amount: Math.max(10, Math.round((ask ? ask * 0.9 : worth * 0.48) / 10) * 10) })
+        const loan = s.loans[0]
+        if (!loan || (s.haggle?.history.length ?? 0) < 2) continue
+        const p = redeemChance(loan.item, loan.customer, loan.principal)
+        loans++
+        expected += p
+        spread += p * (1 - p)
+        if (loan.redeemDay !== null) came++
+      }
+    }
+    expect(loans).toBeGreaterThan(200)
+    expect(Math.abs(came - expected)).toBeLessThan(3 * Math.sqrt(spread))
+  }, 30_000)
+
   it('redeemChance stays in its bounds', () => {
     const worst = redeemChance(item({ authenticity: 'fake', trueValue: 100 }), customer({ desperation: 1 }), 10_000)
     expect(worst).toBeGreaterThanOrEqual(T.redeemMin)

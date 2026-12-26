@@ -10,11 +10,13 @@ import { getItemDef } from '../../data/items'
 import { t, type PlainKey } from '../../data/strings'
 import { getUpgrade } from '../../data/upgrades'
 import type { Action } from '../../game/actions'
+import { factUsed } from '../../game/haggle/machine'
 import type { GameState } from '../../game/state'
-import type { Approach } from '../../game/types'
+import type { Approach, Finding } from '../../game/types'
 import { createButton, el, setButtonLabel, setText } from '../components/button'
 import { findingCard } from '../components/findings'
 import { NumPad } from '../components/numpad'
+import { Settle } from '../components/settle'
 import { archetypeLabel, itemNameOf, percent, rub } from '../format'
 import type { IconName } from '../icons'
 import { dayLabel, monthlyRateLabel } from '../loanFormat'
@@ -62,6 +64,7 @@ export class OfferScreen {
   private evidenceId: string | undefined
   private amount = 0
   private lastRounds = 0
+  private readonly settle = new Settle()
   private state: GameState | null = null
 
   constructor(private readonly dispatch: (a: Action) => void) {
@@ -79,7 +82,7 @@ export class OfferScreen {
     // Their ask after a counter
     this.askRow = el('div', 'offer-row ask-row')
     this.askText = el('div', 'ask-text')
-    this.acceptBtn = createButton({ id: 'accept-ask', label: t('offer.accept'), variant: 'primary', onPress: () => dispatch({ type: 'offer/acceptAsk' }) })
+    this.acceptBtn = createButton({ id: 'accept-ask', label: t('offer.accept'), variant: 'primary', onPress: this.settle.guard(() => dispatch({ type: 'offer/acceptAsk' })) })
     this.askRow.append(this.askText, this.acceptBtn)
     // Estimate summary (step 2)
     this.estimateRow = el('div', 'offer-row estimate-row')
@@ -114,7 +117,7 @@ export class OfferScreen {
 
     const actions = el('div', 'actions offer-actions')
     const back = createButton({ id: 'back-to-inspect', label: t('common.back'), icon: 'back', ariaLabel: t('offer.backAria'), onPress: () => dispatch({ type: 'inspect/back' }) })
-    const pass = createButton({ id: 'offer-pass', label: t('common.pass'), onPress: () => dispatch({ type: 'counter/pass' }) })
+    const pass = createButton({ id: 'offer-pass', label: t('common.pass'), onPress: this.settle.guard(() => dispatch({ type: 'counter/pass' })) })
     this.submit = createButton({ id: 'make-offer', label: t('offer.offer'), variant: 'primary', onPress: () => this.onSubmit() })
     actions.append(back, pass, this.submit)
 
@@ -157,6 +160,7 @@ export class OfferScreen {
     if (rounds !== this.lastRounds) {
       // After each round the approach resets; the number stays on show until a new one is typed.
       this.lastRounds = rounds
+      this.settle.start()
       this.pad.startOver()
       this.approach = 'straight'
       this.evidenceId = undefined
@@ -271,7 +275,7 @@ export class OfferScreen {
     let hint = t(a.hint)
     if (this.approach === 'evidence' && this.evidenceId) {
       const f = s.inspect.findings.find((x) => x.id === this.evidenceId)
-      if (f) hint = t('offer.citing', { text: f.text })
+      if (f) hint = this.used(f) ? t('offer.used') : t('offer.citing', { text: f.text })
     } else if (!hasFindings && this.approach === 'straight') {
       hint = t('offer.noFindings')
     }
@@ -306,6 +310,12 @@ export class OfferScreen {
     this.refresh()
   }
 
+  /** A flaw the seller has already heard about: in a career each fact works once. */
+  private used(f: Finding): boolean {
+    const s = this.state
+    return !!s?.inspect && !s.daily && f.polarity === 'negative' && factUsed(s.haggle?.history ?? [], s.inspect.findings, f)
+  }
+
   private openPicker(): void {
     const s = this.state
     if (!s?.inspect) return
@@ -325,7 +335,9 @@ export class OfferScreen {
       const b = el('button', 'picker-item')
       b.type = 'button'
       b.dataset.id = `cite-${f.id}`
-      b.append(findingCard(f, f.hotspot ? labels[f.hotspot] : undefined))
+      const card = findingCard(f, f.hotspot ? labels[f.hotspot] : undefined)
+      if (this.used(f)) card.append(el('div', 'fc-spot', t('offer.used')))
+      b.append(card)
       b.addEventListener('click', () => {
         this.approach = 'evidence'
         this.evidenceId = f.id
@@ -345,7 +357,7 @@ export class OfferScreen {
 
   private onSubmit(): void {
     const s = this.state
-    if (!s || this.submit.disabled) return
+    if (!s || this.submit.disabled || this.settle.on) return
     const v = this.amount
     if (this.estimating) {
       if (v <= 0) return

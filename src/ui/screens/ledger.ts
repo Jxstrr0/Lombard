@@ -14,6 +14,7 @@ import { dealerQuote } from '../../game/appraise/value'
 import { canRetire, daysRun } from '../../game/endings/end'
 import { hasNotice } from '../../game/endings/eviction'
 import { LANDLORD } from '../../data/endings/landlord'
+import { otherCash } from '../../game/economy/charge'
 import { standingLines } from '../../game/reputation'
 import { heatWords } from '../../data/police'
 import { tuning } from '../../data/tuning'
@@ -210,6 +211,8 @@ export class LedgerScreen {
     setText(this.title, t('ledger.title', { day: last.day }))
     setText(this.date, fullDate(iso))
 
+    // Money that isn't a sale, a loan or an expense (story gifts and favours, a fine): so the rows add up (1.15.1.0).
+    const other = otherCash(last)
     const rows: [string, string, string?][] = [
       [t('ledger.opening'), rub(last.openingCash)],
       [t('ledger.bought', { n: last.bought }), last.spent > 0 ? signedRub(-last.spent) : rub(0)],
@@ -219,6 +222,7 @@ export class LedgerScreen {
       ...(last.loaned > 0 ? [[t('ledger.lentPawns'), signedRub(-last.loaned)] as [string, string]] : []),
       ...(last.redeemed > 0 ? [[t('ledger.repaid'), signedRub(last.redeemed)] as [string, string]] : []),
       ...(last.expenses > 0 ? [[t('ledger.expenses'), signedRub(-last.expenses)] as [string, string]] : []),
+      ...(other !== 0 ? [[t('ledger.other'), signedRub(other)] as [string, string]] : []),
       [t('ledger.closing'), rub(last.closingCash), 'total'],
     ]
     this.summary.replaceChildren()

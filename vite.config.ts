@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 
 function shortSha(): string {
@@ -23,6 +24,16 @@ if (!/^\d+\.\d+\.\d+\.\d+$/.test(gameVersion)) {
   throw new Error(`VERSION must be four numbers like 0.1.0.0, got "${gameVersion}"`)
 }
 
+/** One hash over every customer and item model, so phones fetch them again only when one has changed (src/persist/keptFiles.ts). */
+function modelsHash(): string {
+  const hash = createHash('sha256')
+  for (const folder of ['customers', 'items']) {
+    const dir = new URL(`./public/assets/${folder}/`, import.meta.url)
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.glb')).sort()) hash.update(file).update(readFileSync(new URL(file, dir)))
+  }
+  return hash.digest('hex').slice(0, 8)
+}
+
 export default defineConfig({
   // Relative base: every asset path in the build is relative to index.html, so the same
   // dist/ works at the root of lombard.longlight.games (the live address) and under any
@@ -30,6 +41,7 @@ export default defineConfig({
   base: './',
   define: {
     __BUILD_SHA__: JSON.stringify(shortSha()),
+    __MODELS_HASH__: JSON.stringify(modelsHash()),
     __BUILD_DATE__: JSON.stringify(buildDate),
     __GAME_VERSION__: JSON.stringify(gameVersion),
   },

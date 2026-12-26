@@ -120,6 +120,14 @@ export const AUTOSAVE_ACTIONS: ReadonlySet<Action['type']> = new Set([
   'staff/rule',
 ])
 
+/**
+ * Whether this change is worth writing to the phone: a deliberate step above, or a visit that just ended
+ * (1.15.1.0). The stamp says Bought, so closing the game on it must not undo the deal.
+ */
+export function shouldAutosave(prev: GameState, state: GameState, action: Action['type']): boolean {
+  return AUTOSAVE_ACTIONS.has(action) || (state.current?.phase === 'resolved' && prev.current?.phase !== 'resolved')
+}
+
 /** M5: the only actions an ended career still takes (it can't be played on; GDD § 12). */
 const AFTER_END: ReadonlySet<Action['type']> = new Set(['settings/set', 'career/new'])
 
@@ -295,6 +303,7 @@ function haggleContext(state: GameState): HaggleContext | null {
     item,
     claimedValue: state.current.wants === 'pawn' ? pawnClaim(claim, state.current.customer) : claim,
     findings: state.inspect.findings,
+    ...(state.daily ? {} : { factsOnce: true }),
     ...(state.current.customer.regularId ? { trust: state.customers[state.current.customer.regularId]?.trust ?? 0 } : {}),
   }
 }
@@ -514,7 +523,8 @@ function nextCustomer(state: GameState): GameState {
     if (!live || !onDisplay || tag === undefined || tag <= 0) {
       return { ...s, current: { ...c, phase: 'resolved', outcome: 'left', line: rng.pick(visitLines.buyerGone) } }
     }
-    const sale = startSale(s, live, tag, c.customer, rng)
+    // A tag raised after they set out doesn't move them: they came for the price they saw (1.15.1.0).
+    const sale = startSale(s, live, Math.min(tag, visit.tag ?? tag), c.customer, rng)
     return { ...s, current: { ...c, item: live, sale } }
   })
 }
@@ -582,7 +592,7 @@ function makeOffer(state: GameState, amount: number, approach: Approach, evidenc
     if (response.mood === 'insulted' && !isFence(c.customer)) next = repAfterInsult(next, c.customer)
     next = advanceTime(next, tuning.day.haggleRoundSeconds)
     if (!next.current) return next // they gave up during the round (cannot happen at the counter, but stay safe)
-    if (response.kind === 'accept') return c.wants === 'pawn' ? pawn(next, response.price, line) : buy(next, response.price, line)
+    if (response.kind === 'accept') return c.wants === 'pawn' ? pawnWith(next, rng, response.price, line) : buy(next, response.price, line)
     if (response.kind === 'walk') {
       return resolve(next, 'walked', line, {
         kind: 'pass',
@@ -625,27 +635,33 @@ function buy(state: GameState, price: number, line?: string): GameState {
 
 /** Accept a pawn: lend `principal`, hold the item until it is redeemed or forfeited. */
 function pawn(state: GameState, principal: number, line?: string): GameState {
-  const c = itemVisit(state)
-  if (!c) return state
+  return withRng(state, (s, rng) => pawnWith(s, rng, principal, line))
+}
+
+/**
+ * The same, with the Rng already open (makeOffer). Starting a second one from the state would draw the
+ * number that said yes to the offer again for "do they come back", so a yes meant both (1.15.1.0).
+ */
+function pawnWith(s: GameState, rng: Rng, principal: number, line?: string): GameState {
+  const c = itemVisit(s)
+  if (!c) return s
   const def = getItemDef(c.item.defId)
-  return withRng(state, (s, rng) => {
-    const ids = idAllocator(s)
-    const loan = createLoan({ id: ids.next('l'), item: c.item, customer: c.customer, principal, day: s.calendar.day, rng })
-    const next: GameState = {
-      ...s,
-      meta: { ...s.meta, nextId: ids.nextId() },
-      cash: s.cash - principal,
-      loans: [...s.loans, loan],
-    }
-    const judged = heatAfterDeal(axesAfterDeal(repAfterDeal(next, c.customer, c.item, principal, 'pawn'), c.customer, c.item, principal, 'pawn'), c.customer, c.item)
-    return resolve(judged, 'pawned', line ?? pickLine('pawn.thanks', rng, { name: c.customer.name, item: def.name }), {
-      kind: 'loan',
-      amount: -principal,
-      text: `Lent ${rub(principal)} on ${def.name} to ${c.customer.name}`,
-      itemId: c.item.id,
-      defId: def.id,
-    }, principal)
-  })
+  const ids = idAllocator(s)
+  const loan = createLoan({ id: ids.next('l'), item: c.item, customer: c.customer, principal, day: s.calendar.day, rng })
+  const next: GameState = {
+    ...s,
+    meta: { ...s.meta, nextId: ids.nextId() },
+    cash: s.cash - principal,
+    loans: [...s.loans, loan],
+  }
+  const judged = heatAfterDeal(axesAfterDeal(repAfterDeal(next, c.customer, c.item, principal, 'pawn'), c.customer, c.item, principal, 'pawn'), c.customer, c.item)
+  return resolve(judged, 'pawned', line ?? pickLine('pawn.thanks', rng, { name: c.customer.name, item: def.name }), {
+    kind: 'loan',
+    amount: -principal,
+    text: `Lent ${rub(principal)} on ${def.name} to ${c.customer.name}`,
+    itemId: c.item.id,
+    defId: def.id,
+  }, principal)
 }
 
 function redeemLoan(state: GameState): GameState {

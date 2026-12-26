@@ -591,8 +591,10 @@ async function playTitle(page, h) {
   await page.waitForTimeout(150)
   await h.shot('title-delete', 'delete with an inline confirm on the slot card')
   await h.click('slot-delete-confirm-2')
-  await page.waitForTimeout(300)
-  if (await h.visible('slot-play-2')) throw new Error('title: slot 2 was not deleted')
+  // The title reads the slot again before it deletes (1.15.1.0), so wait for the card, not for a set time.
+  await page.locator('[data-id="slot-play-2"]').waitFor({ state: 'hidden', timeout: 15_000 }).catch(() => {
+    throw new Error('title: slot 2 was not deleted')
+  })
   // A new career in the freed slot 2: the intro, then the welcome card.
   await h.click('slot-new-2')
   await h.screen('intro')

@@ -59,7 +59,7 @@ import { feelFor } from './game/moments'
 import { Feel } from './ui/feel'
 import { loadSoundSettings, saveSoundSettings, type SoundSettings } from './audio/settings'
 import { t } from './data/strings'
-import { AUTOSAVE_ACTIONS, type Action } from './game/actions'
+import { shouldAutosave, type Action } from './game/actions'
 import { createDaily, DAILY_ACTIONS, dailyDone, dailyNumber, dailyScore, replayDaily } from './game/daily'
 import { createInitialState, type GameState } from './game/state'
 import type { EndingStep } from './ui/screens/ending'
@@ -70,10 +70,11 @@ import { LookGestures } from './input/look'
 import { finishDay, keepRun, loadDaily, todayKey } from './persist/daily'
 import type { DailyRun } from './ui/screens/daily'
 import { syncPassport } from './persist/passport'
-import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElsewhere, putInSlot, readAllSlots, savedElsewhere, saveCareer } from './persist/autosave'
-import { Cloud } from './persist/cloud'
+import { deleteSlot, flushSaves, listSlots, loadSlot, onCareerSaved, onSavedElsewhere, onSaveResult, putInSlot, readAllSlots, savedElsewhere, saveCareer, slotChanged } from './persist/autosave'
+import { Cloud, UnreadSave } from './persist/cloud'
 import { joinSlots } from './game/save/cloudCopy'
 import { mostRecentSlot, SLOT_NUMBERS, type SlotNo } from './game/save/slots'
+import { makeRoom } from './persist/keptFiles'
 import { keepStorage } from './persist/safety'
 import { CameraRig } from './render/camera'
 import { MIN_FPS, PerfOverlay, TIER_SETTINGS, TierGovernor, initialTier, saveAutoTier, saveChoice, setTextureAnisotropy, type GraphicsChoice, type QualityTier } from './render/perf'
@@ -212,7 +213,7 @@ async function boot(): Promise<void> {
     if (!renderer) return
     canvasHost.appendChild(renderer.domElement)
     const { runGallery } = await import('./render/gallery')
-    const loader = params.get('noglb') === '1' ? null : createItemLoader(renderer, import.meta.env.BASE_URL, __BUILD_SHA__)
+    const loader = params.get('noglb') === '1' ? null : createItemLoader(renderer, import.meta.env.BASE_URL, __MODELS_HASH__)
     await runGallery(
       renderer,
       envUrl,
@@ -236,6 +237,8 @@ async function boot(): Promise<void> {
   const seedParam = seedGiven ? seedRaw : 1
   /** The slot being played; null on the title screen and for a review career (nothing is saved then). */
   let activeSlot: SlotNo | null = null
+  /** False while this phone refuses to store the career (full or broken storage). */
+  let saving = true
   /** Another tab saved the career being played: this tab's copy is old, and nothing here is saved until the newer save is loaded. */
   let movedOn = false
   let initial: GameState | null = null
@@ -264,7 +267,12 @@ async function boot(): Promise<void> {
   const cloud = new Cloud({
     url: 'https://saves.longlight.games/v1/lombard/',
     key: 'lombard.cloud',
-    backup: async () => (review ? null : joinSlots(await readAllSlots())),
+    backup: async () => {
+      if (review) return null
+      const all = await readAllSlots()
+      if (!all) throw new UnreadSave()
+      return joinSlots(all)
+    },
   })
   onCareerSaved((s) => {
     cloud.soon()
@@ -333,12 +341,12 @@ async function boot(): Promise<void> {
   const look = lookParam(params)
   if (look) rig.setHeadOffset(look.yaw, look.pitch)
   // ?noglb=1 keeps every item on its procedural placeholder (for comparing against the scripted models).
-  const itemLoader = params.get('noglb') === '1' ? null : createItemLoader(renderer, import.meta.env.BASE_URL, __BUILD_SHA__)
+  const itemLoader = params.get('noglb') === '1' ? null : createItemLoader(renderer, import.meta.env.BASE_URL, __MODELS_HASH__)
   // Customers are 3D cast members (Rocketbox); ?nocast=1 (or ?noglb=1) keeps the old silhouette, ?customer=<id> casts one person as everyone.
   if (itemLoader && params.get('nocast') !== '1') {
     // With MSAA on (mid/high), cut-out hair edges are smoothed by alpha-to-coverage.
     const msaa = renderer.getContextAttributes()?.antialias === true
-    shop.setCast(new CustomerCast(itemLoader.gltf, import.meta.env.BASE_URL, __BUILD_SHA__, msaa), castOverride(params))
+    shop.setCast(new CustomerCast(itemLoader.gltf, import.meta.env.BASE_URL, __MODELS_HASH__, msaa), castOverride(params))
   }
   // ?walk=0: customers appear at the counter instead of walking in from the door (screenshots).
   if (params.get('walk') === '0') shop.setWalking(false)
@@ -349,7 +357,7 @@ async function boot(): Promise<void> {
   // --- UI --------------------------------------------------------------------
   // ?lull=0: nobody walks in by themselves; only the Next customer button calls them (review, screenshots).
   const manualNext = params.get('lull') === '0'
-  const ui = new Ui(app, {
+  const ui: Ui = new Ui(app, {
     store,
     manualNext,
     // In-game Load save code: the loaded career takes over this slot (the old one is deleted).
@@ -359,6 +367,8 @@ async function boot(): Promise<void> {
       void putInSlot(s, slot).then((stored) => enter(stored ?? s))
     },
     mainMenu: () => void mainMenu(),
+    // Nothing is being played on the title, so there is nothing to warn about there.
+    notSaved: () => ui.mode !== 'title' && !review && !daily && (!activeSlot || !saving),
     slotLabel: () => (activeSlot ? t('common.slotLower', { slot: activeSlot }) : null),
     setTextScale: (scale) => {
       saveTextScale(scale)
@@ -367,7 +377,13 @@ async function boot(): Promise<void> {
     title: {
       play: (slot) => void play(slot),
       newCareer: (slot) => void newCareerIn(slot),
-      deleteSlot: (slot) => void deleteSlot(slot).then(refreshTitle),
+      deleteSlot: async (slot) => {
+        if (await titleIsOld(slot)) return
+        await deleteSlot(slot)
+        await refreshTitle()
+      },
+      retry: () => void refreshTitle(),
+      playUnsaved: () => playUnsaved(),
       loadCode: (state, slot) => void loadCodeInto(state, slot),
       playDaily: () => playDaily(),
     },
@@ -424,7 +440,19 @@ async function boot(): Promise<void> {
     slots = await listSlots()
     if (ui.mode === 'title') ui.showTitle(slots)
   }
-  const start = (state: GameState, slot: SlotNo) => {
+  /**
+   * Before the title writes over or deletes a slot: true when the slot holds something the title didn't show
+   * (played in another tab, or it can't be read). The title is drawn again instead, and says so (1.15.1.0).
+   */
+  const titleIsOld = async (slot: SlotNo): Promise<boolean> => {
+    const shown = slots.find((v) => v.slot === slot)
+    if (shown && !(await slotChanged(shown))) return false
+    await refreshTitle()
+    if (!slots.some((v) => v.unread)) ui.title.say(t('title.slotChanged', { slot }))
+    return true
+  }
+  /** `slot` null: a career on a phone whose storage won't open. Played, never saved. */
+  const start = (state: GameState, slot: SlotNo | null) => {
     cloud.soon()
     daily = null
     activeSlot = slot
@@ -442,13 +470,20 @@ async function boot(): Promise<void> {
     } else await refreshTitle()
   }
   const newCareerIn = async (slot: SlotNo) => {
+    if (await titleIsOld(slot)) return
     const seed = newSeed()
     const fresh = createInitialState(seed, newCareerId(seed))
     // Written before play starts so the slot is claimed; the intro (name the shop) comes next.
     started('new')
     start((await putInSlot(fresh, slot)) ?? fresh, slot)
   }
+  const playUnsaved = () => {
+    const seed = newSeed()
+    started('new')
+    start(createInitialState(seed, newCareerId(seed)), null)
+  }
   const loadCodeInto = async (state: GameState, slot: SlotNo) => {
+    if (await titleIsOld(slot)) return
     const stored = await putInSlot(state, slot)
     void keepStorage()
     started('code')
@@ -497,11 +532,27 @@ async function boot(): Promise<void> {
     movedOn = true
     ui.showSavedElsewhere(slot, () => void loadNewer(slot))
   }
+  // Every write is heard: a bar and Settings say so while the career isn't being kept.
+  onSaveResult((ok) => {
+    if (ok === saving) return
+    saving = ok
+    // Full phone: the kept models give their space back, and the save is tried once more.
+    if (!ok) void makeRoom().then(() => activeSlot && !movedOn && autosave(store.get(), activeSlot))
+    ui.updateNotSaved()
+  })
   // An autosave was refused because the stored career is newer than this tab's copy.
   onSavedElsewhere(savedInAnotherTab)
   // Coming back to this tab: look before the player plays on from an old copy.
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && ui.mode === 'title') ui.title.refreshDaily() // midnight may have passed
+    if (!document.hidden && ui.mode === 'title') {
+      ui.title.refreshDaily() // midnight may have passed
+      // Another tab may have played since: show the slots as they are now.
+      void listSlots().then((now) => {
+        if (ui.mode !== 'title' || JSON.stringify(now) === JSON.stringify(slots)) return
+        slots = now
+        ui.title.render(slots)
+      })
+    }
     if (document.hidden || !activeSlot || movedOn) return
     const careerId = store.get().meta.careerId
     void savedElsewhere(careerId).then((moved) => {
@@ -579,7 +630,7 @@ async function boot(): Promise<void> {
     if (action.type === 'inspect/useTool' && (state.inspect?.findings.length ?? 0) > (prev.inspect?.findings.length ?? 0)) {
       stage.playTool(action.tool, state)
     }
-    if (activeSlot && !movedOn && (action.type === 'store/replace' || AUTOSAVE_ACTIONS.has(action.type))) autosave(state, activeSlot)
+    if (activeSlot && !movedOn && (action.type === 'store/replace' || shouldAutosave(prev, state, action.type))) autosave(state, activeSlot)
     // Play counts: a finished day, and a career that just ended (plain numbers and words only).
     if (action.type === 'day/close' && state.history.length > prev.history.length) {
       const d = state.history[state.history.length - 1]!
@@ -622,6 +673,8 @@ async function boot(): Promise<void> {
     if (document.hidden || ui.mode !== 'game' || movedOn) return
     // A tip is up: the customer waits while the player reads.
     if (ui.guide.holding) return
+    // So is Settings: nobody loses patience while the player makes a backup (1.15.1.0).
+    if (ui.settingsOpen) return
     const s = store.get()
     if (s.day.phase !== 'open') return
     // At the counter the clock runs until the visit is resolved; with the counter

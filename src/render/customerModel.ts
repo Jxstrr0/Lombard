@@ -8,6 +8,7 @@
 import * as THREE from 'three'
 import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { CAST } from '../data/customers/cast'
+import { loadModel } from './loaders'
 
 export interface CustomerModel {
   id: string
@@ -76,7 +77,7 @@ export class CustomerCast {
 }
 
 async function loadCustomerModel(loader: GLTFLoader, base: string, id: string, version: string, smoothCutouts: boolean): Promise<CustomerModel> {
-  const gltf = await loader.loadAsync(`${base}assets/customers/${id}.glb?v=${version}`)
+  const gltf = await loadModel(loader, `${base}assets/customers/${id}.glb?v=${version}`)
   const root = gltf.scene
   const materials: THREE.Material[] = []
   let triangles = 0
@@ -134,6 +135,7 @@ function disposeModel(m: CustomerModel): void {
     const mesh = o as THREE.Mesh
     if (!mesh.isMesh) return
     mesh.geometry.dispose()
+    if (mesh instanceof THREE.SkinnedMesh) mesh.skeleton.dispose() // its bone texture
     for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       for (const v of Object.values(mat)) if (v instanceof THREE.Texture) v.dispose()
       mat.dispose()

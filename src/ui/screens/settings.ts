@@ -44,6 +44,8 @@ export interface SettingsDeps {
   mainMenu(): void
   /** "Slot 2" for a career in a slot, null for an unsaved review career (?seed). */
   slotLabel(): string | null
+  /** True while the career in play is not being kept on this phone. */
+  notSaved(): boolean
   /** Persist and apply the reduce-motion override. */
   setReduceMotion(on: boolean): void
   /** Persist and apply the text size (a device setting). */
@@ -126,6 +128,7 @@ export class SettingsSheet {
   private graphicsNote: HTMLElement
   private sizes: HTMLButtonElement[] = []
   private onClose: (() => void) | null = null
+  private mode: 'game' | 'title' | 'daily' = 'game'
   private phoneText: HTMLElement
   private cloudStatus: HTMLElement
   private cloudInfo: HTMLElement
@@ -133,6 +136,8 @@ export class SettingsSheet {
   private cloudCodeRow: HTMLElement
   private cloudCode: HTMLInputElement
   private cloudNow: HTMLButtonElement
+  /** Another phone's copy is up there: get it, or keep this phone's. */
+  private cloudTwo: HTMLElement
   private cloudNote: HTMLElement
   private cloudFind: HTMLInputElement
   private cloudError: HTMLElement
@@ -295,6 +300,18 @@ export class SettingsSheet {
       this.cloudCode,
       createButton({ id: 'cloud-copy', label: t('settings.cloudCopy'), icon: 'copy', onPress: () => void this.copyCloudCode() }),
     )
+    this.cloudTwo = el('div', 'actions')
+    this.cloudTwo.append(
+      createButton({
+        id: 'cloud-get',
+        label: t('settings.cloudGet'),
+        onPress: () => {
+          this.cloudFind.value = showCloudCode(this.deps.cloud.state.code ?? '')
+          void this.findCloud()
+        },
+      }),
+      createButton({ id: 'cloud-keep', label: t('settings.cloudKeep'), onPress: () => this.deps.cloud.keepMine() }),
+    )
     this.cloudNow = createButton({ id: 'cloud-now', label: t('settings.cloudNow'), onPress: () => this.deps.cloud.now() })
     this.cloudNote = el('p', 'settings-status')
     this.cloudNote.setAttribute('role', 'status')
@@ -322,6 +339,7 @@ export class SettingsSheet {
       cloudRow,
       this.cloudCodeRow,
       this.cloudNow,
+      this.cloudTwo,
       this.cloudNote,
       el('h4', 'settings-sub', t('settings.cloudRestore')),
       el('label', 'settings-label', t('settings.cloudFind')),
@@ -523,18 +541,15 @@ export class SettingsSheet {
     const slot = this.deps.slotLabel()
     setText(
       this.loadText,
-      slot ? t('settings.loadTextSlot', { slot }) : t('settings.loadTextTest'),
+      slot ? t('settings.loadTextSlot', { slot }) : t(this.deps.notSaved() ? 'settings.loadTextLost' : 'settings.loadTextTest'),
     )
-    setText(this.phoneText, slot ? t('settings.phoneSlot', { slot }) : t('settings.phoneTest'))
     this.cloudNote.textContent = ''
     this.cloudError.textContent = ''
     this.cancelCloud()
     this.deps.cloud.onChange = () => this.renderCloud()
     this.renderCloud()
-    setText(
-      this.menuText,
-      mode === 'daily' ? t('daily.menuText') : slot ? t('settings.menuTextSlot', { slot }) : t('settings.menuTextTest'),
-    )
+    this.mode = mode
+    this.renderKept()
     this.copyStatus.textContent = ''
     this.manual.hidden = true
     this.loadError.textContent = ''
@@ -614,6 +629,18 @@ export class SettingsSheet {
     if (!on) this.renderSaves()
   }
 
+  /** Where the career is kept, or that it isn't, in every line that says so. */
+  renderKept(): void {
+    const slot = this.deps.slotLabel()
+    const lost = this.deps.notSaved()
+    setText(this.phoneText, lost ? t('settings.phoneLost') : slot ? t('settings.phoneSlot', { slot }) : t('settings.phoneTest'))
+    setText(
+      this.menuText,
+      this.mode === 'daily' ? t('daily.menuText') : lost ? t('settings.menuTextLost') : slot ? t('settings.menuTextSlot', { slot }) : t('settings.menuTextTest'),
+    )
+    this.renderSaves()
+  }
+
   /** The Saves card's rows and badge: how many places the careers are kept. */
   private renderSaves(): void {
     const cloud = this.deps.cloud
@@ -622,9 +649,11 @@ export class SettingsSheet {
     const last = lastBackupAt()
     const cloudOk = c.on && !cloud.error
     const places = savePlaces(cloud, !!slot)
-    setText(this.badge, places > 1 ? t('settings.safeIn', { count: places }) : t('settings.onlyPhone'))
-    this.badge.classList.toggle('is-ok', places > 1)
-    setText(this.rowState.phone, slot ? t('settings.phoneRow', { slot }) : t('settings.phoneTest'))
+    const lost = this.deps.notSaved()
+    setText(this.badge, lost ? t('settings.notKept') : places > 1 ? t('settings.safeIn', { count: places }) : t('settings.onlyPhone'))
+    this.badge.classList.toggle('is-ok', places > 1 && !lost)
+    this.rowState.phone.classList.toggle('is-warn', lost)
+    setText(this.rowState.phone, lost ? t('settings.phoneRowLost') : slot ? t('settings.phoneRow', { slot }) : t('settings.phoneTest'))
     setText(this.rowState.code, t('settings.codeRow', { age: backupAgeText(last, Date.now()) }))
     this.rowState.code.classList.toggle('is-warn', last === null)
     setText(this.rowState.cloud, c.on ? cloud.status() : t('settings.cloudRowOff'))
@@ -644,7 +673,8 @@ export class SettingsSheet {
     }
     this.cloudCodeRow.hidden = !c.code
     this.cloudCode.value = c.code ? showCloudCode(c.code) : ''
-    this.cloudNow.hidden = !c.on
+    this.cloudNow.hidden = !c.on || cloud.error === 'newer'
+    this.cloudTwo.hidden = !c.on || cloud.error !== 'newer'
   }
 
   private async copyCloudCode(): Promise<void> {
@@ -680,8 +710,9 @@ export class SettingsSheet {
       return
     }
     this.cloudPending = { states, text, savedAt: found.savedAt, copy: found.backup }
-    const here = (await readAllSlots()).some((s) => s !== null)
-    if (!here) return this.confirmCloud()
+    // Saves that can't be read count too: ask before anything is replaced.
+    const all = await readAllSlots()
+    if (all?.every((s) => s === null)) return this.confirmCloud()
     setText(this.cloudConfirmText, t('settings.cloudHolds', { count: states.filter((s) => s !== null).length }))
     this.cloudConfirm.hidden = false
   }

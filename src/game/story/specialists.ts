@@ -253,7 +253,7 @@ export function referralBuyers(state: GameState, nextId: (prefix: string) => str
     const customer = generateWalkIn(rng, nextId('c'))
     const line = fill(rng.pick(REFERRAL_LINES), { name: def.short, item: shortName(getItemDef(wanted.item.defId).name), price: rub(wanted.price ?? 0) })
     const [pMin, pMax] = tuning.sell.patience
-    visits.push({ visitId: nextId('v'), kind: 'buyer', customer, item: { ...wanted.item, revealed: [...wanted.item.revealed] }, patience: Math.round(rng.range(pMin, pMax)), line })
+    visits.push({ visitId: nextId('v'), kind: 'buyer', customer, item: { ...wanted.item, revealed: [...wanted.item.revealed] }, patience: Math.round(rng.range(pMin, pMax)), line, tag: wanted.price })
     s = patch(s, id, { mods: { ...sp.mods, referralMonth: month } })
   }
   return { state: s, visits }

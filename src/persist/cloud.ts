@@ -24,13 +24,20 @@ import { t } from '../data/strings'
 const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ' // no 0, 1, I, L or O to misread
 const KEEPALIVE_MAX = 60_000 // a keepalive request may carry about 64 KB at most
 const MAX_TIME = 8.64e15
+const LOOK_TRUST = 60_000 // a look at the copy up there is good for a minute (the Worker takes about 30 reads in ten)
+const LOOK_TRUST_LEAVING = 300_000 // as the page closes there is no time to look: go by one from the last five minutes
 
 export interface CloudState {
   code: string | null
   on: boolean
   last: number
   fp: string
+  /** The copy on its way up. If the answer was lost, the one up there may already be this one (1.15.1.0). */
+  tryFp?: string
 }
+
+/** Thrown by `backup` when a save on the phone can't be read: a copy without it must not replace a good one. */
+export class UnreadSave extends Error {}
 
 export interface CloudOptions {
   /** e.g. 'https://saves.longlight.games/v1/ontherecord/' */
@@ -98,11 +105,14 @@ export function readCloudState(raw: string | null): CloudState {
     o = null
   }
   const r = (o && typeof o === 'object' && !Array.isArray(o) ? o : {}) as Record<string, unknown>
+  const hex = (v: unknown) => (typeof v === 'string' ? v.replace(/[^0-9a-f]/g, '').slice(0, 32) : '')
+  const tryFp = hex(r.tryFp)
   return {
     code: cleanCloudCode(r.code),
     on: r.on === true,
     last: num(r.last) ? r.last : 0,
-    fp: typeof r.fp === 'string' ? r.fp.replace(/[^0-9a-f]/g, '').slice(0, 32) : '',
+    fp: hex(r.fp),
+    ...(tryFp ? { tryFp } : {}),
   }
 }
 
@@ -120,8 +130,14 @@ export class Cloud {
   private sending = false
   private dirty = false
   private force = false
-  /** '', 'offline', 'failed' or 'big' */
+  /** False when the last write to storage failed: what this tab remembers is then newer than what is stored. */
+  private kept = true
+  /** '', 'offline', 'failed', 'big', 'unread' (a save here can't be read) or 'newer' (another phone sent a different copy: paused until the player picks) */
   error = ''
+  /** When the copy up there was last seen to be this phone's own. */
+  private lookedAt = 0
+  /** Fingerprint of the other phone's copy, while `error` is 'newer'. */
+  private theirs = ''
   /** An open screen that shows the cloud's state sets this to redraw itself. */
   onChange: (() => void) | null = null
 
@@ -143,22 +159,41 @@ export class Cloud {
   }
 
   get state(): CloudState {
-    if (!this.s) {
-      let raw: string | null
-      try {
-        raw = localStorage.getItem(this.o.key)
-      } catch {
-        raw = null
-      }
-      this.s = readCloudState(raw)
-    }
+    this.s ??= this.stored() ?? readCloudState(null)
     return this.s
+  }
+
+  /** The settings as this phone's storage has them now (another tab may have written them), or null. */
+  private stored(): CloudState | null {
+    try {
+      const raw = localStorage.getItem(this.o.key)
+      return raw ? readCloudState(raw) : null
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * Two tabs share one phone's settings: take up what another tab sent, switched or restored since (1.15.1.0).
+   * Whatever this tab last made of the cloud is then out of date, so the next send looks again.
+   */
+  private sync(): void {
+    const now = this.kept && !this.sending ? this.stored() : null
+    const was = this.state
+    if (!now || (now.code === was.code && now.on === was.on && now.fp === was.fp)) return
+    if (now.code !== was.code || this.error === 'newer') this.lookedAt = 0
+    this.error = ''
+    delete was.tryFp // changed in place: a send that is waiting holds this same object
+    Object.assign(was, now)
+    this.tell()
   }
 
   private store(): void {
     try {
       localStorage.setItem(this.o.key, JSON.stringify(this.state))
+      this.kept = true
     } catch {
+      this.kept = false
       // Storage full or blocked: the switch still works for this visit.
     }
   }
@@ -186,8 +221,10 @@ export class Cloud {
   }
 
   setOn(on: boolean): void {
+    this.sync()
     this.state.on = on
     this.error = ''
+    this.lookedAt = 0
     this.store()
     if (on) {
       this.dirty = true
@@ -203,10 +240,48 @@ export class Cloud {
     void this.send(false)
   }
 
+  /** The other phone's copy may go: this phone's careers are the ones to keep. */
+  keepMine(): void {
+    this.sync()
+    if (this.error !== 'newer') return
+    this.state.fp = this.theirs
+    this.error = ''
+    this.store()
+    this.now()
+    this.tell()
+  }
+
+  /**
+   * Is the copy up there the one this phone knows? Another phone on the same cloud code may have played on, and
+   * an older career must not land on top of it (1.15.1.0). Throws when the cloud doesn't answer.
+   */
+  private async look(code: string, mine: string): Promise<boolean> {
+    if (Date.now() - this.lookedAt < LOOK_TRUST) return true
+    const c = this.state
+    const r = await fetch(this.o.url + code, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+    if (r.status !== 404) {
+      if (!r.ok) throw new Error(`cloud ${r.status}`)
+      const data = (await r.json()) as { code?: unknown } | null
+      const there = fingerprint(typeof data?.code === 'string' ? data.code : '')
+      // Another tab here may have sent it after this one last read the settings.
+      const tab = this.stored()
+      const ours = [c.fp, c.tryFp, mine, ...(tab?.code === code ? [tab.fp, tab.tryFp] : [])]
+      if (!ours.includes(there)) {
+        this.theirs = there
+        return false
+      }
+      c.fp = there
+    }
+    this.lookedAt = Date.now()
+    return true
+  }
+
   async send(leaving: boolean): Promise<void> {
     clearTimeout(this.timer)
     this.timer = undefined
+    this.sync()
     const c = this.state
+    if (this.error === 'newer') return // paused until the player picks a copy
     if (!c.on || (!this.dirty && !this.force)) return
     const busy = this.o.busy?.() ?? false
     if (!leaving && (this.sending || busy)) {
@@ -217,9 +292,15 @@ export class Cloud {
     let code: string | null
     try {
       code = await this.o.backup()
-    } catch {
+    } catch (err) {
+      if (err instanceof UnreadSave) {
+        this.error = 'unread'
+        this.tell()
+        return
+      }
       code = null
     }
+    if (this.error === 'unread') this.error = ''
     if (!code) {
       this.dirty = false
       return
@@ -230,6 +311,7 @@ export class Cloud {
       return
     }
     if (leaving && code.length > KEEPALIVE_MAX) return // too big to go as the page closes: it goes next time
+    if (leaving && c.code && Date.now() - this.lookedAt > LOOK_TRUST_LEAVING) return // not sure whose copy is up there: next time
     if (!c.code) {
       c.code = newCloudCode()
       this.store()
@@ -239,6 +321,12 @@ export class Cloud {
     const was = this.force
     this.force = false
     try {
+      if (!leaving && !(await this.look(c.code, fp))) {
+        this.error = 'newer'
+        return
+      }
+      c.tryFp = fp
+      this.store()
       const r = await fetch(this.o.url + c.code, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -253,6 +341,8 @@ export class Cloud {
       else {
         c.last = Date.now()
         c.fp = fp
+        delete c.tryFp
+        this.lookedAt = Date.now()
         this.error = ''
         this.store()
       }
@@ -296,6 +386,7 @@ export class Cloud {
     this.s = { code, on: true, last: savedAt, fp: fingerprint(copy) }
     this.dirty = false
     this.error = ''
+    this.lookedAt = 0
     this.store()
     this.tell()
   }
@@ -305,6 +396,7 @@ export class Cloud {
     const c = this.state
     if (!c.on) return t('cloud.status.off')
     if (this.error === 'offline') return t('cloud.status.offline')
+    if (this.error === 'newer' || this.error === 'unread') return t('cloud.status.paused')
     if (this.error) return t('cloud.status.failed')
     return c.last ? t('cloud.status.done', { when: ago(c.last) }) : t('cloud.status.on')
   }
@@ -315,6 +407,8 @@ export class Cloud {
     if (!c.on) return c.code ? t('cloud.info.offWithCode') : t('cloud.info.off')
     if (this.error === 'offline') return t('cloud.info.offline')
     if (this.error === 'big') return t('cloud.info.big')
+    if (this.error === 'newer') return t('cloud.info.newer')
+    if (this.error === 'unread') return t('cloud.info.unread')
     if (this.error) return t('cloud.info.failed')
     return c.code ? t('cloud.info.keep') : t('cloud.info.soon')
   }

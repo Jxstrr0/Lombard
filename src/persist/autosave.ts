@@ -151,6 +151,13 @@ function makeRecord(state: GameState, slot: SlotNo | undefined): CareerRecord {
   return rec
 }
 
+/** Hears whether the last write of a career landed (1.15.1.0), so the player can be told when nothing is being kept. */
+let saveResult: ((ok: boolean) => void) | null = null
+
+export function onSaveResult(fn: ((ok: boolean) => void) | null): void {
+  saveResult = fn
+}
+
 async function writeOne(state: GameState, slot: SlotNo | undefined): Promise<void> {
   const careerId = state.meta.careerId
   let refused = false
@@ -172,8 +179,10 @@ async function writeOne(state: GameState, slot: SlotNo | undefined): Promise<voi
     }
   } catch (err) {
     warn('save', err)
+    saveResult?.(false)
     return
   }
+  saveResult?.(true)
   if (refused) {
     try {
       elsewhere?.(careerId)
@@ -297,45 +306,68 @@ export async function deleteCareer(careerId: string): Promise<void> {
 /**
  * The three slots for the title screen. Also the slot migration: records
  * without a slot (M1–M3 saves) are given one here, newest first, and the slot
- * is written back in the same transaction. Never throws: on a storage failure
- * every slot reads as empty.
+ * is written back in the same transaction. Never throws: a read that fails is
+ * tried once more on a new connection (Safari can drop the old one), and then
+ * every slot comes back `unread`, which is not the same as empty.
  */
 export async function listSlots(): Promise<SlotView[]> {
-  const views: SlotView[] = SLOT_NUMBERS.map((slot) => ({ slot, career: null, damaged: false }))
-  try {
-    await flushSaves()
-    const db = await getDb()
-    const tx = db.transaction(STORE, 'readwrite')
-    const records = await tx.store.getAll()
-    const parsed = records.map((rec) => ({ rec, state: readRecord(rec) }))
-    const slots = assignSlots(parsed.map(({ rec, state }) => ({ careerId: rec.careerId, savedAt: rec.savedAt, slot: rec.slot, readable: state !== null })))
-    const writes: Promise<unknown>[] = []
-    for (const { rec, state } of parsed) {
-      const slot = slots.get(rec.careerId) ?? null
-      const had = isSlotNo(rec.slot) ? rec.slot : null
-      if (slot !== had) {
-        const next: CareerRecord = { ...rec }
-        if (slot) next.slot = slot
-        else delete next.slot
-        writes.push(tx.store.put(next))
-      }
-      if (!slot) continue
-      const view = views[slot - 1]!
-      // A record's time can be bent too (text, NaN, 1e308): the card would throw on the date (1.9.0.1).
-      const at = typeof rec.savedAt === 'number' && Number.isFinite(rec.savedAt) && Math.abs(rec.savedAt) < 8e15 ? rec.savedAt : 0
-      try {
-        if (state) view.career = summarizeCareer(state, at)
-        else view.damaged = true
-      } catch (err) {
-        warn('slot summary', err)
-        view.career = null
-        view.damaged = true
-      }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await readSlotViews()
+    } catch (err) {
+      warn('slot list', err)
+      dbPromise = null
     }
+  }
+  return SLOT_NUMBERS.map((slot) => ({ slot, career: null, damaged: false, unread: true }))
+}
+
+/**
+ * True when what is stored in a slot is not what this card showed: another tab
+ * played or filled it since, or it can't be read now. The title asks before it
+ * writes over or deletes a slot, so it never takes a career it didn't show.
+ */
+export async function slotChanged(shown: SlotView): Promise<boolean> {
+  const now = (await listSlots())[shown.slot - 1]!
+  return now.unread === true || JSON.stringify(now) !== JSON.stringify(shown)
+}
+
+async function readSlotViews(): Promise<SlotView[]> {
+  const views: SlotView[] = SLOT_NUMBERS.map((slot) => ({ slot, career: null, damaged: false }))
+  await flushSaves()
+  const db = await getDb()
+  const tx = db.transaction(STORE, 'readwrite')
+  const records = await tx.store.getAll()
+  const parsed = records.map((rec) => ({ rec, state: readRecord(rec) }))
+  const slots = assignSlots(parsed.map(({ rec, state }) => ({ careerId: rec.careerId, savedAt: rec.savedAt, slot: rec.slot, readable: state !== null })))
+  const writes: Promise<unknown>[] = []
+  for (const { rec, state } of parsed) {
+    const slot = slots.get(rec.careerId) ?? null
+    const had = isSlotNo(rec.slot) ? rec.slot : null
+    if (slot !== had) {
+      const next: CareerRecord = { ...rec }
+      if (slot) next.slot = slot
+      else delete next.slot
+      writes.push(tx.store.put(next))
+    }
+    if (!slot) continue
+    const view = views[slot - 1]!
+    // A record's time can be bent too (text, NaN, 1e308): the card would throw on the date (1.9.0.1).
+    const at = typeof rec.savedAt === 'number' && Number.isFinite(rec.savedAt) && Math.abs(rec.savedAt) < 8e15 ? rec.savedAt : 0
+    try {
+      if (state) view.career = summarizeCareer(state, at)
+      else view.damaged = true
+    } catch (err) {
+      warn('slot summary', err)
+      view.career = null
+      view.damaged = true
+    }
+  }
+  try {
     await Promise.all(writes)
     await tx.done
   } catch (err) {
-    warn('slot list', err)
+    warn('slot write-back', err) // the careers were read all the same
   }
   return views
 }
@@ -364,9 +396,11 @@ export async function loadSlot(slot: SlotNo): Promise<GameState | null> {
  * The career in each slot (null for an empty or unreadable one), read only:
  * for the cloud copy. Unlike `loadSlot` it does not mark the careers as read
  * by this tab (the two-tab guard above), and unlike `listSlots` it writes
- * nothing. Records without a slot yet are left out. Never throws.
+ * nothing. Records without a slot yet are left out. Never throws: `null` for
+ * the whole phone when the storage doesn't answer or a slot holds a save that
+ * can't be read, because an empty slot in the copy would lose it (1.15.1.0).
  */
-export async function readAllSlots(): Promise<(GameState | null)[]> {
+export async function readAllSlots(): Promise<(GameState | null)[] | null> {
   const out: (GameState | null)[] = SLOT_NUMBERS.map(() => null)
   try {
     await flushSaves()
@@ -380,9 +414,11 @@ export async function readAllSlots(): Promise<(GameState | null)[]> {
           break
         }
       }
+      if (mine.length > 0 && !out[slot - 1]) return null
     }
   } catch (err) {
     warn('slot read', err)
+    return null
   }
   return out
 }
@@ -416,9 +452,11 @@ export async function putInSlot(state: GameState, slot: SlotNo): Promise<GameSta
     await tx.done
     // A deliberate replace (new career, loaded save code): this tab's copy is now the stored one.
     seen.set(rec.careerId, rec.savedAt)
+    saveResult?.(true)
     return stored
   } catch (err) {
     warn('slot write', err)
+    saveResult?.(false)
     return null
   }
 }

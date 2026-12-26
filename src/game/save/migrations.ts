@@ -265,8 +265,27 @@ const v8ToV9: Migration = {
   },
 }
 
+/**
+ * v9 → v10 (1.15.1.0): a buyer in the line remembers the tag that brought them in (`tag`), so raising it
+ * after opening changes nothing for them. In a day already under way, that is the tag on the item now.
+ */
+const v9ToV10: Migration = {
+  from: 9,
+  to: 10,
+  up(raw) {
+    if (!Array.isArray(raw.queue)) return raw
+    const prices = isRecord(raw.shop) && isRecord(raw.shop.prices) ? raw.shop.prices : {}
+    const queue = raw.queue.map((v: unknown) => {
+      if (!isRecord(v) || v.kind !== 'buyer' || v.offer !== undefined || !isRecord(v.item)) return v
+      const tag = prices[String(v.item.id)]
+      return typeof tag === 'number' && Number.isFinite(tag) ? { ...v, tag } : v
+    })
+    return { ...raw, queue }
+  },
+}
+
 /** Ordered, contiguous chain. Append new steps at the end. */
-export const MIGRATIONS: readonly Migration[] = [v1ToV2, v2ToV3, v3ToV4Story, v4ToV5, v5ToV6, v6ToV7, v7ToV8, v8ToV9]
+export const MIGRATIONS: readonly Migration[] = [v1ToV2, v2ToV3, v3ToV4Story, v4ToV5, v5ToV6, v6ToV7, v7ToV8, v8ToV9, v9ToV10]
 
 const num = z.number().finite()
 const rec = z.record(z.string(), z.unknown())
@@ -311,7 +330,7 @@ export const GameStateShape = z.looseObject({
   market: z.looseObject({ drift: rec, news: z.array(z.unknown()) }),
   customers: rec,
   queue: z.array(
-    z.looseObject({ visitId: z.string(), kind: z.string(), customer: walkIn, item: itemLike.optional() }).refine(hasItemUnlessScene, missingItem),
+    z.looseObject({ visitId: z.string(), kind: z.string(), customer: walkIn, item: itemLike.optional(), tag: num.optional() }).refine(hasItemUnlessScene, missingItem),
   ),
   current: z
     .looseObject({

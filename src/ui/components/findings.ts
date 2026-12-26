@@ -42,6 +42,16 @@ export function findingCard(f: Finding, hotspotLabel?: string): HTMLElement {
 }
 
 /**
+ * Newest first, except that a concern found by the latest tool use goes in front of the good news it came
+ * with (`before` is how many findings there were until then): only the front card can be read (1.15.1.0).
+ */
+export function displayOrder(findings: readonly Finding[], before: number): Finding[] {
+  const concern = (f: Finding) => Number(f.polarity === 'negative')
+  const latest = findings.slice(before).reverse().sort((a, b) => concern(b) - concern(a))
+  return [...latest, ...findings.slice(0, before).reverse()]
+}
+
+/**
  * The stack on the left edge of the inspect view. Collapsed it shows the
  * newest card with older ones peeking out behind; tapping expands a list of
  * every finding with full text.
@@ -93,7 +103,8 @@ export class FindingStack {
   render(findings: readonly Finding[], hotspotLabels: Record<string, string>): void {
     const key = findings.map((f) => f.id).join('|')
     if (key === this.key) return
-    const grew = findings.length > (this.key ? this.key.split('|').length : 0)
+    const before = this.key ? this.key.split('|').length : 0
+    const grew = findings.length > before
     this.key = key
     this.stack.replaceChildren()
     this.list.replaceChildren()
@@ -102,7 +113,7 @@ export class FindingStack {
       this.stack.hidden = true
       return
     }
-    const newestFirst = [...findings].reverse()
+    const newestFirst = displayOrder(findings, grew ? before : findings.length)
     // Collapsed: up to three slips, newest in front.
     newestFirst.slice(0, 3).forEach((f, i) => {
       const c = findingCard(f, f.hotspot ? hotspotLabels[f.hotspot] : undefined)

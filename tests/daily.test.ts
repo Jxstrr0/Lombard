@@ -126,6 +126,45 @@ describe('coming back to it', () => {
     }
   })
 
+  // Kelbo, Dec 26, 2026: each fact works once in careers only. The day must score as it did, for everyone.
+  it('a second weighing still counts as new proof, unlike in a career, and a try under way replays the same', () => {
+    let worked = 0
+    for (let i = 0; i < 60; i++) {
+      const { state } = createDaily(shiftDay(DAY, i))
+      const kept: Action[] = []
+      let live = play(state, { type: 'news/dismiss' })
+      const act = (a: Action) => {
+        const next = reducer(live, a)
+        if (next !== live) kept.push(a)
+        live = next
+      }
+      for (let n = 0; n < 5; n++) {
+        live = play(live, { type: 'counter/next' })
+        act({ type: 'counter/inspect' })
+        for (let k = 0; k < 3; k++) act({ type: 'inspect/useTool', tool: 'scale' })
+        act({ type: 'inspect/done' })
+        const proof = live.inspect!.findings.filter((f) => f.polarity === 'negative' && (!f.tellId || f.tellId === '@weight'))
+        for (const [k, f] of proof.entries()) {
+          if (live.current?.phase !== 'offer') break
+          const before = live
+          const offer: Action = { type: 'offer/make', amount: 2_000, approach: 'evidence', evidenceId: f.id }
+          act(offer)
+          if (k === 0) continue
+          // The same moment in a career: nothing but irritation.
+          const { daily: _, ...career } = before
+          expect(reducer(career, offer).haggle!.floor).toBe(before.haggle!.floor)
+          if (live.haggle!.floor < before.haggle!.floor) worked++
+        }
+        act({ type: 'counter/pass' })
+        act({ type: 'counter/dismiss' })
+      }
+      const back = replayDaily(state, tidyDaily({ run: { key: DAY, actions: JSON.parse(JSON.stringify(kept)) } }).run!.actions)
+      expect(back.paid).toEqual(live.paid)
+      expect(back.cash).toBe(live.cash)
+    }
+    expect(worked).toBeGreaterThan(20)
+  })
+
   it('starts over on a record that no longer fits', () => {
     const { state } = createDaily(DAY)
     expect(replayDaily(state, [{ type: 'offer/acceptAsk' }])).toBe(state)

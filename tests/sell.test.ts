@@ -292,6 +292,30 @@ describe('selling through the reducer', () => {
     expect(after.inventory.some((i) => i.id === id)).toBe(false)
   })
 
+  it('raising the tag after opening does not raise what the buyer pays; lowering it still counts (1.15.1.0)', () => {
+    // The same buyer, sent back to the front of the line, with the tag changed before they step up.
+    const s = findBuyer()
+    const id = s.current!.item!.id
+    const morning = s.shop.prices[id]!
+    const visit = { visitId: 'vx', kind: 'buyer' as const, customer: s.current!.customer, item: s.current!.item!, patience: 500, tag: morning }
+    const at = (price: number, v = visit as GameState['queue'][number]) =>
+      run({ ...s, current: null, queue: [v] }, { type: 'shop/price', itemId: id, price }, { type: 'counter/next' }).current!.sale!
+    expect(at(9_999_999)).toEqual(at(morning))
+    expect(at(9_999_999).tag).toBe(morning)
+    expect(at(Math.round(morning / 2)).tag).toBe(Math.round(morning / 2))
+    // A visit with no morning tag (its item had none when an older save was moved on): the tag now.
+    const { tag: _none, ...old } = visit
+    expect(at(morning, old).tag).toBe(morning)
+  })
+
+  it('every planned buyer carries the tag that brought them in', () => {
+    const s = stocked(4, makeItems(4, 12), 'wall', 0.6)
+    let id = 0
+    const buyers = Array.from({ length: 20 }, (_, i) => planBuyers(s, new Rng(i), (p) => `${p}${id++}`)).flat()
+    expect(buyers.length).toBeGreaterThan(0)
+    for (const b of buyers) expect(b.tag).toBe(s.shop.prices[b.item!.id])
+  })
+
   it('the dealer pays clearly less than display', () => {
     expect(tuning.appraise.dealerRate).toBeGreaterThanOrEqual(0.55)
     expect(tuning.appraise.dealerRate).toBeLessThanOrEqual(0.6)

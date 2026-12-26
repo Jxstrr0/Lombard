@@ -63,8 +63,8 @@ describe('reading the slots for the cloud', () => {
 })
 
 describe('a good copy in the cloud is never replaced by a worse one (1.15.1.0)', () => {
-  const COPY = { savedAt: 1, code: '' }
-  let up: Map<string, typeof COPY>
+  type Copy = { savedAt: number; code: string }
+  let up: Map<string, Copy>
   let asked: string[]
   let answer: 'ok' | 'lost'
   const phone = (key: string, text: () => string | null) => new Cloud({ url: 'https://cloud.test/', key, backup: async () => text(), wait: 1e6 })
@@ -86,7 +86,7 @@ describe('a good copy in the cloud is never replaced by a worse one (1.15.1.0)',
       const code = url.split('/').pop()!
       asked.push(o.method ?? 'GET')
       if (o.method === 'PUT') {
-        up.set(code, JSON.parse(o.body!) as typeof COPY)
+        up.set(code, JSON.parse(o.body!) as Copy)
         if (answer === 'lost') throw new TypeError('connection lost')
         return new Response('{}')
       }

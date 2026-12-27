@@ -280,6 +280,363 @@ describe('a good copy in the cloud is never replaced by a worse one (1.15.1.0)',
   })
 })
 
+describe('two phones never replace each other\'s copy unseen (1.15.3.0)', () => {
+  // The service's own rules, small. To run these on the real Worker, give its folder (Kelbo.Website, Node 22):
+  // SAVES_WORKER=/path/to/Kelbo.Website/.github/worker npx vitest run tests/cloud.test.ts
+  type Service = (req: Request) => Promise<Response>
+  const real = process.env.SAVES_WORKER
+  const small = (): Service => {
+    const rows = new Map<string, { receivedAt: number; code: string }>()
+    return async (req) => {
+      const row = rows.get(req.url)
+      if (req.method === 'GET') return row ? Response.json({ savedAt: 1, ...row }) : Response.json({ error: 'none' }, { status: 404 })
+      const { code, over } = (await req.json()) as { code: string; over?: number }
+      if (row?.code === code) return Response.json({ ok: true, receivedAt: row.receivedAt, unchanged: true })
+      if (over !== undefined && over !== (row?.receivedAt ?? 0)) return Response.json({ error: 'moved', receivedAt: row?.receivedAt ?? 0 }, { status: 409 })
+      rows.set(req.url, { receivedAt: Date.now(), code })
+      return Response.json({ ok: true, receivedAt: Date.now() })
+    }
+  }
+  const worker = async (): Promise<Service> => {
+    const [{ default: w }, { DatabaseSync }, { readFileSync }] = await Promise.all([
+      import(/* @vite-ignore */ `${real}/saves.js`), import(/* @vite-ignore */ 'node:' + 'sqlite'), import(/* @vite-ignore */ 'node:' + 'fs'),
+    ])
+    const db = new DatabaseSync(':memory:')
+    db.exec(readFileSync(`${real}/saves-schema.sql`, 'utf8'))
+    w.limits.reset()
+    const prepare = (sql: string, args: unknown[] = []) => ({
+      bind: (...a: unknown[]) => prepare(sql, a),
+      first: async () => db.prepare(sql).get(...args) ?? null,
+      run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...args).changes), size_after: 1 } }),
+    })
+    const DB = { prepare, batch: async (list: { run: () => Promise<unknown> }[]) => { const out = []; for (const s of list) out.push(await s.run()); return out } }
+    return (req) => w.fetch(req, { DB }, { waitUntil: () => {} })
+  }
+
+  const URL_ = 'https://saves.longlight.games/v1/lombard/'
+  let service: Service
+  let asked: string[]
+  let working: number
+  /** What the line does with a request: goes through, never leaves, or arrives with its answer lost. */
+  let line: 'ok' | 'down' | 'lost'
+  /** Run once, between the next look and the send that follows it. */
+  let between: (() => Promise<void>) | null
+  let strip: boolean
+
+  const phone = (key: string, text: () => string) => new Cloud({ url: URL_, key, backup: async () => `LMB1.${text()}`, wait: 1e6 })
+  const push = async (c: Cloud, leaving = false) => {
+    c.soon()
+    await c.send(leaving)
+  }
+  const settle = async () => {
+    for (let quiet = 0; quiet < 10; quiet = working ? 0 : quiet + 1) await new Promise((r) => setImmediate(r))
+  }
+  const online = async (c: Cloud) => ((await (await service(new Request(URL_ + c.state.code))).json()) as { code: string }).code.slice(5)
+  const later = () => vi.advanceTimersByTime(5 * 60_000 + 1)
+  /** Two phones on one code, both up to date and both sure of the copy up there. */
+  const two = async (a: () => string, b: () => string): Promise<[Cloud, Cloud]> => {
+    const first = phone('a', a)
+    first.state.on = true
+    await push(first)
+    const found = await first.find(first.state.code!)
+    if (!found.ok) throw new Error(found.reason)
+    const second = phone('b', b)
+    second.adopt(first.state.code!, found.savedAt, found.backup)
+    return [first, second]
+  }
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    service = real ? await worker() : small()
+    asked = []
+    working = 0
+    line = 'ok'
+    between = null
+    strip = false
+    const kept = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => kept.set(k, v), removeItem: (k: string) => kept.delete(k) })
+    vi.stubGlobal('fetch', async (url: string, o: { method?: string; body?: string } = {}) => {
+      const how = line
+      const method = o.method ?? 'GET'
+      asked.push(method)
+      working++
+      try {
+        if (how === 'down') throw new TypeError('no line')
+        vi.advanceTimersByTime(7) // two copies never arrive in the same thousandth
+        const r = await service(new Request(url, { method, body: o.body, headers: { Origin: 'https://lombard.longlight.games' } }))
+        if (how === 'lost') throw new TypeError('connection lost')
+        if (method === 'GET' && between) {
+          const run = between
+          between = null
+          await run()
+        }
+        if (!strip) return r
+        const old = (await r.json()) as Record<string, unknown>
+        delete old.receivedAt
+        return Response.json(old, { status: r.status })
+      } finally {
+        working--
+      }
+    })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('two phones in the same second: the second is refused, looks again and pauses', async () => {
+    let mine = 'one'
+    let theirs = 'one'
+    const [a, b] = await two(() => mine, () => theirs)
+    later()
+    mine = 'mine'
+    theirs = 'theirs'
+    asked = []
+    between = () => push(b)
+    await push(a)
+    expect(await online(a)).toBe('theirs')
+    expect([a.error, b.error]).toEqual(['newer', ''])
+    expect(asked).toEqual(['GET', 'GET', 'PUT', 'PUT', 'GET']) // a looks, b looks and sends, a is refused and looks once more
+
+    // The same within the minute a look is trusted for.
+    a.keepMine()
+    await settle()
+    expect(await online(a)).toBe('mine')
+    mine = 'mine-2'
+    theirs = 'theirs-2'
+    await push(b)
+    expect(b.error).toBe('newer')
+    b.keepMine()
+    await settle()
+    expect(await online(a)).toBe('theirs-2')
+    await push(a)
+    expect(a.error).toBe('newer')
+    expect(await online(a)).toBe('theirs-2')
+  })
+
+  it('"keep this one" replaces only the copy the player was asked about', async () => {
+    let theirs = 'theirs'
+    const [a, b] = await two(() => 'mine', () => theirs)
+    a.state.fp = 'something older'
+    await push(b)
+    later()
+    a.now()
+    await settle()
+    expect(a.error).toBe('newer')
+    theirs = 'theirs-2'
+    between = () => push(b) // arrives just after the look "keep" makes
+    a.keepMine()
+    await settle()
+    expect(a.error).toBe('newer')
+    expect(await online(a)).toBe('theirs-2')
+    a.keepMine()
+    await settle()
+    expect(a.error).toBe('')
+    expect(await online(a)).toBe('mine')
+  })
+
+  it('answers that got lost never look like another phone, however many', async () => {
+    let text = 'one'
+    const a = phone('a', () => text)
+    a.state.on = true
+    await push(a)
+    line = 'lost'
+    text = 'two' // stored, but a doesn't hear it
+    await push(a)
+    text = 'three' // refused: it means to replace "one"
+    await push(a)
+    line = 'ok'
+    text = 'four'
+    const again = phone('a', () => text) // closed and opened
+    await push(again)
+    expect(again.error).toBe('')
+    expect(await online(again)).toBe('four')
+    text = 'five'
+    line = 'lost'
+    await push(again)
+    line = 'ok'
+    text = 'six' // the same visit, within the minute: refused, looked at, sent
+    await push(again)
+    expect(again.error).toBe('')
+    expect(await online(again)).toBe('six')
+  })
+
+  it('a closing page can\'t write over another phone\'s copy, and sorts itself out at the next opening', async () => {
+    let mine = 'one'
+    let theirs = 'one'
+    const [a, b] = await two(() => mine, () => theirs)
+    theirs = 'theirs'
+    await push(b)
+    mine = 'mine'
+    line = 'lost'
+    asked = []
+    await push(a, true) // a's own look is seconds old, so it does send
+    expect(asked).toEqual(['PUT'])
+    expect(await online(a)).toBe('theirs')
+    line = 'ok'
+    const opened = phone('a', () => mine)
+    await push(opened)
+    expect(opened.error).toBe('newer')
+
+    // With nobody else there it lands, and the next opening says nothing of it.
+    later()
+    theirs = 'theirs-2'
+    await push(b)
+    line = 'lost'
+    theirs = 'theirs-3'
+    await push(b, true)
+    line = 'ok'
+    expect(await online(b)).toBe('theirs-3')
+    theirs = 'theirs-4'
+    const next = phone('b', () => theirs)
+    await push(next)
+    expect(next.error).toBe('')
+    expect(await online(b)).toBe('theirs-4')
+  })
+
+  it('a page put away while a copy is on its way, then back: no alarm, and the latest goes up', async () => {
+    let text = 'one'
+    const a = phone('a', () => text)
+    a.state.on = true
+    await push(a)
+    vi.advanceTimersByTime(2 * 60_000)
+    text = 'two'
+    between = async () => {
+      text = 'three'
+      await push(a, true) // there before "two" and the end of its look
+    }
+    await push(a)
+    expect(a.error).toBe('')
+    expect(await online(a)).toBe('three')
+
+    // The other way round: the closing copy is the one refused. It waits, and goes by itself.
+    const slow = phone('b', () => text)
+    slow.adopt(a.state.code!, 1, 'LMB1.three')
+    await slow.send(false)
+    text = 'four'
+    await push(slow)
+    text = 'five'
+    await push(a, true)
+    expect(await online(a)).toBe('four')
+    expect(a.error).toBe('')
+    await vi.advanceTimersByTimeAsync(1e6)
+    await settle()
+    expect(a.error).toBe('newer') // and here it was another phone
+  })
+
+  it('two tabs taking turns are one phone, with no request to spare', async () => {
+    let text = 'one'
+    const a = phone('a', () => text)
+    a.state.on = true
+    await push(a)
+    const b = phone('a', () => text)
+    text = 'two'
+    await push(b)
+    asked = []
+    text = 'three'
+    await push(a)
+    text = 'four'
+    await push(b)
+    text = 'five'
+    await push(a, true)
+    expect(asked).toEqual(['PUT', 'PUT', 'PUT'])
+    expect([a.error, b.error, await online(a)]).toEqual(['', '', 'five'])
+  })
+
+  it('a copy so old the answer has no time in it is replaced as before', async () => {
+    let text = 'one'
+    const a = phone('a', () => text)
+    a.state.on = true
+    await push(a)
+    later()
+    strip = true
+    for (const next of ['two', 'three']) {
+      text = next
+      await push(a)
+      expect(a.error).toBe('')
+      expect(await online(a)).toBe(next)
+    }
+    expect(a.state.at).toBeUndefined()
+  })
+
+  it('says 0 for the first copy, and a code restored mid-send starts clean', async () => {
+    let text = 'one'
+    const a = phone('a', () => text)
+    a.state.on = true
+    await push(a)
+    const b = phone('b', () => 'elsewhere')
+    b.state.on = true
+    await push(b, true) // a brand-new code as the page closes
+    expect(await online(b)).toBe('elsewhere')
+    later()
+    text = 'two'
+    between = async () => a.adopt(b.state.code!, 1, 'LMB1.elsewhere')
+    await push(a)
+    asked = []
+    text = 'three'
+    await push(a, true)
+    expect(asked).toEqual([]) // never looked at that code: not sure whose copy is there
+    expect(await online(a)).toBe('elsewhere')
+  })
+
+  it('off or offline: nothing goes, and it goes once, later', async () => {
+    let text = 'one'
+    const a = phone('a', () => text)
+    await push(a)
+    expect(asked).toEqual([])
+    a.setOn(true)
+    await settle()
+    expect(await online(a)).toBe('one')
+    line = 'down'
+    text = 'two'
+    await push(a)
+    expect(a.error).toBe('failed')
+    line = 'ok'
+    asked = []
+    await vi.advanceTimersByTimeAsync(60_000)
+    await settle()
+    expect([a.error, await online(a), asked.filter((m) => m === 'PUT').length]).toEqual(['', 'two', 1])
+
+    // Switched off between the look and the refusal: no second try.
+    later()
+    text = 'three'
+    const other = phone('b', () => 'theirs')
+    other.adopt(a.state.code!, 1, 'LMB1.two')
+    between = async () => {
+      await push(other)
+      a.setOn(false)
+    }
+    asked = []
+    await push(a)
+    expect(asked).toEqual(['GET', 'GET', 'PUT', 'PUT'])
+    expect(await online(a)).toBe('theirs')
+  })
+
+  it('a service that always refuses is asked twice, then left alone for a while', async () => {
+    let text = 'one'
+    const a = phone('a', () => text)
+    a.state.on = true
+    await push(a)
+    const there = service
+    service = async (req) => (req.method === 'PUT' ? Response.json({ error: 'moved', receivedAt: 5 }, { status: 409 }) : there(req))
+    asked = []
+    text = 'two'
+    await push(a)
+    await settle()
+    expect(asked).toEqual(['PUT', 'GET', 'PUT'])
+    service = there
+    await vi.advanceTimersByTimeAsync(1e6)
+    await settle()
+    expect(await online(a)).toBe('two')
+  })
+
+  it('reads the new settings, and the old ones', () => {
+    const two = fingerprint('a') + fingerprint('b')
+    expect(readCloudState(JSON.stringify({ on: true, tryFp: two, at: 5 }))).toEqual({ code: null, on: true, last: 0, fp: '', tryFp: two, at: 5 })
+    expect(readCloudState(JSON.stringify({ on: true, tryFp: fingerprint('a'), at: 'x' }))).toEqual({ code: null, on: true, last: 0, fp: '', tryFp: fingerprint('a') })
+  })
+})
+
 describe('cloud code', () => {
   it('makes 16 readable characters and cleans what people type', () => {
     const c = newCloudCode()

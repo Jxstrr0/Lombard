@@ -8,7 +8,10 @@
 // Server: Longlight's cloud saves Worker at saves.longlight.games (source
 // and tests in Jxstrr0/Kelbo.Website, .github/worker/saves.js).
 // PUT /v1/<game>/<cloud code> with { savedAt, code }; GET the same address
-// brings it back. The Worker only checks the copy looks like this game's
+// brings it back. A PUT also says which copy it means to replace (`over`, the
+// time the server gave that copy; 0 for none). If another phone's copy got in
+// first, the server writes nothing and answers 409, and the game looks again
+// (1.15.3.0). The Worker only checks the copy looks like this game's
 // code: the game runs it through its own restore, with every save check,
 // before using it.
 //
@@ -32,8 +35,10 @@ export interface CloudState {
   on: boolean
   last: number
   fp: string
-  /** The copy on its way up. If the answer was lost, the one up there may already be this one (1.15.1.0). */
+  /** Copies sent with no answer yet, their fingerprints run together. The one up there may be any of them (1.15.1.0). */
   tryFp?: string
+  /** The server's own time (`receivedAt`) for the copy `fp`, 0 for "none up there". Not there when the server didn't say. */
+  at?: number
 }
 
 /** Thrown by `backup` when a save on the phone can't be read: a copy without it must not replace a good one. */
@@ -94,7 +99,16 @@ export function fingerprint(str: string): string {
   return [h1, h2, h3, h4].map((h) => (h >>> 0).toString(16).padStart(8, '0')).join('')
 }
 
+const FP = 32 // letters in one fingerprint
+const TRIES = 8 // unanswered copies remembered
+
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= MAX_TIME
+
+/** The server's time for a copy, or undefined when the answer has none (then a send can't say what it replaces). */
+const serverTime = (data: unknown): number | undefined => {
+  const at = (data as { receivedAt?: unknown } | null)?.receivedAt
+  return num(at) && at > 0 && Number.isInteger(at) ? at : undefined
+}
 
 /** This phone's cloud settings from storage text; anything odd reads as "off, no code". */
 export function readCloudState(raw: string | null): CloudState {
@@ -105,14 +119,15 @@ export function readCloudState(raw: string | null): CloudState {
     o = null
   }
   const r = (o && typeof o === 'object' && !Array.isArray(o) ? o : {}) as Record<string, unknown>
-  const hex = (v: unknown) => (typeof v === 'string' ? v.replace(/[^0-9a-f]/g, '').slice(0, 32) : '')
-  const tryFp = hex(r.tryFp)
+  const hex = (v: unknown, most = FP) => (typeof v === 'string' ? v.replace(/[^0-9a-f]/g, '').slice(0, most) : '')
+  const tryFp = hex(r.tryFp, FP * TRIES)
   return {
     code: cleanCloudCode(r.code),
     on: r.on === true,
     last: num(r.last) ? r.last : 0,
     fp: hex(r.fp),
     ...(tryFp ? { tryFp } : {}),
+    ...(num(r.at) && Number.isInteger(r.at) ? { at: r.at } : {}),
   }
 }
 
@@ -184,6 +199,7 @@ export class Cloud {
     if (now.code !== was.code || this.error === 'newer') this.lookedAt = 0
     this.error = ''
     delete was.tryFp // changed in place: a send that is waiting holds this same object
+    delete was.at
     Object.assign(was, now)
     this.tell()
   }
@@ -253,30 +269,36 @@ export class Cloud {
 
   /**
    * Is the copy up there the one this phone knows? Another phone on the same cloud code may have played on, and
-   * an older career must not land on top of it (1.15.1.0). Throws when the cloud doesn't answer.
+   * an older career must not land on top of it (1.15.1.0). Null when this page sent one itself meanwhile, so the
+   * answer is out of date. Throws when the cloud doesn't answer.
    */
-  private async look(code: string, mine: string): Promise<boolean> {
+  private async look(code: string, mine: string): Promise<boolean | null> {
     if (Date.now() - this.lookedAt < LOOK_TRUST) return true
     const c = this.state
+    const had = c.fp
     const r = await fetch(this.o.url + code, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
-    if (r.status !== 404) {
-      if (!r.ok) throw new Error(`cloud ${r.status}`)
-      const data = (await r.json()) as { code?: unknown } | null
+    if (r.status !== 404 && !r.ok) throw new Error(`cloud ${r.status}`)
+    const data = r.status === 404 ? null : ((await r.json()) as { code?: unknown } | null)
+    if (c.fp !== had) return null
+    if (r.status === 404) c.at = 0
+    else {
       const there = fingerprint(typeof data?.code === 'string' ? data.code : '')
       // Another tab here may have sent it after this one last read the settings.
       const tab = this.stored()
       const ours = [c.fp, c.tryFp, mine, ...(tab?.code === code ? [tab.fp, tab.tryFp] : [])]
-      if (!ours.includes(there)) {
+      if (!ours.some((fps) => fps?.includes(there))) {
         this.theirs = there
         return false
       }
       c.fp = there
+      c.at = serverTime(data)
     }
-    this.lookedAt = Date.now()
+    if (c === this.s) this.lookedAt = Date.now() // not if another code was restored while this one was asked about
     return true
   }
 
-  async send(leaving: boolean): Promise<void> {
+  /** `again`: the last try was refused because the copy up there had changed. That is worth one more look, not a loop. */
+  async send(leaving: boolean, again = false): Promise<void> {
     clearTimeout(this.timer)
     this.timer = undefined
     this.sync()
@@ -314,35 +336,41 @@ export class Cloud {
     if (leaving && c.code && Date.now() - this.lookedAt > LOOK_TRUST_LEAVING) return // not sure whose copy is up there: next time
     if (!c.code) {
       c.code = newCloudCode()
+      c.at = 0
       this.store()
     }
     this.dirty = false
     this.sending = true
     const was = this.force
     this.force = false
+    let moved = false
     try {
-      if (!leaving && !(await this.look(c.code, fp))) {
-        this.error = 'newer'
-        return
-      }
-      c.tryFp = fp
+      const own = leaving || (await this.look(c.code, fp))
+      if (own === false) this.error = 'newer'
+      if (own === null) moved = true
+      if (!own) return
+      if (!c.tryFp?.includes(fp)) c.tryFp = ((c.tryFp ?? '') + fp).slice(-FP * TRIES)
       this.store()
       const r = await fetch(this.o.url + c.code, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ savedAt: Date.now(), code }),
+        body: JSON.stringify({ savedAt: Date.now(), code, over: c.at }), // no `over` when `at` isn't known
         keepalive: leaving,
         cache: 'no-store',
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
       })
       if (r.status === 413) this.error = 'big'
-      else if (!r.ok) throw new Error(`cloud ${r.status}`)
+      else if (r.status === 409) {
+        moved = true
+        this.lookedAt = 0
+      } else if (!r.ok) throw new Error(`cloud ${r.status}`)
       else {
+        c.at = serverTime(await r.json())
         c.last = Date.now()
         c.fp = fp
         delete c.tryFp
-        this.lookedAt = Date.now()
+        if (c === this.s) this.lookedAt = Date.now()
         this.error = ''
         this.store()
       }
@@ -354,6 +382,13 @@ export class Cloud {
     } finally {
       this.sending = false
       this.tell()
+      if (moved) {
+        // Another copy got in first and nothing was written: this one waits for a fresh look.
+        this.dirty = true
+        this.force = was
+        if (!leaving && !again) await this.send(false, true)
+        else this.timer ??= setTimeout(() => void this.send(false), this.o.wait ?? 15000)
+      }
     }
   }
 

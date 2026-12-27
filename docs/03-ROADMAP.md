@@ -123,3 +123,4 @@ More categories, a second shop district, Steam build via Electron/Tauri, achieve
 - The first daily is Dec 24 (1.14.0.1, Dec 25): it went out while the prairies were still on the 24th, where the button said to check the date.
 - Bug round 1 (1.15.1.0, Dec 26): saves, cloud backup, buyers' tags, haggled loans, the day's ledger, and small and sideways screens. See 05.
 - No buyer pays more than about 3 times what a piece is worth, whatever the tag (1.15.2.0, Dec 26). See 05.
+- Two phones saving in the same moment can't replace each other's cloud copy (1.15.3.0, Dec 27). See 05.

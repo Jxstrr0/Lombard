@@ -204,6 +204,12 @@ export class Cloud {
     this.tell()
   }
 
+  /** Copies another tab here sent and got no answer to are this phone's own too: keep them when this tab writes the settings (1.15.3.0). */
+  private keepTries(c: CloudState): void {
+    const now = this.kept ? this.stored() : null
+    if (now?.tryFp && now.code === c.code && now.fp === c.fp) c.tryFp = now.tryFp
+  }
+
   private store(): void {
     try {
       localStorage.setItem(this.o.key, JSON.stringify(this.state))
@@ -238,6 +244,7 @@ export class Cloud {
 
   setOn(on: boolean): void {
     this.sync()
+    this.keepTries(this.state)
     this.state.on = on
     this.error = ''
     this.lookedAt = 0
@@ -349,6 +356,7 @@ export class Cloud {
       if (own === false) this.error = 'newer'
       if (own === null) moved = true
       if (!own) return
+      this.keepTries(c)
       if (!c.tryFp?.includes(fp)) c.tryFp = ((c.tryFp ?? '') + fp).slice(-FP * TRIES)
       this.store()
       const r = await fetch(this.o.url + c.code, {

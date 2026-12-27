@@ -543,6 +543,35 @@ describe('two phones never replace each other\'s copy unseen (1.15.3.0)', () => 
     expect([a.error, b.error, await online(a)]).toEqual(['', '', 'five'])
   })
 
+  it.each(['backs up', 'is switched off and on'])('a tab closed before its answer came is no other phone when the next tab %s', async (how) => {
+    let text = 'one'
+    const b = phone('a', () => text)
+    b.state.on = true
+    await push(b)
+    const a = phone('a', () => text)
+    text = 'two'
+    await push(a)
+    text = 'three'
+    await push(b)
+    vi.advanceTimersByTime(20_000)
+    line = 'lost'
+    text = 'four' // stored, and the tab is gone before it hears so
+    await push(a, true)
+    expect(await online(b)).toBe('four')
+    line = 'ok'
+    vi.advanceTimersByTime(20_000) // b's own look is still trusted
+    text = 'five'
+    if (how === 'backs up') await push(b)
+    else {
+      b.setOn(false)
+      b.setOn(true)
+      await settle()
+    }
+    expect(b.error).toBe('')
+    expect(await online(b)).toBe('five')
+    expect(b.state.tryFp).toBeUndefined()
+  })
+
   it('a copy so old the answer has no time in it is replaced as before', async () => {
     let text = 'one'
     const a = phone('a', () => text)

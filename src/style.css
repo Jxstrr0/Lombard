@@ -166,8 +166,12 @@ html {
   color: var(--ink-soft);
 }
 
+/* Greyed but readable: what the button will do still has to be read before it can be pressed. */
 .btn:disabled {
-  opacity: 0.38;
+  border: 1px dashed var(--ink-soft);
+  background: var(--manila);
+  color: var(--ink-soft);
+  box-shadow: none;
   cursor: default;
 }
 
@@ -289,8 +293,18 @@ html {
 }
 
 .hud-queue {
+  position: relative;
   pointer-events: auto;
   cursor: pointer;
+}
+
+/* The pill stays small; the part a thumb can hit is 44 px tall. */
+.hud-queue::before {
+  content: '';
+  position: absolute;
+  inset: 50% -6px auto;
+  height: 44px;
+  transform: translateY(-50%);
 }
 
 .hud-queue:focus-visible {
@@ -364,7 +378,7 @@ html {
   align-items: center;
   gap: 2px;
   color: var(--on-scene-warn);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -389,10 +403,11 @@ html {
   position: absolute;
   right: 8px;
   top: calc(2px + var(--safe-top));
-  font-size: 9px;
-  line-height: 12px;
+  font-size: 0.75rem;
+  line-height: 1;
   letter-spacing: 0.04em;
-  color: rgba(255, 246, 228, 0.45);
+  color: var(--on-scene-soft);
+  text-shadow: 0 0 3px #000;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
   z-index: 6;
@@ -443,7 +458,7 @@ html {
 }
 
 .speaker-tag {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.04em;
   padding: 1px 7px;
@@ -593,7 +608,7 @@ html {
   align-items: center;
   gap: 6px;
   margin-top: 6px;
-  min-height: 34px;
+  min-height: 44px;
   padding: 4px 12px 4px 9px;
   border: 1px solid var(--rule);
   border-radius: 3px;
@@ -611,7 +626,7 @@ html {
 
 .passport-secs {
   font-family: var(--mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink-soft);
 }
 
@@ -694,7 +709,7 @@ html {
   top: 12px;
   padding: 2px 7px;
   border-radius: 4px;
-  background: rgba(20, 19, 18, 0.8);
+  background: rgba(20, 19, 18, 0.9);
   color: var(--on-scene);
   font-family: var(--font);
   font-size: 0.75rem;
@@ -790,7 +805,7 @@ html {
   align-items: center;
   gap: 3px;
   font-family: var(--mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink-soft);
 }
 
@@ -804,7 +819,7 @@ html {
   top: 5px;
   right: 7px;
   font-family: var(--mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink);
 }
 
@@ -1032,7 +1047,7 @@ html {
   padding: 1px 7px;
   border-radius: 4px;
   background: rgba(20, 19, 18, 0.75);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--on-scene);
 }
 
@@ -1058,7 +1073,7 @@ html {
   justify-content: space-between;
   gap: 6px;
   margin-bottom: 3px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1080,7 +1095,7 @@ html {
   padding: 0 5px;
   border-radius: 3px;
   border: 1px solid currentColor;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
 }
 
 .polarity-negative .fc-pol {
@@ -1092,7 +1107,7 @@ html {
 }
 
 .fc-spot {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink-soft);
   margin-bottom: 2px;
 }
@@ -1383,7 +1398,7 @@ html {
 
 .price-tag-note {
   grid-area: note;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink-soft);
 }
 
@@ -1443,7 +1458,7 @@ html {
 
 .key-sub {
   font-family: var(--mono);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   color: var(--ink-soft);
 }
 
@@ -1452,7 +1467,8 @@ html {
 }
 
 .key:disabled {
-  opacity: 0.4;
+  background: var(--manila);
+  color: var(--ink-soft);
 }
 
 .approaches {
@@ -1604,7 +1620,7 @@ html {
 }
 
 .receipt-cyr {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   color: var(--ink-soft);
 }
@@ -1689,7 +1705,7 @@ html {
 }
 
 .log-kind {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   padding-top: 1px;
@@ -1907,7 +1923,7 @@ html {
 .welcome-studio {
   margin: 12px 0 0;
   text-align: center;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   color: var(--ink-soft);
 }
@@ -2160,7 +2176,7 @@ html {
 }
 
 .segment:disabled {
-  opacity: 0.45;
+  color: var(--ink-soft);
   cursor: default;
 }
 
@@ -2451,7 +2467,7 @@ html {
 
 .settings-foot {
   margin: 14px 0 0;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--ink-soft);
   text-align: center;
 }
@@ -2782,7 +2798,7 @@ html {
 
   .approach {
     min-height: 42px;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
   }
 
   .welcome-card {
@@ -3037,7 +3053,7 @@ html {
 
 .paper-motto {
   margin-top: 2px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: rgba(36, 32, 26, 0.65);
 }
 
@@ -3045,8 +3061,8 @@ html {
   padding: 5px 0;
   border-bottom: 1px solid rgba(36, 32, 26, 0.55);
   font-family: var(--mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.02em;
+  font-size: 0.75rem;
+  letter-spacing: -0.02em;
   text-align: center;
 }
 
@@ -3111,7 +3127,7 @@ html {
 }
 
 .bulletin-title {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   text-align: center;
@@ -3410,7 +3426,7 @@ body[data-screen='title'] .build-more {
 
 .slot-no {
   font-family: var(--mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -3642,7 +3658,7 @@ body[data-screen='title'] .build-more {
 }
 
 .title-pick-no {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -3840,7 +3856,7 @@ body[data-screen='title'] .build-more {
   gap: 8px;
   min-height: 30px;
   font-family: var(--mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--ink-soft);
@@ -3882,7 +3898,7 @@ body[data-screen='title'] .build-more {
 
 .career-title-kicker {
   display: block;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--ink-soft);

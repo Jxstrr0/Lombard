@@ -45,6 +45,7 @@ Design every screen portrait-first. Landscape and desktop adapt from the portrai
 - Lighting: one baked lightmap for the static shop plus one environment map. At most 2 real-time lights (counter lamp, window fill). No real-time shadows on phone; use baked shadows and contact-shadow decals.
 - Items in inspect mode may use higher-res textures (loaded on demand, unloaded after).
 - Total first load under 15 MB. Lazy-load item models per category.
+- The 3D shop is drawn only as often as it needs to be, to spare the battery (1.16.0.0, `src/render/pace.ts`): every frame for a touch or someone walking, 30 a second when quiet, 15 behind the ledger, the paper, Settings or the shop sheet. Something new that moves the camera or an item by itself calls `stir()` in `src/main.ts`; a new screen that lies over the shop goes in `COVERED` there.
 - Measure with `stats.js` in dev; a `?perf=1` query flag shows the overlay.
 
 ## Conventions
@@ -72,6 +73,7 @@ Every menu, sheet and button is the shop's own paperwork: ticket paper, red stam
 - **On paper:** `--paper` `#FBF7EC` (cards, buttons, fields), `--stock` `#EFE7D4` (sheets and the start screen's ticket), `--manila`, `--rule` (hairlines), `--ink` `#2A241C` (text), `--ink-soft` (quiet text), `--ink-red` `#9E2B1F` (main buttons, section labels, warnings), `--ink-green` (safe, sold).
 - **Straight on the 3D shop:** `--on-scene`, `--on-scene-soft`, `--on-scene-warn`. Never ink text on the scene, and never on-scene text on paper.
 - **Fonts, self-hosted from Fontsource:** Bitter 800 (`--slab`: the name, sheet headings, main buttons), PT Sans (`--font`: everything else) and PT Mono (`--mono`: tickets, prices, codes). All three have Cyrillic.
+- No text under 0.75rem (12 px), and sizes in rem so they follow the text size setting (`tests/textSize.test.ts`). A disabled button stays readable: tan with a dashed edge, never faded. Anything to tap is at least 44 px.
 - Corners are 3 px; no pills, gradients or glows on paper. One red button per screen.
 - **Longlight's own colours** (clay `#D97757`, purple `#7B3FC4`, `--studio`) are for studio pieces only: the Supporter badge and sign-in, the Support Longlight link and the logo.
 - The app icon (`public/icons/icon.svg`, then `node scripts/make-icons.mjs`) is the ticket with the pawnbroker's three balls.

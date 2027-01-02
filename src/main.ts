@@ -77,6 +77,7 @@ import { mostRecentSlot, SLOT_NUMBERS, type SlotNo } from './game/save/slots'
 import { makeRoom } from './persist/keptFiles'
 import { keepStorage } from './persist/safety'
 import { CameraRig } from './render/camera'
+import { FramePacer } from './render/pace'
 import { MIN_FPS, PerfOverlay, TIER_SETTINGS, TierGovernor, initialTier, saveAutoTier, saveChoice, setTextureAnisotropy, type GraphicsChoice, type QualityTier } from './render/perf'
 import { ShopScene } from './render/scene'
 import { ItemStage } from './render/stage'
@@ -108,6 +109,9 @@ const ENDING_STEPS: readonly EndingStep[] = ['paper', 'cards', 'summary']
 
 /** Screens that show the counter view and leave the 3D area free to drag. */
 const LOOK_SCREENS = new Set<ScreenId>(['counter', 'sale', 'redeem', 'offer'])
+
+/** Screens that lie over the shop: little or nothing of the 3D view shows, so it is hardly drawn. */
+const COVERED = new Set(['news', 'ledger', 'ending'])
 
 /** ?look=<yawDeg>,<pitchDeg>, or null. */
 function lookParam(params: URLSearchParams): { yaw: number; pitch: number } | null {
@@ -319,6 +323,8 @@ async function boot(): Promise<void> {
 
   // Quality tier: Auto steps down under 30 fps (see render/perf.ts); ?tier= pins one.
   let graphics: GraphicsChoice = tierStart.choice
+  const pacer = new FramePacer()
+  const stir = () => pacer.stir(performance.now())
   const governor = new TierGovernor(tierStart.tier, graphics === 'auto' && !tierStart.pinned)
   let life: ShopLife | null = null
   /** Life outside the window, once loaded (see below). */
@@ -330,6 +336,7 @@ async function boot(): Promise<void> {
     setTextureAnisotropy(TIER_SETTINGS[t].anisotropy)
     // setPixelRatio resizes the drawing buffer itself.
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, TIER_SETTINGS[t].pixelRatioCap))
+    stir() // the picture is wiped
   }
 
   const shop = new ShopScene()
@@ -584,6 +591,7 @@ async function boot(): Promise<void> {
     const h = window.innerHeight
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, TIER_SETTINGS[governor.current].pixelRatioCap))
     renderer.setSize(w, h)
+    stir() // the picture is wiped by a resize
     const l = ui.layout()
     rig.resize({ width: w, height: h, ...l })
   }
@@ -744,7 +752,18 @@ async function boot(): Promise<void> {
   let readyFrames = 0
   // Now and then a distant tram while the shop is open (seeded per day; see src/audio/tram.ts).
   const trams = new TramSchedule()
+  // Draw only as often as the view needs (render/pace.ts). Any tap or key may turn the camera or the item.
+  for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, stir, { capture: true, passive: true })
+  for (const view of [renderer.domElement, ui.inspect.gestureLayer]) {
+    for (const type of ['pointermove', 'pointerup', 'wheel']) view.addEventListener(type, stir, { passive: true })
+  }
+  store.subscribe((_state, _prev, action) => {
+    if (action.type !== 'time/tick') stir()
+  })
+  const covered = () => ui.settingsOpen || ui.shopOpen || (ui.mode === 'game' && COVERED.has(document.body.dataset.screen ?? ''))
   renderer.setAnimationLoop(() => {
+    const measured = window.__lombardReady === true && governor.lastFps !== null
+    if (!pacer.due(performance.now(), { measured, moving: shop.someoneWalking, covered: covered() })) return
     const raw = clock.getDelta()
     const dt = Math.min(raw, 0.1)
     perf?.begin()
@@ -763,6 +782,7 @@ async function boot(): Promise<void> {
     const customerState = shop.customerState
     if (document.body.dataset.customer !== customerState) {
       document.body.dataset.customer = customerState
+      stir()
       ui.setCustomerArrived(customerState !== 'arriving')
       const c = store.get().current
       stage.setWaiting((c?.phase === 'present' || c?.phase === 'scene') && customerState === 'arriving')
@@ -774,7 +794,7 @@ async function boot(): Promise<void> {
     const w = window.innerWidth
     const h = window.innerHeight
     ui.frame(rig.inspectBlend > 0.97 && stage.isInspecting ? stage.hotspotScreen(rig.camera, w, h) : [])
-    if (window.__lombardReady) {
+    if (window.__lombardReady && pacer.steady) {
       const down = governor.sample(raw)
       if (down) {
         console.info(`[perf] under ${MIN_FPS} fps, stepping down to "${down}"`)

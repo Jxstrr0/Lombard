@@ -2,7 +2,7 @@
 
 /* M4 specialists: "specialist" and "on the phone" share the regular badge's shape. */
 .specialist-badge {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   padding: 1px 7px;
@@ -13,7 +13,7 @@
 }
 
 .regular-badge {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   padding: 1px 7px;

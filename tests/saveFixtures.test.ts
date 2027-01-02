@@ -337,6 +337,13 @@ describe('bad input fails cleanly', () => {
     expect(expectReadable(thrown(() => migrate(raw)), SaveFormatError)).toMatch(`damaged (queue.${seller}.item`)
   })
 
+  it("the daily's mark never comes in with a career, so it can't open on the daily's empty card", () => {
+    const career = migrate(FIXTURES[FIXTURES.length - 1]!.state)
+    const code = encodeSaveCode({ ...career, daily: { key: '2026-12-24' } })
+    expect(decodeSaveCode(code)).toEqual(decodeSaveCode(encodeSaveCode(career)))
+    expect(migrate({ ...career, daily: { key: '2026-12-24' } })).not.toHaveProperty('daily')
+  })
+
   it('corrupt codes: edited, cut off, empty, not a code, valid checksum around garbage', () => {
     const code = FIXTURES.at(-1)!.code!
     const mid = Math.floor(code.length / 2)

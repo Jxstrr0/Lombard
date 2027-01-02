@@ -13,9 +13,11 @@
  * Notes (hooked in src/main.ts): `$pageview`, `game_ready {load_s}`, `game_started
  * {how, first}`, `day_closed {day, in_profit}`, `career_ended {how}`, `support_tapped
  * {from}` and `$pageleave`, each with the version, seconds played and the base facts
- * below. cleanProps lets through numbers, true or false and short plain words only:
- * never a save, a backup or cloud code, the shop's name or anything typed, and never
- * an id.
+ * below. `day_closed`, `career_ended` and `$pageleave` also say how smoothly the shop
+ * ran (`fps`: "smooth", "okay" or "slow", render/pace.ts) and the graphics tier
+ * (`tier`: "low", "mid" or "high"). cleanProps lets through numbers, true or false and
+ * short plain words only: never a save, a backup or cloud code, the shop's name or
+ * anything typed, and never an id.
  *
  * On only at lombard.longlight.games (off on a local copy, a preview, itch.io), and off
  * when the player switches Settings › Help and about › Play counts to Off. That choice
@@ -217,6 +219,12 @@ export function track(name: string, props?: Record<string, unknown>): void {
 }
 
 let started = false
+let leaveFacts: (() => Record<string, unknown>) | null = null
+
+/** What `$pageleave` says about the visit (main.ts: how smoothly it ran, the graphics tier). Filtered like any note. */
+export function onLeave(facts: () => Record<string, unknown>): void {
+  leaveFacts = facts
+}
 
 /** Once at boot: the Support link listener, send on hide and leave, then the page view. */
 export function startAnalytics(): void {
@@ -237,7 +245,13 @@ export function startAnalytics(): void {
       if (document.visibilityState === 'hidden') send(true)
     })
     window.addEventListener('pagehide', () => {
-      track('$pageleave')
+      let facts: Record<string, unknown> | undefined
+      try {
+        facts = leaveFacts?.()
+      } catch {
+        /* the note goes without them */
+      }
+      track('$pageleave', facts)
       send(true)
     })
     track('$pageview', {})

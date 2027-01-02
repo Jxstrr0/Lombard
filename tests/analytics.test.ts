@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { encodeSaveCode } from '../src/game/save/code'
 import { joinSlots } from '../src/game/save/cloudCopy'
 import { ANALYTICS_HOST, ANALYTICS_KEY, analyticsAllowed, cleanProps, eventNameOk, onItch } from '../src/persist/analytics'
+import { FramePacer, Smoothness, type Pace } from '../src/render/pace'
 import { startedState } from './helpers'
 
 function fakeStorage(): Storage {
@@ -69,6 +70,90 @@ describe('what a note may carry', () => {
     expect(eventNameOk('Game_Ready')).toBe(false)
     expect(eventNameOk('day closed')).toBe(false)
     expect(eventNameOk('a'.repeat(33))).toBe(false)
+  })
+})
+
+describe('how smoothly it ran, in one word', () => {
+  /** Draw `seconds` of frames at `fps`, at one pace, starting at `from` ms. Returns when it ended. */
+  function draw(s: Smoothness, fps: number, pace: Pace, seconds: number, from = 0): number {
+    const frames = Math.round(fps * seconds)
+    for (let i = 0; i <= frames; i++) s.frame(from + (i * 1000) / fps, pace)
+    return from + seconds * 1000
+  }
+  const after = (fps: number, pace: Pace, seconds = 10) => {
+    const s = new Smoothness()
+    draw(s, fps, pace, seconds)
+    return s.word()
+  }
+
+  it('is smooth from 85% of the target rate, okay from 55%, slow under', () => {
+    expect(after(60, 'full')).toBe('smooth')
+    expect(after(120, 'full')).toBe('smooth')
+    expect(after(52, 'full')).toBe('smooth')
+    expect(after(45, 'full')).toBe('okay')
+    expect(after(34, 'full')).toBe('okay')
+    expect(after(30, 'full')).toBe('slow')
+    expect(after(12, 'full')).toBe('slow')
+  })
+
+  it('never calls a quiet or covered shop slow for drawing less on purpose', () => {
+    expect(after(30, 'idle')).toBe('smooth')
+    expect(after(15, 'covered')).toBe('smooth')
+    expect(after(20, 'idle')).toBe('okay')
+    expect(after(7, 'covered')).toBe('slow')
+    // a second that is part lively, part quiet is judged against both
+    const s = new Smoothness()
+    let t = 0
+    for (let i = 0; i < 8; i++) {
+      t = draw(s, 60, 'full', 0.5, t)
+      t = draw(s, 30, 'idle', 0.5, t)
+    }
+    expect(s.word()).toBe('smooth')
+  })
+
+  it('calls the caps smooth on every screen that keeps up, whatever its refresh rate', () => {
+    for (const hz of [60, 75, 90, 100, 120, 144]) {
+      for (const covered of [false, true]) {
+        const pacer = new FramePacer()
+        const s = new Smoothness()
+        for (let i = 0; i < hz * 10; i++) {
+          const now = (i * 1000) / hz
+          if (pacer.due(now, { measured: true, moving: false, covered })) s.frame(now, pacer.drew)
+        }
+        expect(s.word(), `${hz} Hz, ${covered ? 'covered' : 'quiet'}`).toBe('smooth')
+      }
+    }
+  })
+
+  it('says nothing under five seconds, and takes the middle second, not the worst', () => {
+    expect(after(60, 'full', 4)).toBeUndefined()
+    const s = new Smoothness()
+    let t = draw(s, 60, 'full', 12)
+    t = draw(s, 10, 'full', 3, t) // a few bad seconds while a model loads
+    expect(s.word()).toBe('smooth')
+    // since a mark: only what came after it
+    const mark = s.mark
+    expect(s.word(mark)).toBeUndefined()
+    draw(s, 25, 'full', 6, t)
+    expect(s.word(mark)).toBe('slow')
+    expect(s.word()).toBe('smooth')
+  })
+
+  it('does not count time away from the page, or a second cut short by a rest', () => {
+    const s = new Smoothness()
+    let t = draw(s, 60, 'full', 3)
+    t = draw(s, 60, 'full', 3, t + 60_000) // another tab for a minute
+    expect(s.mark).toBe(6)
+    expect(s.word()).toBe('smooth')
+    draw(s, 60, 'full', 0.9, t)
+    s.rest()
+    draw(s, 60, 'full', 0.9, t + 900)
+    expect(s.mark).toBe(6)
+  })
+
+  it('passes the filter for what may be sent, and is left out when there is no word', () => {
+    expect(cleanProps({ fps: 'smooth', tier: 'mid' })).toEqual({ fps: 'smooth', tier: 'mid' })
+    expect(cleanProps({ fps: undefined, tier: 'low' })).toEqual({ tier: 'low' })
   })
 })
 

@@ -6,7 +6,7 @@
  *
  * Query flags: ?seed=N forces a fresh deterministic career and skips the title
  * screen (screenshots; that career is in no slot and is never saved),
- * ?perf=1 shows the perf overlay, ?gallery=1 shows every placeholder model.
+ * ?perf=1 shows the perf overlay (?fps=1 only the frame rate and tier), ?gallery=1 shows every placeholder model.
  * ?look=<yawDeg>,<pitchDeg> starts the counter view with the head turned from the
  * default look: positive yaw turns right, positive pitch looks up (e.g. look=180,0
  * faces the back wall, look=0,18 looks up at the window). For review and shots.
@@ -77,7 +77,7 @@ import { mostRecentSlot, SLOT_NUMBERS, type SlotNo } from './game/save/slots'
 import { makeRoom } from './persist/keptFiles'
 import { keepStorage } from './persist/safety'
 import { CameraRig } from './render/camera'
-import { FramePacer } from './render/pace'
+import { FramePacer, Smoothness } from './render/pace'
 import { MIN_FPS, PerfOverlay, TIER_SETTINGS, TierGovernor, initialTier, saveAutoTier, saveChoice, setTextureAnisotropy, type GraphicsChoice, type QualityTier } from './render/perf'
 import { ShopScene } from './render/scene'
 import { ItemStage } from './render/stage'
@@ -89,7 +89,7 @@ import { Ui, screenFor, type ScreenId } from './ui/bind'
 import { bindLoadingScreen } from './ui/loading'
 import { LoadProgress } from './render/loadProgress'
 import { checkSupporter, isSupporter, onSupporter } from './persist/supporter'
-import { startAnalytics, track } from './persist/analytics'
+import { onLeave, startAnalytics, track } from './persist/analytics'
 
 const REDUCE_MOTION_KEY = 'lombard.reduceMotion'
 /** Text size is a device setting (M4), like reduce motion: the title screen has no career to hold it. */
@@ -324,6 +324,9 @@ async function boot(): Promise<void> {
   // Quality tier: Auto steps down under 30 fps (see render/perf.ts); ?tier= pins one.
   let graphics: GraphicsChoice = tierStart.choice
   const pacer = new FramePacer()
+  // How smoothly the shop ran, one word for the play counts (render/pace.ts). `dayMark` is where today began.
+  const smooth = new Smoothness()
+  let dayMark = 0
   const stir = () => pacer.stir(performance.now())
   const governor = new TierGovernor(tierStart.tier, graphics === 'auto' && !tierStart.pinned)
   let life: ShopLife | null = null
@@ -639,12 +642,17 @@ async function boot(): Promise<void> {
       stage.playTool(action.tool, state)
     }
     if (activeSlot && !movedOn && (action.type === 'store/replace' || shouldAutosave(prev, state, action.type))) autosave(state, activeSlot)
-    // Play counts: a finished day, and a career that just ended (plain numbers and words only).
-    if (action.type === 'day/close' && state.history.length > prev.history.length) {
+    // Play counts: a finished day, and a career that just ended (plain numbers and words only), with how smoothly the day and the visit ran.
+    const closed = action.type === 'day/close' && state.history.length > prev.history.length
+    if (closed) {
       const d = state.history[state.history.length - 1]!
-      track('day_closed', { day: d.day, in_profit: d.closingCash > d.openingCash })
+      track('day_closed', { day: d.day, in_profit: d.closingCash > d.openingCash, fps: smooth.word(dayMark), tier: governor.current })
     }
-    if (action.type !== 'store/replace' && state.career.end && !prev.career.end) track('career_ended', { how: state.career.end.kind })
+    if (action.type !== 'store/replace' && state.career.end && !prev.career.end) {
+      track('career_ended', { how: state.career.end.kind, fps: smooth.word(), tier: governor.current })
+    }
+    // Another career, or the daily, starts a day of its own.
+    if (closed || action.type === 'store/replace') dayMark = smooth.mark
   })
 
   resize()
@@ -694,7 +702,8 @@ async function boot(): Promise<void> {
   }, 1000)
 
   // --- perf ------------------------------------------------------------------
-  const perf = params.get('perf') === '1' ? new PerfOverlay() : null
+  const fullPerf = params.get('perf') === '1'
+  const perf = fullPerf || params.get('fps') === '1' ? new PerfOverlay(!fullPerf) : null
   void perf?.mount()
 
   // --- loop ------------------------------------------------------------------
@@ -760,10 +769,15 @@ async function boot(): Promise<void> {
   store.subscribe((_state, _prev, action) => {
     if (action.type !== 'time/tick') stir()
   })
+  onLeave(() => ({ fps: smooth.word(), tier: governor.current }))
   const covered = () => ui.settingsOpen || ui.shopOpen || (ui.mode === 'game' && COVERED.has(document.body.dataset.screen ?? ''))
   renderer.setAnimationLoop(() => {
     const measured = window.__lombardReady === true && governor.lastFps !== null
-    if (!pacer.due(performance.now(), { measured, moving: shop.someoneWalking, covered: covered() })) return
+    const at = performance.now()
+    if (!pacer.due(at, { measured, moving: shop.someoneWalking, covered: covered() })) return
+    // Play counts: count this frame (it is drawn anyway) while a career or the daily is in play.
+    if (window.__lombardReady && ui.mode === 'game') smooth.frame(at, pacer.drew)
+    else smooth.rest()
     const raw = clock.getDelta()
     const dt = Math.min(raw, 0.1)
     perf?.begin()
@@ -802,7 +816,7 @@ async function boot(): Promise<void> {
         applyTier(down)
       }
     }
-    perf?.end(renderer, shop.scene, dt, `${governor.enabled ? 'auto ' : ''}${governor.current}`, governor.lastFps)
+    perf?.end(renderer, shop.scene, dt, `${governor.enabled ? 'auto ' : ''}${governor.current}`, governor.lastFps, pacer.drew !== 'full')
     if (envReady && !window.__lombardReady && ++readyFrames > 2) {
       window.__lombardReady = true
       document.body.classList.add('ready')

@@ -145,7 +145,7 @@ export class TierGovernor {
   private wait = WARMUP_S
   private elapsed = 0
   private deltas: number[] = []
-  /** Median fps of the last finished window (for the overlay). */
+  /** Median fps of the last finished window at this tier (null until then: main.ts draws every frame while it measures). */
   lastFps: number | null = null
 
   constructor(
@@ -163,6 +163,7 @@ export class TierGovernor {
     this.wait = WARMUP_S
     this.elapsed = 0
     this.deltas = []
+    this.lastFps = null
   }
 
   /** Returns the new tier when it steps down, else null. */

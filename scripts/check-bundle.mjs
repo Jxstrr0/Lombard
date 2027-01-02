@@ -61,7 +61,7 @@ const a = (p) => path.join(DIST, 'assets', p)
 const parts = {
   'eager js + css': await sum(eager),
   shop: await sum(await files(a('shop'))),
-  env: await sum(await files(a('env'))),
+  env: await sum(await files(a('env'), /\.z$/)),
   decoders: await sum([...(await files(a('decoders/draco'))), ...(await files(a('decoders/basis')))]),
   'backdrop + street': (await sum(await files(a('backdrop')))) + (await sum(await files(a('street'), /^(?!people_)/))) + (await largest(await files(a('street'), /^people_/))),
   fonts: await sum(await files(a(''), /-(latin|cyrillic)-(\d+|wght)-normal-.*\.woff2$/)),

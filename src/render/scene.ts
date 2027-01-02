@@ -68,6 +68,22 @@ const WALK = {
   blend: 0.35,
 }
 
+/**
+ * The HDRI is served as it is (GitHub Pages doesn't squeeze .hdr), so a gzipped twin, a third smaller, sits
+ * beside it: `<name>.hdr.z`. Browsers that can't unpack it (Safari before 16.4) take the plain file.
+ */
+async function loadHdr(url: string, onProgress?: SceneOptions['onProgress']): Promise<THREE.DataTexture> {
+  if (typeof DecompressionStream !== 'function') return new HDRLoader().loadAsync(url, onProgress)
+  const packed = (await new THREE.FileLoader().setResponseType('arraybuffer').loadAsync(`${url}.z`, onProgress)) as ArrayBuffer
+  const unpacked = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).blob()
+  const blobUrl = URL.createObjectURL(unpacked)
+  try {
+    return await new HDRLoader().loadAsync(blobUrl)
+  } finally {
+    URL.revokeObjectURL(blobUrl)
+  }
+}
+
 export class ShopScene {
   readonly scene = new THREE.Scene()
   /** Procedural grey-box room; removed once the baked shop is in. */
@@ -132,7 +148,7 @@ export class ShopScene {
 
   /** Load the HDRI and set it as the scene environment (reflections + ambient). */
   async loadEnvironment(renderer: THREE.WebGLRenderer, opts: SceneOptions): Promise<void> {
-    const hdr = await new HDRLoader().loadAsync(opts.envUrl, opts.onProgress)
+    const hdr = await loadHdr(opts.envUrl, opts.onProgress)
     hdr.mapping = THREE.EquirectangularReflectionMapping
     const pmrem = new THREE.PMREMGenerator(renderer)
     const env = pmrem.fromEquirectangular(hdr).texture
@@ -247,6 +263,11 @@ export class ShopScene {
   /** M6: the appraiser's state, for the dev overlay and screenshots ('hidden' when not on staff). */
   get staffState(): StaffWhere | 'walking' {
     return this.staff.walking ? 'walking' : this.staff.state
+  }
+
+  /** Someone is crossing the shop floor (the frame pacer draws every frame then). */
+  get someoneWalking(): boolean {
+    return this.walkPhase === 'entering' || this.walkPhase === 'leaving' || this.staff.walking
   }
 
   /** 'in' once the current customer stands at the counter, faded in (the UI and screenshots wait for it); 'away' with nobody there. */

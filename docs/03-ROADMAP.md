@@ -124,3 +124,4 @@ More categories, a second shop district, Steam build via Electron/Tauri, achieve
 - Bug round 1 (1.15.1.0, Dec 26): saves, cloud backup, buyers' tags, haggled loans, the day's ledger, and small and sideways screens. See 05.
 - No buyer pays more than about 3 times what a piece is worth, whatever the tag (1.15.2.0, Dec 26). See 05.
 - Two phones saving in the same moment can't replace each other's cloud copy (1.15.3.0, Dec 27). See 05.
+- Easier to read and lighter on the battery: no text under 12 px, readable greyed buttons, and the 3D shop drawn half or a quarter as often when nothing needs it (1.16.0.0, Jan 2). See 05.

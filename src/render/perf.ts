@@ -1,5 +1,5 @@
 /**
- * Performance overlay (stats.js, shown with ?perf=1) and quality tiers (M3).
+ * Performance overlay (stats.js, shown with ?perf=1; ?fps=1 is its one-line form) and quality tiers (M3).
  *
  * Three tiers trade sharpness for frame rate: render resolution (the biggest
  * cost on a phone), MSAA and texture anisotropy. High renders at the screen's
@@ -214,15 +214,30 @@ export function textureMegabytes(scene: THREE.Object3D): number {
   return bytes / (1024 * 1024)
 }
 
-/** stats.js FPS panel plus a readout against the phone budget (draw calls, triangles, texture memory). */
+/**
+ * stats.js FPS panel plus a readout against the phone budget (draw calls, triangles, texture memory), for ?perf=1.
+ * `small` (?fps=1, the address every Longlight game shares) is one line in the corner: frames a second and the tier.
+ * Both only count frames that are drawn anyway.
+ */
 export class PerfOverlay {
+  private since = 0
+  private frames = 0
   private stats: { begin(): void; end(): void; dom: HTMLElement } | null = null
   private info: HTMLDivElement | null = null
   private acc = 0
   private texAcc = 2
   private texMB = 0
 
+  constructor(private small = false) {}
+
   async mount(): Promise<void> {
+    if (this.small) {
+      this.info = document.createElement('div')
+      this.info.className = 'fps-line'
+      this.info.setAttribute('aria-hidden', 'true')
+      document.body.appendChild(this.info)
+      return
+    }
     const { default: Stats } = await import('stats.js')
     const stats = new Stats()
     stats.showPanel(0)
@@ -240,9 +255,10 @@ export class PerfOverlay {
     this.stats?.begin()
   }
 
-  end(renderer: THREE.WebGLRenderer, scene: THREE.Object3D, dt: number, tier: string, fps: number | null): void {
+  end(renderer: THREE.WebGLRenderer, scene: THREE.Object3D, dt: number, tier: string, fps: number | null, resting: boolean): void {
     this.stats?.end()
     if (!this.info) return
+    if (this.small) return this.line(tier, resting)
     this.acc += dt
     this.texAcc += dt
     if (this.acc < 0.5) return
@@ -258,5 +274,15 @@ export class PerfOverlay {
     this.info.textContent =
       `tier ${tier} · px ${renderer.getPixelRatio().toFixed(2)} · ${aa}${f}\n` +
       `calls ${r.calls}/150 · tris ${(r.triangles / 1000).toFixed(1)}k/300k · tex ${Math.round(this.texMB)}/60 MB`
+  }
+
+  /** "60 fps · auto mid", once a second. "resting" says the game is drawing less on purpose (render/pace.ts). */
+  private line(tier: string, resting: boolean): void {
+    const now = performance.now()
+    this.frames++
+    if (now - this.since < 1000) return
+    if (this.since && this.info) this.info.textContent = `${Math.round((this.frames * 1000) / (now - this.since))} fps${resting ? ' resting' : ''} · ${tier}`
+    this.since = now
+    this.frames = 0
   }
 }

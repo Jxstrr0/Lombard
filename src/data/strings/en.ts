@@ -513,7 +513,7 @@ export const en = {
   'settings.passportBtn': 'Add to Longlight Passport',
   'settings.passportEmpty': 'Open the shop for a day first.',
   'settings.playCounts': 'Play counts',
-  'settings.playCountsText': 'Counts which parts of the shop get played. No cookies, nothing about who you are, and never your save, your codes or anything you type.',
+  'settings.playCountsText': 'Counts which parts of the shop get played, and whether it ran smooth, okay or slow on its graphics setting. No cookies, nothing about who you are, and never your save, your codes or anything you type.',
   'settings.privacy': 'Privacy',
   'passport.headline': 'Day {day} at the counter',
   'passport.days': 'Days open',

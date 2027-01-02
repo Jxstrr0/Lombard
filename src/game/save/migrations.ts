@@ -390,5 +390,7 @@ export function migrate(raw: unknown): GameState {
     const issue = result.error.issues[0]
     throw new SaveFormatError(`Save is damaged (${issue?.path.join('.') || 'root'}: ${issue?.message ?? 'invalid'})`)
   }
-  return data as unknown as GameState
+  // The daily's mark is never part of a career (state.ts): a career that carried one would open on the daily's empty card.
+  const { daily: _daily, ...career } = data
+  return career as unknown as GameState
 }
